@@ -15,8 +15,6 @@
 | 차밍 | Front-End | |
 | 리야 | Front-End | |
 | 구민 | Front-End | |
-| 진저 | Front-End | |
-| 환 | Front-End | |
 
 ## 🛠 기술 스택
 
