@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
+
+enum CommonButtonVariant { primary, secondary, kakaoLogin, warning }
+
+class CommonButton extends StatelessWidget {
+  const CommonButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = CommonButtonVariant.primary,
+    this.width = 342,
+    this.height = 54,
+    this.disabled = false,
+    this.isLoading = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final CommonButtonVariant variant;
+
+  final bool disabled;
+  final bool isLoading;
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(16));
+
+    LinearGradient? gradient;
+    Color? backgroundColor;
+    Color? foregroundColor;
+    BorderSide? side;
+    switch (variant) {
+      case CommonButtonVariant.primary:
+        gradient = AppColors.primaryButtonGradient;
+        foregroundColor = AppColors.background;
+      case CommonButtonVariant.secondary:
+        backgroundColor = AppColors.background;
+        foregroundColor = AppColors.textPrimary;
+        side = const BorderSide(color: AppColors.buttonBorder);
+      case CommonButtonVariant.kakaoLogin:
+        backgroundColor = AppColors.kakao;
+        foregroundColor = AppColors.textPrimary;
+      case CommonButtonVariant.warning:
+        backgroundColor = AppColors.error;
+        foregroundColor = AppColors.background;
+    }
+
+    return Opacity(
+      opacity: disabled ? 0.45 : 1.0,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: FilledButton(
+          onPressed: disabled || isLoading ? null : onPressed,
+
+          style: FilledButton.styleFrom(
+            backgroundColor: gradient == null
+                ? backgroundColor
+                : Colors.transparent,
+            disabledBackgroundColor: gradient == null
+                ? backgroundColor
+                : Colors.transparent,
+            foregroundColor: foregroundColor,
+            disabledForegroundColor: foregroundColor,
+            textStyle: AppTextStyles.button,
+            side: side,
+            shape: const RoundedRectangleBorder(borderRadius: radius),
+            backgroundBuilder: gradient == null
+                ? null
+                : (context, states, child) => Ink(
+                    decoration: BoxDecoration(
+                      gradient: gradient,
+                      borderRadius: radius,
+                    ),
+                    child: child,
+                  ),
+          ),
+          child: isLoading
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: foregroundColor,
+                        semanticsLabel: '로딩 중', //스크린리더
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(label)),
+                  ],
+                )
+              : Text(label),
+        ),
+      ),
+    );
+  }
+}
