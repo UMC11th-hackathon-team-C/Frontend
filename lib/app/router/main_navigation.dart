@@ -1,18 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// 하단 탭 바를 가진 메인 화면 틀.
+import 'floating_nav_bar.dart';
+
+/// 하단 플로팅 네비게이션을 가진 메인 화면 틀.
 ///
-/// 탭 순서는 `app_router.dart`의 branches 순서와 같아야 한다.
+/// 탭 순서는 `app_router.dart`의 branches 순서와 같아야 함
 class MainNavigation extends StatelessWidget {
   const MainNavigation({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
-  void _onDestinationSelected(int index) {
+  static const _items = [
+    FloatingNavItem(label: '홈', iconAsset: 'assets/icons/home_icon.png'),
+    FloatingNavItem(
+      label: '컬렉션',
+      iconAsset: 'assets/icons/collection_icon.png',
+    ),
+    FloatingNavItem(label: '도감', iconAsset: 'assets/icons/color_book.png'),
+    FloatingNavItem(label: '마이페이지', iconAsset: 'assets/icons/mypage.png'),
+  ];
+
+  void _onTabSelected(int index) {
     navigationShell.goBranch(
       index,
-      // 현재 탭을 다시 누르면 그 탭의 첫 화면으로 돌아간다.
+      // 현재 탭 다시 누르면 그 탭의 첫 화면으로 돌아감
       initialLocation: index == navigationShell.currentIndex,
     );
   }
@@ -20,28 +32,19 @@ class MainNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // 본문이 네비게이션 뒤까지 깔리게 해서 바가 떠 보이게 함
+      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onDestinationSelected,
-        destinations: const [
-          NavigationDestination(
-            icon: ImageIcon(AssetImage('assets/icons/home_icon.png')),
-            label: '홈',
-          ),
-          NavigationDestination(
-            icon: ImageIcon(AssetImage('assets/icons/collection_icon.png')),
-            label: '컬렉션',
-          ),
-          NavigationDestination(
-            icon: ImageIcon(AssetImage('assets/icons/color_book.png')),
-            label: '도감',
-          ),
-          NavigationDestination(
-            icon: ImageIcon(AssetImage('assets/icons/mypage.png')),
-            label: '마이페이지',
-          ),
-        ],
+      bottomNavigationBar: SafeArea(
+        // TODO: 피그마 여백으로 교체
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: FloatingNavBar(
+          items: _items,
+          currentIndex: navigationShell.currentIndex,
+          onTabSelected: _onTabSelected,
+          // push로 띄워서 뒤로 가면 원래 탭으로 돌아옴
+          onCameraPressed: () => context.pushNamed('camera'),
+        ),
       ),
     );
   }
