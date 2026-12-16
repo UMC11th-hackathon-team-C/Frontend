@@ -26,23 +26,19 @@ class MainNavigation extends StatelessWidget {
         onDestinationSelected: _onDestinationSelected,
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            icon: ImageIcon(AssetImage('assets/icons/home_icon.png')),
             label: '홈',
           ),
           NavigationDestination(
-            icon: Icon(Icons.collections_outlined),
-            selectedIcon: Icon(Icons.collections),
+            icon: ImageIcon(AssetImage('assets/icons/collection_icon.png')),
             label: '컬렉션',
           ),
           NavigationDestination(
-            icon: Icon(Icons.palette_outlined),
-            selectedIcon: Icon(Icons.palette),
+            icon: ImageIcon(AssetImage('assets/icons/color_book.png')),
             label: '도감',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: ImageIcon(AssetImage('assets/icons/mypage.png')),
             label: '마이페이지',
           ),
         ],
