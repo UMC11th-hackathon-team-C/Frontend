@@ -7,16 +7,17 @@ enum CommonButtonVariant { primary, secondary, kakaoLogin, warning }
 class CommonButton extends StatelessWidget {
   const CommonButton({
     super.key,
-    required this.content,
+    required this.text,
     required this.onPressed,
     this.variant = CommonButtonVariant.primary,
     this.width = 342,
     this.height = 54,
     this.disabled = false,
     this.isLoading = false,
+    this.leadingIcon,
   });
 
-  final Widget content;
+  final String text;
   final VoidCallback onPressed;
   final CommonButtonVariant variant;
 
@@ -25,6 +26,7 @@ class CommonButton extends StatelessWidget {
 
   final double width;
   final double height;
+  final Widget? leadingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -81,22 +83,25 @@ class CommonButton extends StatelessWidget {
                   ),
           ),
           child: isLoading
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: foregroundColor,
-                        semanticsLabel: '로딩 중', //스크린리더
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(child: content),
-                  ],
+              ? SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: foregroundColor,
+                    semanticsLabel: '로딩 중', //스크린리더
+                  ),
                 )
-              : content,
+              : SizedBox(
+                  child: Row(
+                    children: [
+                      if (leadingIcon != null) ...[
+                        leadingIcon!,
+                        const SizedBox(width: 8),
+                      ],
+                      Text(text),
+                    ],
+                  ),
+                ),
         ),
       ),
     );
