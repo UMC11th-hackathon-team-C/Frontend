@@ -38,18 +38,18 @@ class CommonButton extends StatelessWidget {
     BorderSide? side;
     switch (variant) {
       case CommonButtonVariant.primary:
-        gradient = AppColors.primaryButtonGradient;
-        foregroundColor = AppColors.background;
+        gradient = AppGradients.buttonPrimary;
+        foregroundColor = AppColors.textInverse;
       case CommonButtonVariant.secondary:
-        backgroundColor = AppColors.background;
+        backgroundColor = AppColors.bgScreen;
         foregroundColor = AppColors.textPrimary;
-        side = const BorderSide(color: AppColors.buttonBorder);
+        side = const BorderSide(color: AppColors.borderField);
       case CommonButtonVariant.kakaoLogin:
-        backgroundColor = AppColors.kakao;
-        foregroundColor = AppColors.textPrimary;
+        backgroundColor = AppColors.actionKakao;
+        foregroundColor = AppColors.textOnKakao;
       case CommonButtonVariant.warning:
-        backgroundColor = AppColors.error;
-        foregroundColor = AppColors.background;
+        backgroundColor = AppColors.red500;
+        foregroundColor = AppColors.textInverse;
     }
 
     return Opacity(
@@ -69,7 +69,7 @@ class CommonButton extends StatelessWidget {
                 : Colors.transparent,
             foregroundColor: foregroundColor,
             disabledForegroundColor: foregroundColor,
-            textStyle: AppTextStyles.button,
+            textStyle: AppTextStyles.buttonL,
             side: side,
             shape: const RoundedRectangleBorder(borderRadius: radius),
             backgroundBuilder: gradient == null
