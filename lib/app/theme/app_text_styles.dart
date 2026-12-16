@@ -203,12 +203,12 @@ abstract final class AppTextStyles {
     letterSpacing: 0,
   );
 
-  // 임시 (디자인 시스템에 없는 값)
-  // TODO: 플로팅 네비게이션 시안이 확정되면 정식 스타일로 교체하고 지운다.
+  /// 플로팅 네비게이션 라벨 (피그마 Floating Nav 컴포넌트 값) · 14 Bold 100%
   static const TextStyle navLabel = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w700,
-    height: 1.2,
+    height: 1.0,
+    letterSpacing: 0,
   );
 }
