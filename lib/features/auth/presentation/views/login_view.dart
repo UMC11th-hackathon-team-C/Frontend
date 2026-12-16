@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class MissionView extends StatelessWidget {
-  const MissionView({super.key});
+class LoginView extends StatelessWidget {
+  const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(
-        child: Text('미션 화면'),
+        child: Text('로그인 화면'),
       ),
     );
   }

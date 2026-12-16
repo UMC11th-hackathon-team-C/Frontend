@@ -1,8 +1,10 @@
 import 'package:go_router/go_router.dart';
 
-import '../../features/diary/presentation/routes/diary_routes.dart';
+import '../../features/auth/presentation/routes/auth_routes.dart';
+import '../../features/camera/presentation/routes/camera_routes.dart';
+import '../../features/collection/presentation/routes/collection_routes.dart';
+import '../../features/color_book/presentation/routes/color_book_routes.dart';
 import '../../features/home/presentation/routes/home_routes.dart';
-import '../../features/mission/presentation/routes/mission_routes.dart';
 import '../../features/mypage/presentation/routes/mypage_routes.dart';
 import 'main_navigation.dart';
 
@@ -19,11 +21,14 @@ final appRouter = GoRouter(
         return MainNavigation(navigationShell: navigationShell);
       },
       branches: [
-        StatefulShellBranch(routes: homeRoutes), //홈
-        StatefulShellBranch(routes: missionRoutes), //미션
-        StatefulShellBranch(routes: diaryRoutes), //다이어리
-        StatefulShellBranch(routes: mypageRoutes), //마이페이지, 각각 라우터 파일 합치기
+        StatefulShellBranch(routes: homeRoutes), // 홈
+        StatefulShellBranch(routes: collectionRoutes), // 컬렉션
+        StatefulShellBranch(routes: colorBookRoutes), // 컬러 도감
+        StatefulShellBranch(routes: mypageRoutes), // 마이페이지
       ],
     ),
+    // 탭 바 없이 전체 화면으로 띄우는 화면
+    ...authRoutes, // 로그인
+    ...cameraRoutes, // 카메라
   ],
 );

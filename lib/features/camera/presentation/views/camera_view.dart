@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class DiaryView extends StatelessWidget {
-  const DiaryView({super.key});
+class CameraView extends StatelessWidget {
+  const CameraView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(
-        child: Text('다이어리 화면'),
+        child: Text('카메라 화면'),
       ),
     );
   }
