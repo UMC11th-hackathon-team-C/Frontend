@@ -10,9 +10,9 @@ void main() {
 
     expect(find.text('홈 화면'), findsOneWidget);
 
-    await tester.tap(find.text('다이어리'));
+    await tester.tap(find.text('컬렉션'));
     await tester.pumpAndSettle();
 
-    expect(find.text('다이어리 화면'), findsOneWidget);
+    expect(find.text('컬렉션 화면'), findsOneWidget);
   });
 }
