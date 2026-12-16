@@ -88,7 +88,7 @@ class CommonButton extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: foregroundColor,
-                    semanticsLabel: '로딩 중', //스크린리더
+                    semanticsLabel: '$text, 로딩 중',
                   ),
                 )
               : SizedBox(
@@ -99,7 +99,13 @@ class CommonButton extends StatelessWidget {
                         leadingIcon!,
                         const SizedBox(width: 8),
                       ],
-                      Text(text),
+                      Flexible(
+                        child: Text(
+                          text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 ),
