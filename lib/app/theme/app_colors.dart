@@ -24,4 +24,14 @@ abstract final class AppColors {
 
   // 선
   static const Color border = Color(0xFFE0E0E0);
+  static const Color buttonBorder = Color(0xFFE4E4E7);
+
+  // 버튼
+  static const primaryButtonGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFF55555C), Color(0xFF2E2E33)],
+  );
+
+  static const Color kakao = Color(0xFFFEE500);
 }
