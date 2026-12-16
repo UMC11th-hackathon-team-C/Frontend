@@ -36,8 +36,8 @@ class MainNavigation extends StatelessWidget {
       extendBody: true,
       body: navigationShell,
       bottomNavigationBar: SafeArea(
-        // TODO: 피그마 여백으로 교체
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        // 화면 끝에서 좌우 20, 아래 26 띄움
+        minimum: const EdgeInsets.fromLTRB(20, 0, 20, 26),
         child: FloatingNavBar(
           items: _items,
           currentIndex: navigationShell.currentIndex,

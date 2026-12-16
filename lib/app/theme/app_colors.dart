@@ -122,15 +122,43 @@ abstract final class AppColors {
   // 플로팅 네비게이션 (피그마 Floating Nav 컴포넌트 값)
   static const Color navBackground = Color(0xE5E6E6EA); // #E6E6EA · 90%
   static const Color navBorder = Color(0xCCFFFFFF); // #FFFFFF · 80%, 1px
+  // 그림자: 0 8 24 0, #000000 · 12%
+  static const List<BoxShadow> navShadow = [
+    BoxShadow(
+      color: Color(0x1F000000),
+      offset: Offset(0, 8),
+      blurRadius: 24,
+    ),
+  ];
+  // 선택된 탭 그림자: 0 2 8 0, #000000 · 10%
+  static const List<BoxShadow> navTabShadow = [
+    BoxShadow(
+      color: Color(0x1A000000),
+      offset: Offset(0, 2),
+      blurRadius: 8,
+    ),
+  ];
+  // 배경 블러: backdrop-filter blur(16px)
+  static const double navBlurSigma = 16;
 
   // 카메라 버튼 (피그마 Camera Button 컴포넌트 값)
-  // 그라데이션: #7A7A82 → #55555C, 왼쪽 위 → 오른쪽 아래
-  static const Color cameraButtonBorder = gray0; // 흰색, 1px
+  // 테두리: #FFFFFF · 25%, 1px
+  static const Color cameraButtonBorder = Color(0x40FFFFFF);
+  // 그라데이션: 135deg, #7A7A82 14.29% → #55555C 85.71%
   static const LinearGradient cameraButtonGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [Color(0xFF7A7A82), Color(0xFF55555C)],
+    stops: [0.1429, 0.8571],
   );
+  // 그림자: 0 8 22 0, #000000 · 16%
+  static const List<BoxShadow> cameraButtonShadow = [
+    BoxShadow(
+      color: Color(0x29000000),
+      offset: Offset(0, 8),
+      blurRadius: 22,
+    ),
+  ];
 }
 
 /// 물듦 디자인 시스템 · 그라데이션
