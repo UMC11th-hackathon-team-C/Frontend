@@ -124,7 +124,7 @@ abstract final class AppColors {
   static const Color navBorder = Color(0xCCFFFFFF); // #FFFFFF · 80%, 1px
 
   // 카메라 버튼 (피그마 Camera Button 컴포넌트 값)
-  // TODO: 그라데이션 방향은 피그마에서 확인 후 맞춘다.
+  // 그라데이션: #7A7A82 → #55555C, 왼쪽 위 → 오른쪽 아래
   static const Color cameraButtonBorder = gray0; // 흰색, 1px
   static const LinearGradient cameraButtonGradient = LinearGradient(
     begin: Alignment.topLeft,
