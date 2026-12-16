@@ -7,7 +7,7 @@ enum CommonButtonVariant { primary, secondary, kakaoLogin, warning }
 class CommonButton extends StatelessWidget {
   const CommonButton({
     super.key,
-    required this.label,
+    required this.content,
     required this.onPressed,
     this.variant = CommonButtonVariant.primary,
     this.width = 342,
@@ -16,7 +16,7 @@ class CommonButton extends StatelessWidget {
     this.isLoading = false,
   });
 
-  final String label;
+  final Widget content;
   final VoidCallback onPressed;
   final CommonButtonVariant variant;
 
@@ -57,7 +57,7 @@ class CommonButton extends StatelessWidget {
         height: height,
         child: FilledButton(
           onPressed: disabled || isLoading ? null : onPressed,
-
+          //그라데이션이 있으면, FilledButton의 기본 배경을 투명하게 두고 backgroundBuilder의 Ink가 실제로 보이는 그라데이션을 그린다.
           style: FilledButton.styleFrom(
             backgroundColor: gradient == null
                 ? backgroundColor
@@ -93,10 +93,10 @@ class CommonButton extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Flexible(child: Text(label)),
+                    Flexible(child: content),
                   ],
                 )
-              : Text(label),
+              : content,
         ),
       ),
     );
