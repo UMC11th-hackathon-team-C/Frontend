@@ -135,10 +135,10 @@ abstract final class AppColors {
 
 /// 물듦 디자인 시스템 · 그라데이션
 abstract final class AppGradients {
-  /// 큰 버튼 (gray/750 → gray/850, 위 → 아래)
+  /// 큰 버튼 (gray/750 → gray/850, 왼쪽 → 오른쪽)
   static const LinearGradient buttonPrimary = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
     colors: [AppColors.actionPrimaryFrom, AppColors.actionPrimaryTo],
   );
 
