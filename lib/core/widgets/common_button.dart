@@ -93,6 +93,7 @@ class CommonButton extends StatelessWidget {
                 )
               : SizedBox(
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (leadingIcon != null) ...[
                         leadingIcon!,
