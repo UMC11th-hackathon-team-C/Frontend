@@ -2,7 +2,7 @@
 
 > UMC 11th 해커톤 Team C
 
-## 📱 앱 정보 (수정 예정)
+## 📱 앱 정보
 
 - **앱 이름**: 물듦
 - **패키지 이름**: `team_c_app`
@@ -12,9 +12,9 @@
 
 | 이름 | 역할 | 담당 기능 |
 | --- | --- | --- |
-| 차밍 | Front-End | |
-| 리야 | Front-End | |
-| 구민 | Front-End | |
+| 차밍 | Front-End | 컬렉션, 컬러 도감 |
+| 리야 | Front-End | 홈, 카메라 |
+| 구민 | Front-End | 로그인, 토큰 관리, 마이페이지 |
 
 ## 🛠 기술 스택
 
@@ -39,7 +39,12 @@ lib/
 │   ├── storage/                  # SecureStorage, SharedPreferences
 │   └── widgets/                  # 공통 버튼, 다이얼로그
 └── features/                     # 기능별 코드
-    └── home/                     # 기능 하나의 구조 예시
+    ├── auth/                     # 로그인, 토큰 관리 (구민)
+    ├── mypage/                   # 마이페이지 (구민)
+    ├── camera/                   # 카메라 (리야)
+    ├── collection/               # 컬렉션 (차밍)
+    ├── color_book/               # 컬러 도감 (차밍)
+    └── home/                     # 홈 (리야) — 아래는 기능 하나의 구조
         ├── data/                 # 서버·저장소와 직접 닿는 영역
         │   ├── datasources/      # API, 로컬 저장소 호출
         │   ├── dtos/             # 서버 JSON 구조 모델, JSON 변환
@@ -112,10 +117,15 @@ final appRouter = GoRouter(
         return MainNavigation(navigationShell: navigationShell);
       },
       branches: [
-        StatefulShellBranch(routes: homeRoutes),
-        StatefulShellBranch(routes: missionRoutes),
+        StatefulShellBranch(routes: homeRoutes), // 홈
+        StatefulShellBranch(routes: collectionRoutes), // 컬렉션
+        StatefulShellBranch(routes: colorBookRoutes), // 컬러 도감
+        StatefulShellBranch(routes: mypageRoutes), // 마이페이지
       ],
     ),
+    // 탭 바 없이 전체 화면으로 띄우는 화면
+    ...authRoutes, // 로그인
+    ...cameraRoutes, // 카메라
   ],
 );
 ```
@@ -133,14 +143,14 @@ final appRouter = GoRouter(
 context.go('/home');
 
 // 상세 화면을 위에 쌓기
-context.push('/mission/detail');
+context.push('/collection/detail');
 
 // 이전 화면으로 돌아가기
 context.pop();
 
 // 결과를 돌려주며 닫기
 context.pop(true);
-final result = await context.push<bool>('/mission/detail');
+final result = await context.push<bool>('/camera');
 ```
 
 - `go`로 이동한 화면에서는 이전 화면이 스택에 남지 않으므로 `pop`으로 돌아갈 수 없습니다.
@@ -205,6 +215,14 @@ flutter run
 | `chore` | 빌드 및 설정 변경 |
 | `test` | 테스트 코드 작성 |
 
+- 형식: `타입: 작업 내용 (#이슈번호)`
+- 커밋 메시지 끝에 관련 이슈 번호를 붙입니다. 작업 전에 이슈를 먼저 만들고 그 번호를 사용합니다.
+
+```text
+feat: 컬렉션 목록 화면 구현 (#12)
+fix: 컬러 도감 색상 표시 오류 수정 (#15)
+```
+
 ### 🔀 Pull Request
 
 - PR 생성 전 `develop` 브랜치의 최신 내용을 반영합니다.
@@ -236,17 +254,22 @@ flutter test
 
 | 화면 이름 | View | 담당자 |
 | --- | --- | --- |
-| 홈 | HomeView | 이름 |
-| 화면 이름 | ViewName | 이름 |
-| 화면 이름 | ViewName | 이름 |
+| 로그인 | LoginView | 구민 |
+| 마이페이지 | MypageView | 구민 |
+| 홈 | HomeView | 리야 |
+| 카메라 | CameraView | 리야 |
+| 컬렉션 | CollectionView | 차밍 |
+| 컬러 도감 | ColorBookView | 차밍 |
 
 ## 🔄 화면 플로우
 
 ```text
 시작
-└── 메인
+├── 로그인
+└── 메인 (플로팅 네비게이션)
     ├── 홈
-    │   └── 상세
-    ├── 화면 2
-    └── 화면 3
+    ├── 컬렉션
+    ├── 도감
+    ├── 마이페이지
+    └── 카메라 (네비게이션 옆 버튼, 전체 화면)
 ```
