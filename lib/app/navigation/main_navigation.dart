@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_dimens.dart';
+import 'camera_button.dart';
 import 'floating_nav_bar.dart';
 
 /// 하단 플로팅 네비게이션을 가진 메인 화면 틀.
@@ -47,8 +48,12 @@ class MainNavigation extends StatelessWidget {
           items: _items,
           currentIndex: navigationShell.currentIndex,
           onTabSelected: _onTabSelected,
-          // push로 띄워서 뒤로 가면 원래 탭으로 돌아옴
-          onCameraPressed: () => context.pushNamed('camera'),
+          trailing: CameraButton(
+            size: FloatingNavBar.height,
+            // TODO: 촬영·갤러리 라우트 정해지면 연결
+            onShoot: () {},
+            onPickFromGallery: () {},
+          ),
         ),
       ),
     );

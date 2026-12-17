@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
 import '../theme/app_text_styles.dart';
-import 'camera_button.dart';
 
 /// 플로팅 네비게이션의 탭 하나.
 class FloatingNavItem {
@@ -15,32 +14,33 @@ class FloatingNavItem {
   final String iconAsset;
 }
 
-/// 알약 모양 탭 바와 원형 카메라 버튼으로 이루어진 플로팅 네비게이션.
+/// 알약 모양 탭 바와 그 오른쪽 버튼 자리로 이루어진 플로팅 네비게이션.
 ///
-/// 모양만 담당하고 라우터는 모름. 눌린 탭 번호와 카메라 버튼 탭만
-/// 바깥에 알리고, 화면 전환은 `MainNavigation`에서 처리함
+/// 모양만 담당하고 라우터는 모름. 눌린 탭 번호만 바깥에 알리고,
+/// 화면 전환은 `MainNavigation`에서 처리함
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,
     required this.items,
     required this.currentIndex,
     required this.onTabSelected,
-    required this.onCameraPressed,
+    required this.trailing,
   });
 
   final List<FloatingNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
-  final VoidCallback onCameraPressed;
+
+  /// 탭 바 오른쪽에 놓는 위젯. 카메라 버튼이 들어감
+  final Widget trailing;
 
   static const double height = AppLayout.bottomNavHeight;
   static const double _gap = AppLayout.gap8;
   // 피그마 패딩 5 + 테두리 1. Flutter는 테두리가 안쪽 공간을 안 줄여서 더해 줌
   static const double _barPadding = 6;
 
-  /// 테스트에서 탭과 카메라 버튼을 찾을 때 쓰는 키.
+  /// 테스트에서 탭을 찾을 때 쓰는 키.
   static Key tabKey(int index) => ValueKey('floatingNavTab$index');
-  static const Key cameraKey = ValueKey('floatingNavCamera');
 
   @override
   Widget build(BuildContext context) {
@@ -87,11 +87,7 @@ class FloatingNavBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: _gap),
-          CameraButton(
-            key: cameraKey,
-            size: height,
-            onPressed: onCameraPressed,
-          ),
+          trailing,
         ],
       ),
     );
@@ -167,7 +163,9 @@ class _NavTab extends StatelessWidget {
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.navLabel,
+                      style: AppTextStyles.navLabel.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ],

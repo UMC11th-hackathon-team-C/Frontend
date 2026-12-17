@@ -23,6 +23,7 @@ lib/
 │
 ├── app/
 │   ├── app.dart
+│   ├── navigation/
 │   ├── router/
 │   └── theme/
 │

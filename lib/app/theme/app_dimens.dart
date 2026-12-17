@@ -100,4 +100,9 @@ abstract final class AppShadows {
   static const List<BoxShadow> cameraButton = [
     BoxShadow(color: Color(0x29000000), offset: Offset(0, 8), blurRadius: 22),
   ];
+
+  /// 카메라 메뉴 말풍선 — y2 blur10 6%
+  static const List<BoxShadow> cameraMenu = [
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 2), blurRadius: 10),
+  ];
 }
