@@ -3,8 +3,8 @@ import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 
-class ReservationColor extends StatelessWidget {
-  const ReservationColor({super.key, required this.colorName});
+class ReservationColorLabel extends StatelessWidget {
+  const ReservationColorLabel({super.key, required this.colorName});
 
   final String colorName;
 
@@ -31,7 +31,10 @@ class ReservationColor extends StatelessWidget {
           ),
           Text(
             '조합으로 예약됨',
-            style: AppTextStyles.captionM.copyWith(fontWeight: FontWeight.w400),
+            style: AppTextStyles.captionM.copyWith(
+              fontWeight: FontWeight.w400,
+              color: AppColors.textTertiary,
+            ),
           ),
         ],
       ),
