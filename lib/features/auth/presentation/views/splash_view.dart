@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
+import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
+import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_character.dart';
 
 /// 스플래시 화면 (초안).
 ///
@@ -23,14 +25,16 @@ class _SplashViewState extends State<SplashView>
   // 전체 연출 길이
   static const _introDuration = Duration(milliseconds: 3400);
 
-  // 화면 정중앙 기준 세로 위치 (시안 390 × 844에서 잰 값)
-  static const _characterTopFromCenter = -190.0;
-  static const _logoDropDistance = 88.0;
-  static const _taglineTopFromCenter = 126.0;
+  // 화면 정중앙(y 422) 기준 세로 위치 (피그마 390 × 844 값)
+  static const _characterTopFromCenter = -192.0; // top 230
+  static const _logoDropDistance = 87.4; // 로고 중심 y 509.4
+  static const _taglineTopFromCenter = 124.9; // top 546.9
 
-  static const _characterBoxHeight = 228.0;
   static const _logoWidth = 140.0;
   static const _logoBoxHeight = 48.0;
+
+  // 버튼 바 높이의 절반까지만 보정함 (버튼 3개 방식이 48이라 여유 있게 40)
+  static const _maxCenterGap = 40.0;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -111,33 +115,49 @@ class _SplashViewState extends State<SplashView>
     super.dispose();
   }
 
+  /// 네이티브 스플래시의 로고 중심 y (앱 화면 좌표).
+  ///
+  /// 네이티브는 기기 화면 전체의 정중앙에 그리는데, 하단 버튼 바만큼
+  /// 앱 화면이 짧은 기기는 앱 화면의 중심이 그보다 위에 있어서 그 차이를 더함
+  double _nativeSplashCenterY(BuildContext context, double viewCenterY) {
+    final display = View.of(context).display;
+    final displayCenterY = display.size.height / display.devicePixelRatio / 2;
+    final gap = displayCenterY - viewCenterY;
+
+    // 분할 화면처럼 차이가 크면 화면 전체 기준이 아니라고 보고 그대로 둠
+    if (gap <= 0 || gap > _maxCenterGap) return viewCenterY;
+    return displayCenterY;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
           final centerY = constraints.maxHeight / 2;
+          final logoStartY = _nativeSplashCenterY(context, centerY);
+          final logoEndY = centerY + _logoDropDistance;
 
           return Stack(
             fit: StackFit.expand,
             children: [
-              _SplashBackground(animation: _controller),
+              SplashBackground(animation: _controller),
               Positioned(
                 top: centerY + _characterTopFromCenter,
                 left: 0,
                 right: 0,
-                height: _characterBoxHeight,
+                height: SplashCharacter.boxHeight,
                 child: Center(
-                  child: _CharacterWithStars(
+                  child: SplashCharacter(
                     characterAsset: _characterAsset,
                     characterIn: _characterIn,
                     animation: _controller,
                   ),
                 ),
               ),
-              // 정중앙에서 시작해 아래로 내려감 (네이티브 스플래시와 같은 자리)
+              // 네이티브 스플래시와 같은 자리에서 시작해 아래로 내려감
               Positioned(
-                top: centerY - _logoBoxHeight / 2,
+                top: logoStartY - _logoBoxHeight / 2,
                 left: 0,
                 right: 0,
                 height: _logoBoxHeight,
@@ -145,7 +165,10 @@ class _SplashViewState extends State<SplashView>
                   animation: _logoDrop,
                   builder: (context, child) {
                     return Transform.translate(
-                      offset: Offset(0, _logoDropDistance * _logoDrop.value),
+                      offset: Offset(
+                        0,
+                        (logoEndY - logoStartY) * _logoDrop.value,
+                      ),
                       child: child,
                     );
                   },
@@ -158,13 +181,13 @@ class _SplashViewState extends State<SplashView>
                 top: centerY + _taglineTopFromCenter,
                 left: 0,
                 right: 0,
-                child: _FadeSlide(
+                child: FadeSlide(
                   animation: _taglineIn,
                   offsetY: 6,
                   child: Text(
                     '회색 하루에 색을 모으는 도감',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyL.copyWith(
+                    style: AppTextStyles.bodyM.copyWith(
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -173,12 +196,12 @@ class _SplashViewState extends State<SplashView>
               Align(
                 alignment: Alignment.bottomCenter,
                 child: SafeArea(
-                  minimum: const EdgeInsets.only(bottom: 28),
+                  minimum: const EdgeInsets.only(bottom: 30),
                   child: FadeTransition(
                     opacity: _taglineIn,
                     child: Text(
                       '© 물듦',
-                      style: AppTextStyles.captionM.copyWith(
+                      style: AppTextStyles.captionS.copyWith(
                         color: AppColors.textTertiary,
                       ),
                     ),
@@ -188,274 +211,6 @@ class _SplashViewState extends State<SplashView>
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// 서서히 나타나면서 아래에서 제자리로 올라옴
-class _FadeSlide extends StatelessWidget {
-  const _FadeSlide({
-    required this.animation,
-    required this.offsetY,
-    required this.child,
-  });
-
-  final Animation<double> animation;
-  final double offsetY;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        return Opacity(
-          opacity: animation.value,
-          child: Transform.translate(
-            offset: Offset(0, offsetY * (1 - animation.value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-}
-
-/// 배경의 흐린 색 번짐 4개.
-///
-/// 블러 필터 대신 가장자리가 투명해지는 원형 그라데이션으로 그림.
-/// 하나씩 시간차를 두고 작게 시작해 번져 나옴
-class _SplashBackground extends StatelessWidget {
-  const _SplashBackground({required this.animation});
-
-  final Animation<double> animation;
-
-  // 한 덩어리가 다 번지는 데 걸리는 구간 길이
-  static const _spread = 0.40;
-
-  // 위치는 화면 비율, 반지름은 화면 너비 비율 (시안 390 × 844 기준)
-  static const _blobs = [
-    _Blob(
-      AppColors.lemon,
-      dx: 0.30,
-      dy: 0.29,
-      radius: 0.32,
-      opacity: 0.45,
-      start: 0.40,
-    ),
-    _Blob(
-      AppColors.pink,
-      dx: 0.84,
-      dy: 0.26,
-      radius: 0.44,
-      opacity: 0.40,
-      start: 0.46,
-    ),
-    _Blob(
-      AppColors.sky,
-      dx: 0.09,
-      dy: 0.50,
-      radius: 0.44,
-      opacity: 0.40,
-      start: 0.52,
-    ),
-    _Blob(
-      AppColors.lilac,
-      dx: 0.79,
-      dy: 0.655,
-      radius: 0.46,
-      opacity: 0.45,
-      start: 0.58,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = constraints.maxHeight;
-
-        return AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            return Stack(
-              children: [
-                for (final blob in _blobs) _buildBlob(blob, width, height),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildBlob(_Blob blob, double width, double height) {
-    final t = Interval(
-      blob.start,
-      blob.start + _spread,
-      curve: Curves.easeOut,
-    ).transform(animation.value);
-
-    // 70% 크기에서 시작해 제 크기로 번짐
-    final radius = width * blob.radius * (0.7 + 0.3 * t);
-
-    return Positioned(
-      left: width * blob.dx - radius,
-      top: height * blob.dy - radius,
-      width: radius * 2,
-      height: radius * 2,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              blob.color.withValues(alpha: blob.opacity * t),
-              blob.color.withValues(alpha: 0),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Blob {
-  const _Blob(
-    this.color, {
-    required this.dx,
-    required this.dy,
-    required this.radius,
-    required this.opacity,
-    required this.start,
-  });
-
-  final Color color;
-  final double dx;
-  final double dy;
-  final double radius;
-  final double opacity;
-
-  /// 전체 연출 중 번지기 시작하는 시점 (0 ~ 1)
-  final double start;
-}
-
-/// 캐릭터와 주변 4각 별 4개.
-///
-/// 별은 캐릭터 박스 기준 좌표라 화면이 달라져도 상대 위치가 유지됨
-class _CharacterWithStars extends StatelessWidget {
-  const _CharacterWithStars({
-    required this.characterAsset,
-    required this.characterIn,
-    required this.animation,
-  });
-
-  final String characterAsset;
-
-  /// 캐릭터 등장 진행도
-  final Animation<double> characterIn;
-
-  /// 전체 연출 진행도 (별 시간차용)
-  final Animation<double> animation;
-
-  static const _boxWidth = 260.0;
-  static const _boxHeight = 228.0;
-  static const _characterWidth = 212.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: _boxWidth,
-      height: _boxHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Align(
-            child: _FadeSlide(
-              animation: characterIn,
-              offsetY: 16,
-              child: Image.asset(characterAsset, width: _characterWidth),
-            ),
-          ),
-          _Star(animation: animation, start: 0.62, left: 8, top: 31, size: 16),
-          _Star(
-            animation: animation,
-            start: 0.68,
-            left: 236,
-            top: 15,
-            size: 10,
-          ),
-          _Star(
-            animation: animation,
-            start: 0.74,
-            left: 4,
-            top: 209,
-            size: 10,
-          ),
-          _Star(
-            animation: animation,
-            start: 0.80,
-            left: 244,
-            top: 200,
-            size: 16,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 톡 튀어나오듯 나타나는 4각 별
-class _Star extends StatelessWidget {
-  const _Star({
-    required this.animation,
-    required this.start,
-    required this.left,
-    required this.top,
-    required this.size,
-  });
-
-  final Animation<double> animation;
-
-  /// 전체 연출 중 나타나기 시작하는 시점 (0 ~ 1)
-  final double start;
-  final double left;
-  final double top;
-  final double size;
-
-  // 별 하나가 다 나타나는 데 걸리는 구간 길이
-  static const _pop = 0.18;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      left: left,
-      top: top,
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) {
-          final t = Interval(start, start + _pop).transform(animation.value);
-
-          return Opacity(
-            opacity: t,
-            child: Transform.scale(
-              // 살짝 커졌다가 제 크기로 돌아옴
-              scale: Curves.easeOutBack.transform(t),
-              child: child,
-            ),
-          );
-        },
-        child: SvgPicture.asset(
-          'assets/icons/star.svg',
-          width: size,
-          height: size,
-          colorFilter: const ColorFilter.mode(
-            AppColors.gray300,
-            BlendMode.srcIn,
-          ),
-        ),
       ),
     );
   }
