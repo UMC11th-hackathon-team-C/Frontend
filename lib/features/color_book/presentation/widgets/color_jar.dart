@@ -2,16 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ColorJar extends StatelessWidget {
-  const ColorJar({super.key, required this.color});
+  const ColorJar({
+    super.key,
+    required this.color,
+    this.width = 64,
+    this.height = 40,
+  });
 
   final Color color;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return SvgPicture.asset(
       'assets/icons/jar.svg',
-      width: 64,
-      height: 40,
+      width: width,
+      height: height,
       colorMapper: BottleColorMapper(color),
     );
   }
