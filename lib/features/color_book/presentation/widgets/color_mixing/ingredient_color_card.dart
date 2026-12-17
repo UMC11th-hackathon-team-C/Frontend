@@ -74,26 +74,3 @@ class IngredientColorCard extends StatelessWidget {
     );
   }
 }
-
-// 카드가 반투명 흰색이라 프리뷰에서 보이도록 배경을 깐다
-Widget _previewBackground(Widget child) => ColoredBox(
-  color: AppColors.bgSubtle,
-  child: Center(child: child),
-);
-
-@Preview(name: 'IngredientColorCard - grid', size: Size(160, 100))
-Widget ingredientColorCardPreview() =>
-    _previewBackground(const IngredientColorCard(colorHex: '#FFA8A0'));
-
-@Preview(name: 'IngredientColorCard - grid 선택됨', size: Size(160, 100))
-Widget ingredientColorCardSelectedPreview() => _previewBackground(
-  const IngredientColorCard(colorHex: '#FFA8A0', isSelected: true),
-);
-
-@Preview(name: '선택', size: Size(160, 120))
-Widget ingredientColorCardSlotPreview() => _previewBackground(
-  const IngredientColorCard(
-    colorHex: '#FFA8A0',
-    type: IngredientColorCardType.slot,
-  ),
-);
