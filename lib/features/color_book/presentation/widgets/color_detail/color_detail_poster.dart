@@ -3,7 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
-import 'package:team_c_app/features/collection/presentation/widgets/color_jar.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_jar.dart';
 
 class ColorDetailPoster extends StatelessWidget {
   const ColorDetailPoster({super.key, required this.colorHex});
