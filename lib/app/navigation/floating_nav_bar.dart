@@ -73,12 +73,21 @@ class FloatingNavBar extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(_barPadding),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < items.length; i++) _buildTab(i),
-                        ],
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final padding = _unselectedPadding(
+                            context,
+                            constraints.maxWidth,
+                          );
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < items.length; i++)
+                                _buildTab(i, padding),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -93,7 +102,38 @@ class FloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildTab(int index) {
+  /// 비선택 탭의 좌우 패딩.
+  ///
+  /// 기본은 12(탭 폭 48). 좁은 화면에서 선택된 탭의 라벨이 들어갈 자리가
+  /// 모자라면 그만큼 줄이고, 4(탭 폭 32)보다 작게는 줄이지 않음
+  double _unselectedPadding(BuildContext context, double barWidth) {
+    final others = items.length - 1;
+    if (others <= 0) return _NavTab.maxUnselectedPadding;
+
+    final label = TextPainter(
+      text: TextSpan(
+        text: items[currentIndex].label,
+        style: AppTextStyles.navLabel,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final selectedWidth =
+        _NavTab.selectedPadding.horizontal +
+        _NavTab.iconSize +
+        _NavTab.labelGap +
+        label.width.ceilToDouble();
+    label.dispose();
+
+    final widthPerTab = (barWidth - selectedWidth) / others;
+    return ((widthPerTab - _NavTab.iconSize) / 2).clamp(
+      _NavTab.minUnselectedPadding,
+      _NavTab.maxUnselectedPadding,
+    );
+  }
+
+  Widget _buildTab(int index, double unselectedPadding) {
     final selected = index == currentIndex;
     // 선택된 탭만 남는 폭 안에서 줄어들게 해서 긴 라벨이 넘치지 않게 함
     // flex가 0이면 고정 크기 자식처럼 배치됨
@@ -103,6 +143,7 @@ class FloatingNavBar extends StatelessWidget {
         key: tabKey(index),
         item: items[index],
         selected: selected,
+        unselectedPadding: unselectedPadding,
         onTap: () => onTabSelected(index),
       ),
     );
@@ -114,14 +155,21 @@ class _NavTab extends StatelessWidget {
     super.key,
     required this.item,
     required this.selected,
+    required this.unselectedPadding,
     required this.onTap,
   });
 
   final FloatingNavItem item;
   final bool selected;
+  final double unselectedPadding;
   final VoidCallback onTap;
 
   static const Duration _duration = Duration(milliseconds: 200);
+  static const selectedPadding = EdgeInsets.only(left: 14, right: 18);
+  static const double iconSize = 24;
+  static const double labelGap = 6;
+  static const double maxUnselectedPadding = AppLayout.gap12;
+  static const double minUnselectedPadding = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -137,8 +185,8 @@ class _NavTab extends StatelessWidget {
           child: AnimatedContainer(
             duration: _duration,
             padding: selected
-                ? const EdgeInsets.only(left: 14, right: 18)
-                : const EdgeInsets.symmetric(horizontal: AppLayout.gap12),
+                ? selectedPadding
+                : EdgeInsets.symmetric(horizontal: unselectedPadding),
             decoration: ShapeDecoration(
               color: selected
                   ? AppColors.gray0
@@ -151,13 +199,13 @@ class _NavTab extends StatelessWidget {
               children: [
                 ImageIcon(
                   AssetImage(item.iconAsset),
-                  size: 24,
+                  size: iconSize,
                   color: selected
                       ? AppColors.iconStrong
                       : AppColors.iconDefault,
                 ),
                 if (selected) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: labelGap),
                   Flexible(
                     child: Text(
                       item.label,
