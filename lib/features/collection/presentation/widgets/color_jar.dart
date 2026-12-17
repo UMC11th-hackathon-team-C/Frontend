@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:team_c_app/app/theme/app_colors.dart';
 
 class ColorJar extends StatelessWidget {
   const ColorJar({super.key, required this.color});
@@ -9,14 +8,11 @@ class ColorJar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.surfaceCard,
-      child: SvgPicture.asset(
-        'assets/icons/jar.svg',
-        width: 64,
-        height: 40,
-        colorMapper: BottleColorMapper(color),
-      ),
+    return SvgPicture.asset(
+      'assets/icons/jar.svg',
+      width: 64,
+      height: 40,
+      colorMapper: BottleColorMapper(color),
     );
   }
 }

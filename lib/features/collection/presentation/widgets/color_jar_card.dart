@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
-import 'package:team_c_app/features/collection/presentation/widgets/color-jar.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/color_jar.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/jar_color_names.dart';
 
-enum ColorCardType { normal, combined, empty }
+enum ColorCardType { normal, combined }
 
 class ColorCard extends StatelessWidget {
   const ColorCard({super.key, required this.colorHex, required this.type});
@@ -23,7 +24,9 @@ class ColorCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.textStrong, width: 1.5),
+          border: type == ColorCardType.combined
+              ? Border.all(color: AppColors.textStrong, width: 1.5)
+              : Border.all(color: AppColors.borderDefault, width: 1),
           boxShadow: const [
             BoxShadow(
               color: Color.fromRGBO(23, 23, 28, 0.05),
@@ -33,22 +36,47 @@ class ColorCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ColorJar(color: bottleColor),
-              const SizedBox(height: 6),
-              //@TODO: 컬러매핑코드 작성 후 하드코딩된 값 삭제
-              Text("레드", style: const TextStyle(color: AppColors.textPrimary)),
-              const SizedBox(height: 6),
-              Text(
-                colorHex,
-                style: const TextStyle(color: AppColors.textSecondary),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ColorJar(color: bottleColor),
+                  const SizedBox(height: 4),
+                  Text(
+                    jarColorNameFromHex(colorHex) ?? colorHex,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    colorHex,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            if (type == ColorCardType.combined)
+              Positioned(
+                top: 12,
+                right: 12,
+                child: SvgPicture.asset(
+                  'assets/icons/star.svg',
+                  width: 10,
+                  height: 10,
+                ),
+              ),
+          ],
         ),
       ),
     );
