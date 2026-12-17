@@ -6,7 +6,7 @@ import '../../features/collection/presentation/routes/collection_routes.dart';
 import '../../features/color_book/presentation/routes/color_book_routes.dart';
 import '../../features/home/presentation/routes/home_routes.dart';
 import '../../features/mypage/presentation/routes/mypage_routes.dart';
-import 'main_navigation.dart';
+import '../navigation/main_navigation.dart';
 
 /// 앱 전체 라우터.
 ///

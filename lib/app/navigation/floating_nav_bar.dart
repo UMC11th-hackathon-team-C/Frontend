@@ -3,7 +3,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 import '../theme/app_text_styles.dart';
+import 'camera_button.dart';
 
 /// 플로팅 네비게이션의 탭 하나.
 class FloatingNavItem {
@@ -31,8 +33,8 @@ class FloatingNavBar extends StatelessWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCameraPressed;
 
-  static const double height = 60;
-  static const double _gap = 8;
+  static const double height = AppLayout.bottomNavHeight;
+  static const double _gap = AppLayout.gap8;
   // 피그마 패딩 5 + 테두리 1. Flutter는 테두리가 안쪽 공간을 안 줄여서 더해 줌
   static const double _barPadding = 6;
 
@@ -51,17 +53,16 @@ class FloatingNavBar extends StatelessWidget {
             child: DecoratedBox(
               decoration: const ShapeDecoration(
                 shape: StadiumBorder(),
-                shadows: AppColors.navShadow,
+                shadows: AppShadows.nav,
               ),
               child: ClipRRect(
                 borderRadius: const BorderRadius.all(
                   Radius.circular(height / 2),
                 ),
-                // 바 뒤에 깔린 화면을 흐리게 함
                 child: BackdropFilter(
                   filter: ImageFilter.blur(
-                    sigmaX: AppColors.navBlurSigma,
-                    sigmaY: AppColors.navBlurSigma,
+                    sigmaX: AppLayout.navBlurSigma,
+                    sigmaY: AppLayout.navBlurSigma,
                   ),
                   child: DecoratedBox(
                     decoration: const ShapeDecoration(
@@ -73,7 +74,6 @@ class FloatingNavBar extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(_barPadding),
                       child: Row(
-                        // TODO: 탭 사이 간격 정수로 확정되면 반영 (디자이너 요청 중)
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -87,7 +87,11 @@ class FloatingNavBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: _gap),
-          _CameraButton(key: cameraKey, onPressed: onCameraPressed),
+          CameraButton(
+            key: cameraKey,
+            size: height,
+            onPressed: onCameraPressed,
+          ),
         ],
       ),
     );
@@ -136,16 +140,15 @@ class _NavTab extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: _duration,
-            // 선택: 왼쪽 14, 오른쪽 18 / 비선택: 좌우 12 (탭 폭 48)
             padding: selected
                 ? const EdgeInsets.only(left: 14, right: 18)
-                : const EdgeInsets.symmetric(horizontal: 12),
+                : const EdgeInsets.symmetric(horizontal: AppLayout.gap12),
             decoration: ShapeDecoration(
               color: selected
                   ? AppColors.gray0
                   : AppColors.gray0.withValues(alpha: 0),
               shape: const StadiumBorder(),
-              shadows: selected ? AppColors.navTabShadow : const [],
+              shadows: selected ? AppShadows.navTab : const [],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -169,45 +172,6 @@ class _NavTab extends StatelessWidget {
                   ),
                 ],
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CameraButton extends StatelessWidget {
-  const _CameraButton({super.key, required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '카메라 버튼',
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          onTap: onPressed,
-          child: Container(
-            width: FloatingNavBar.height,
-            height: FloatingNavBar.height,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.cameraButtonGradient,
-              border: Border.fromBorderSide(
-                BorderSide(color: AppColors.cameraButtonBorder),
-              ),
-              boxShadow: AppColors.cameraButtonShadow,
-            ),
-            child: const Center(
-              child: ImageIcon(
-                AssetImage('assets/icons/camera.png'),
-                size: 30,
-                color: AppColors.iconInverse,
-              ),
             ),
           ),
         ),

@@ -36,6 +36,9 @@ abstract final class AppLayout {
   static const double chipHeight = 32; // 칩
   static const double bottomNavHeight = 60; // 하단 메뉴바
 
+  // 하단 메뉴바 배경 블러: backdrop-filter blur(16px)
+  static const double navBlurSigma = 16;
+
   // 카드 안쪽 여백
   static const double cardPaddingS = 16;
   static const double cardPaddingM = 18;
@@ -81,5 +84,20 @@ abstract final class AppShadows {
   /// Shadow/모달 (확인 모달) — y16 blur40 20%
   static const List<BoxShadow> modal = [
     BoxShadow(color: Color(0x33000000), offset: Offset(0, 16), blurRadius: 40),
+  ];
+
+  /// 플로팅 네비게이션 탭 바 — y8 blur24 12%
+  static const List<BoxShadow> nav = [
+    BoxShadow(color: Color(0x1F000000), offset: Offset(0, 8), blurRadius: 24),
+  ];
+
+  /// 플로팅 네비게이션 선택된 탭 — y2 blur8 10%
+  static const List<BoxShadow> navTab = [
+    BoxShadow(color: Color(0x1A000000), offset: Offset(0, 2), blurRadius: 8),
+  ];
+
+  /// 카메라 버튼 — y8 blur22 16%
+  static const List<BoxShadow> cameraButton = [
+    BoxShadow(color: Color(0x29000000), offset: Offset(0, 8), blurRadius: 22),
   ];
 }

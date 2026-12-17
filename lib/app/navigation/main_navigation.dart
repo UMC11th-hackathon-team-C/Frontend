@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../theme/app_dimens.dart';
 import 'floating_nav_bar.dart';
 
 /// 하단 플로팅 네비게이션을 가진 메인 화면 틀.
@@ -36,8 +37,12 @@ class MainNavigation extends StatelessWidget {
       extendBody: true,
       body: navigationShell,
       bottomNavigationBar: SafeArea(
-        // 화면 끝에서 좌우 20, 아래 26 띄움
-        minimum: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+        minimum: const EdgeInsets.fromLTRB(
+          AppLayout.screenPadding,
+          0,
+          AppLayout.screenPadding,
+          26,
+        ),
         child: FloatingNavBar(
           items: _items,
           currentIndex: navigationShell.currentIndex,
