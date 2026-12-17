@@ -10,7 +10,7 @@ class ColorJar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.background,
+      color: AppColors.surfaceCard,
       child: SvgPicture.asset(
         'assets/icons/jar.svg',
         width: 64,

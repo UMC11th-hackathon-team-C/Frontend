@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
-import 'package:team_c_app/features/collection/presentation/widgets/color-jar.dart';
 
 class EmptyJarCard extends StatelessWidget {
   const EmptyJarCard({super.key});
@@ -21,24 +20,10 @@ class EmptyJarCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/jar.svg',
-                    width: 64,
-                    height: 40,
-                    colorMapper: const BottleColorMapper(AppColors.gray300),
-                  ),
-                  const Text(
-                    '?',
-                    style: TextStyle(
-                      color: AppColors.gray400,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              SvgPicture.asset(
+                'assets/icons/empty-jar.svg',
+                width: 64,
+                height: 40,
               ),
               const SizedBox(height: 6),
               const Text('???', style: TextStyle(color: AppColors.textTertiary)),
