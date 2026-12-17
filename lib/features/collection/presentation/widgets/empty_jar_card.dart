@@ -7,9 +7,8 @@ class EmptyJarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 110,
-      height: 111,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 110, minHeight: 111),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.bgSubtle,
@@ -18,7 +17,7 @@ class EmptyJarCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 10),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               SvgPicture.asset(
                 'assets/icons/empty-jar.svg',

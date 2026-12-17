@@ -21,9 +21,8 @@ class ColorCard extends StatelessWidget {
     final hex = colorHex.replaceFirst('#', '');
     final bottleColor = Color(int.parse('FF$hex', radix: 16));
 
-    return SizedBox(
-      width: 110,
-      height: 111,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 110, minHeight: 111),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.surfaceCard,
