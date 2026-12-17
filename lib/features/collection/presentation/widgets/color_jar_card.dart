@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/color_jar.dart';
-import 'package:team_c_app/features/collection/presentation/widgets/jar_color_names.dart';
+import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
 
 enum ColorCardType { normal, combined }
 
