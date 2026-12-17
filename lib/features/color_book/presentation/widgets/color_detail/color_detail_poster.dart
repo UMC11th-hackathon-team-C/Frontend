@@ -65,7 +65,3 @@ class _CombinedBadge extends StatelessWidget {
     );
   }
 }
-
-@Preview(name: 'ColorDetailPoster', size: Size(343, 229))
-Widget colorDetailPosterPreview() =>
-    const ColorDetailPoster(colorHex: '#B8A1E3');
