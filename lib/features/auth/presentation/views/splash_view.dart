@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
@@ -9,7 +10,7 @@ import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_char
 ///
 /// 네이티브 스플래시(가운데 로고)와 같은 모습으로 시작해서
 /// 로고가 내려가고 캐릭터 → 색 번짐 → 별 → 문구 순으로 나타남.
-/// 지금은 화면만 띄움. 화면 이동은 UI 다 만든 뒤에 붙임
+/// 연출이 끝나면 잠깐 머문 뒤 홈으로 넘어감
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
@@ -24,6 +25,8 @@ class _SplashViewState extends State<SplashView>
 
   // 전체 연출 길이
   static const _introDuration = Duration(milliseconds: 3400);
+  // 연출이 끝난 화면을 보여 주는 시간
+  static const _holdDuration = Duration(milliseconds: 700);
 
   // 화면 정중앙(y 422) 기준 세로 위치 (피그마 390 × 844 값)
   static const _characterTopFromCenter = -192.0; // top 230
@@ -104,9 +107,14 @@ class _SplashViewState extends State<SplashView>
     if (reduceMotion) {
       _controller.value = 1;
     } else {
-      _controller.forward();
+      await _controller.forward();
     }
-    // TODO: 화면 이동 (토큰 확인 결과에 따라 홈/로그인으로 나눔)
+    await Future<void>.delayed(_holdDuration);
+    if (!mounted) return;
+
+    // go로 바꿔 끼워서 홈에서 뒤로 가도 스플래시로 안 돌아옴
+    // TODO: 토큰 확인 결과에 따라 홈/로그인으로 나눔. 지금은 항상 홈
+    context.goNamed('home');
   }
 
   @override
