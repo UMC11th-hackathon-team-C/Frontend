@@ -14,7 +14,7 @@ import '../navigation/main_navigation.dart';
 /// 하단 탭에 속한 화면은 해당 탭의 [StatefulShellBranch]에,
 /// 탭 바 없이 전체 화면으로 띄울 화면은 최상위 routes에 추가한다.
 final appRouter = GoRouter(
-  initialLocation: '/home',
+  initialLocation: '/auth/splash',
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
