@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/color_mark.dart';
+import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
 
 class ReservationColorLabel extends StatelessWidget {
   const ReservationColorLabel({super.key, required this.colorName});
@@ -10,6 +12,12 @@ class ReservationColorLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorHex = jarColorNames.entries
+        .firstWhere(
+          (e) => e.value == colorName,
+          orElse: () => const MapEntry('', ''),
+        )
+        .key;
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -21,9 +29,9 @@ class ReservationColorLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          //컬러 아이콘 들어갈 자리
+          ColorMark(colorHex: colorHex),
           Text(
-            '내일의 색: ${colorName}',
+            '내일의 색: $colorName',
             style: AppTextStyles.bodyS.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,

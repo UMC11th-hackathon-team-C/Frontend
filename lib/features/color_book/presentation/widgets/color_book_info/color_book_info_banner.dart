@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_book_info/reservation_color_label.dart';
 
-class CollectionInfoBanner extends StatelessWidget {
-  const CollectionInfoBanner({
+class ColorBookInfoBanner extends StatelessWidget {
+  const ColorBookInfoBanner({
     super.key,
     required this.ownedColorCount,
     this.reservationColor,
   });
 
-  /// 조합 기회 1번에 필요한 색 개수
   static const int colorsPerCombination = 7;
 
-  /// 게이지에 채울 칸 수. 딱 나누어떨어지면 0이 아니라 꽉 찬 상태로 보여준다
-  /// (단, 보유 0개는 그대로 0).
   static int progressOf(int ownedColorCount) {
     final remainder = ownedColorCount % colorsPerCombination;
     if (remainder == 0 && ownedColorCount > 0) return colorsPerCombination;
@@ -34,6 +32,10 @@ class CollectionInfoBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: const BoxDecoration(
+        boxShadow: AppShadows.s3,
+        border: Border.fromBorderSide(
+          BorderSide(color: AppColors.borderDefault),
+        ),
         color: AppColors.surfaceCard,
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.r24)),
       ),
@@ -116,7 +118,7 @@ class CollectionInfoBanner extends StatelessWidget {
               '조합까지 색 $remaining개 남았어요',
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyM.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.textTertiary,
               ),
             ),
           ),
