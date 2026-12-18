@@ -22,24 +22,27 @@ class ColorDetailPoster extends StatelessWidget {
     final value = int.tryParse('FF$hex', radix: 16);
     final color = value == null ? AppColors.borderDefault : Color(value);
 
-    return SizedBox(
-      width: 350,
-      height: 230,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: AppRadius.card,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.lerp(Colors.white, color, 0.5)!, color],
+    return Padding(
+      padding: const EdgeInsets.only(top: 26, bottom: 20),
+      child: SizedBox(
+        width: 350,
+        height: 230,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.card,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.lerp(Colors.white, color, 0.5)!, color],
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Center(child: ColorJar(color: color, width: 166, height: 104)),
-            if (colorType == ColorCardType.mixed)
-              const Positioned(top: 16, left: 16, child: _CombinedBadge()),
-          ],
+          child: Stack(
+            children: [
+              Center(child: ColorJar(color: color, width: 166, height: 104)),
+              if (colorType == ColorCardType.mixed)
+                const Positioned(top: 16, left: 16, child: _CombinedBadge()),
+            ],
+          ),
         ),
       ),
     );
