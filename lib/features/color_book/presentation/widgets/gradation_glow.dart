@@ -18,12 +18,12 @@ class GradationGlow extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: height,
-        // 원을 가로·세로 비율대로 늘려서 타원도 만든다
+        // 100×100 원을 바깥 가로·세로 비율대로 늘려서 타원도 만든다
         child: FittedBox(
           fit: BoxFit.fill,
           child: Container(
-            width: width,
-            height: height,
+            width: 100,
+            height: 100,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               // 피그마 값(불투명도 0.6, 블러 25)을 그라데이션으로 근사
