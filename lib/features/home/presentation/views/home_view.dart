@@ -83,6 +83,36 @@ class HomeView extends ConsumerWidget {
                   ),
                 ),
               ),
+              Positioned(
+                left: -151,
+                bottom: 100,
+                width: 256,
+                height: 256,
+                child: _BlurredColorGlow(
+                  frameSize: 256,
+                  color: _glowColor(
+                    todayColor,
+                    saturation: 0.83,
+                    lightness: 0.77,
+                  ),
+              opacity: 0.3 * 0.3,
+                ),
+              ),
+              Positioned(
+                left: 27,
+                bottom: -64,
+                width: 386,
+                height: 386,
+                child: _BlurredColorGlow(
+                  frameSize: 386,
+                  color: _glowColor(
+                    todayColor,
+                    saturation: 1,
+                    lightness: 0.933,
+                  ),
+              opacity: 0.3 * 0.5,
+                ),
+              ),
               SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
@@ -117,7 +147,14 @@ class HomeView extends ConsumerWidget {
                       const SizedBox(height: 16),
                       TodayColorCard(today: home.today),
                       const SizedBox(height: 24),
-                      MonthlyColorCalendar(home: home),
+                      MonthlyColorCalendar(
+                        home: home,
+                        selectedDate: state.selectedDate,
+                        selectedDay: state.selectedDay,
+                        onDateSelected: (date) => ref
+                            .read(homeViewModelProvider.notifier)
+                            .selectDate(date),
+                      ),
                     ],
                   ),
                 ),
@@ -136,5 +173,65 @@ class HomeView extends ConsumerWidget {
       return AppColors.red;
     }
     return Color(0xFF000000 | value);
+  }
+
+  Color _glowColor(
+    Color color, {
+    required double saturation,
+    required double lightness,
+  }) {
+    final hslColor = HSLColor.fromColor(color);
+    final shiftedHue = (hslColor.hue - 5).clamp(0.0, 360.0).toDouble();
+
+    return hslColor
+        .withHue(shiftedHue)
+        .withSaturation(saturation)
+        .withLightness(lightness)
+        .toColor();
+  }
+}
+
+class _BlurredColorGlow extends StatelessWidget {
+  const _BlurredColorGlow({
+    required this.frameSize,
+    required this.color,
+    required this.opacity,
+  });
+
+  final double frameSize;
+  final Color color;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    // Figma's exported glow has a 40px blur margin on every side.
+    final renderSize = frameSize + 80;
+    return IgnorePointer(
+      child: OverflowBox(
+        alignment: Alignment.center,
+        minWidth: renderSize,
+        maxWidth: renderSize,
+        minHeight: renderSize,
+        maxHeight: renderSize,
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: SizedBox(
+            width: renderSize,
+            height: renderSize,
+            child: Center(
+              child: SizedBox.square(
+                dimension: frameSize,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: opacity),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

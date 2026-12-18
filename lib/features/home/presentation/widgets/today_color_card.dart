@@ -158,15 +158,17 @@ class _StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: AppColors.gray400,
-              borderRadius: AppRadius.pill,
+          if (status != HomeDayStatus.unverified) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: AppColors.gray400,
+                borderRadius: AppRadius.pill,
+              ),
             ),
-          ),
-          const SizedBox(width: 5),
+            const SizedBox(width: 5),
+          ],
           Text(
             label,
             style: AppTextStyles.captionL.copyWith(

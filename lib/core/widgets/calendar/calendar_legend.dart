@@ -11,8 +11,8 @@ class CalendarLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 12,
-      runSpacing: 8,
+      spacing: 10.769,
+      runSpacing: 5.385,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: const [
         _CalendarLegendItem(label: '인증한 날', mark: _LegendMark.verified),
@@ -38,7 +38,7 @@ class _CalendarLegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _LegendMarkIcon(mark: mark),
-        const SizedBox(width: 5),
+        const SizedBox(width: 3.59),
         Text(
           label,
           style: TextStyle(
@@ -62,43 +62,54 @@ class _LegendMarkIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (mark) {
       _LegendMark.verified => Container(
-        width: 16,
-        height: 8,
+        width: 10.77,
+        height: 7.18,
         decoration: BoxDecoration(
-          color: AppColors.red.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(999),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFC3C3), Color(0xFFFF7171)],
+          ),
+          borderRadius: BorderRadius.circular(3.59),
         ),
       ),
       _LegendMark.missed => const _DashedOval(color: AppColors.gray400),
       _LegendMark.mixed => const Icon(
         Icons.auto_awesome,
-        size: 14,
+        size: 9,
         color: AppColors.gray600,
       ),
-      _LegendMark.reserved => const _DashedOval(color: Color(0xFF35C99C)),
+      _LegendMark.reserved => const _DashedOval(
+        color: Color(0xFF5FCFA6),
+        fillColor: Color(0x59BDF0E4),
+      ),
     };
   }
 }
 
 class _DashedOval extends StatelessWidget {
-  const _DashedOval({required this.color});
+  const _DashedOval({required this.color, this.fillColor});
 
   final Color color;
+  final Color? fillColor;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 10.77,
       height: 7.18,
-      child: CustomPaint(painter: _DashedOvalPainter(color)),
+      child: CustomPaint(
+        painter: _DashedOvalPainter(color, fillColor: fillColor),
+      ),
     );
   }
 }
 
 class _DashedOvalPainter extends CustomPainter {
-  const _DashedOvalPainter(this.color);
+  const _DashedOvalPainter(this.color, {this.fillColor});
 
   final Color color;
+  final Color? fillColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,6 +120,16 @@ class _DashedOvalPainter extends CustomPainter {
           const Radius.circular(3.59),
         ),
       );
+    if (fillColor != null) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Offset.zero & size,
+          const Radius.circular(3.59),
+        ),
+        Paint()..color = fillColor!,
+      );
+    }
+
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

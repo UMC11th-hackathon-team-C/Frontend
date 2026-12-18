@@ -19,4 +19,13 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
     final home = await repository.fetchHome();
     return HomeState(home: home);
   }
+
+  void selectDate(DateTime date) {
+    final current = state.asData?.value;
+    if (current == null) return;
+
+    state = AsyncData(
+      current.copyWith(selectedDate: DateTime(date.year, date.month, date.day)),
+    );
+  }
 }
