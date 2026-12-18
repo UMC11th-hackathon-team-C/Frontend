@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/auth_character.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/auth_gradient_background.dart';
+import 'package:team_c_app/features/auth/presentation/views/login_view.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_character.dart';
@@ -108,13 +107,7 @@ class _SplashViewState extends State<SplashView>
 
     // 로그인 화면 이미지를 연출이 도는 동안 미리 올려 둠.
     // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
-    final loginImages = Future.wait([
-      precacheImage(
-        const AssetImage(AuthGradientBackground.loginImagePath),
-        context,
-      ),
-      precacheImage(const AssetImage(AuthCharacter.imagePath), context),
-    ]);
+    final loginImages = LoginView.precacheImages(context);
 
     if (reduceMotion) {
       _controller.value = 1;

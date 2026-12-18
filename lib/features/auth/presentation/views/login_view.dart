@@ -24,6 +24,25 @@ import 'sign_up_view.dart';
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
+  // 이 화면이 뜨자마자 보이는 이미지 전부
+  static const _imagePaths = [
+    AuthGradientBackground.loginImagePath,
+    AuthCharacter.imagePath,
+    LoginLogo.asset,
+    AuthGreetingChip.ballAsset,
+    LoginForm.idIconAsset,
+    LoginForm.passwordIconAsset,
+    LoginKakaoButton.iconAsset,
+  ];
+
+  /// 이 화면의 이미지를 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
+  /// 안 그러면 화면이 뜬 뒤에 이미지가 하나씩 늦게 나타나 깜빡여 보임
+  static Future<void> precacheImages(BuildContext context) {
+    return Future.wait([
+      for (final path in _imagePaths) precacheImage(AssetImage(path), context),
+    ]);
+  }
+
   @override
   State<LoginView> createState() => _LoginViewState();
 }
@@ -60,11 +79,17 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _onLogin(String id, String password) {
-    // TODO: 자체 로그인 API 연동
+    // TODO: 자체 로그인 API 연동. 지금은 검사 없이 바로 홈으로 보냄.
+    // API가 붙으면 로그인에 성공했을 때만 이동하게 바꿈
+    // go로 갈아 끼워서 홈에서 뒤로 가도 로그인으로 안 돌아옴
+    context.goNamed('home');
   }
 
   void _onKakaoLogin() {
-    // TODO: 카카오 로그인 연동
+    FocusScope.of(context).unfocus();
+    // TODO: 카카오 로그인 연동. 서버가 처음 온 사용자라고 할 때만 닉네임 설정으로 보냄.
+    // 지금은 화면 확인용으로 항상 닉네임 설정으로 이동
+    context.pushNamed('nickname');
   }
 
   void _onSignUp() {

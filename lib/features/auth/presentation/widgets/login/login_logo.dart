@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class LoginLogo extends StatelessWidget {
   const LoginLogo({super.key});
 
-  static const _asset = 'assets/images/logo.png';
+  static const asset = 'assets/images/logo.png';
   static const _left = 25.0;
   static const _width = 70.0;
 
@@ -18,7 +18,7 @@ class LoginLogo extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Image(
-          image: AssetImage(_asset),
+          image: AssetImage(asset),
           width: _width,
           semanticLabel: '물듦',
         ),

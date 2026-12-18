@@ -8,7 +8,7 @@ class LoginKakaoButton extends StatelessWidget {
 
   final VoidCallback onPressed;
 
-  static const _iconAsset = 'assets/icons/kakao_icon.png';
+  static const iconAsset = 'assets/icons/kakao_icon.png';
 
   // 피그마 아이콘 칸은 20 × 20, 그 안의 말풍선은 16.75 너비
   static const _iconBoxSize = 20.0;
@@ -24,7 +24,7 @@ class LoginKakaoButton extends StatelessWidget {
         dimension: _iconBoxSize,
         child: Center(
           child: Image.asset(
-            _iconAsset,
+            iconAsset,
             width: _iconWidth,
             excludeFromSemantics: true,
           ),

@@ -15,7 +15,7 @@ class AuthGreetingChip extends StatelessWidget {
 
   final String text;
 
-  static const _ballAsset = 'assets/icons/auth_login_ball.png';
+  static const ballAsset = 'assets/icons/auth_login_ball.png';
   static const _ballSize = 8.0;
   static const _ballGap = 6.0;
 
@@ -41,7 +41,7 @@ class AuthGreetingChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                _ballAsset,
+                ballAsset,
                 width: _ballSize,
                 height: _ballSize,
                 excludeFromSemantics: true,

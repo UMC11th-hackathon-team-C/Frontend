@@ -11,6 +11,10 @@ import '../auth_text_field.dart';
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key, required this.onSubmit});
 
+  // 로그인 화면을 띄우기 전에 미리 올려 둘 때도 같은 경로를 씀
+  static const idIconAsset = 'assets/icons/auth_login_user.png';
+  static const passwordIconAsset = 'assets/icons/auth_login_lock.png';
+
   /// 로그인 버튼이나 키보드의 완료를 눌렀을 때 (아이디는 앞뒤 공백을 뺀 값)
   final void Function(String id, String password) onSubmit;
 
@@ -19,8 +23,6 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
-  static const _idIconAsset = 'assets/icons/auth_login_user.png';
-  static const _passwordIconAsset = 'assets/icons/auth_login_lock.png';
 
   // 키보드가 올라와도 로그인 버튼까지 보이게 하는 스크롤 여유.
   // 비밀번호 칸 아래: 버튼 간격 20 + 버튼 54 + 여유 20
@@ -74,7 +76,7 @@ class _LoginFormState extends State<LoginForm> {
               AuthTextField(
                 controller: _idController,
                 hintText: '아이디',
-                iconAsset: _idIconAsset,
+                iconAsset: LoginForm.idIconAsset,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.username],
                 scrollPadding: const EdgeInsets.only(
@@ -86,7 +88,7 @@ class _LoginFormState extends State<LoginForm> {
               AuthTextField(
                 controller: _passwordController,
                 hintText: '비밀번호',
-                iconAsset: _passwordIconAsset,
+                iconAsset: LoginForm.passwordIconAsset,
                 obscureText: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],
