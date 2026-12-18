@@ -1,0 +1,66 @@
+/// GET 색 컬렉션 응답 목데이터 (스웨거 응답 형태 그대로)
+const Map<String, dynamic> colorCollectionMock = {
+  'isSuccess': true,
+  'code': 'COMMON200',
+  'message': '요청에 성공했습니다.',
+  'result': {
+    'collectedCount': 12,
+    'progressCount': 5,
+    'requiredCount': 7,
+    'remainingToNextMix': 2,
+    'availableMixCount': 1,
+    'canMixToday': true,
+    'tomorrowColor': null,
+    'colors': [
+      {
+        'userColorId': 1,
+        'colorId': 1,
+        'name': '레드',
+        'hexCode': '#FFA8A0',
+        'acquireType': 'VERIFIED',
+      },
+      {
+        'userColorId': 2,
+        'colorId': 2,
+        'name': '살구',
+        'hexCode': '#FFC48A',
+        'acquireType': 'VERIFIED',
+      },
+      {
+        'userColorId': 3,
+        'colorId': 3,
+        'name': '레몬',
+        'hexCode': '#FFE680',
+        'acquireType': 'VERIFIED',
+      },
+      {
+        'userColorId': 4,
+        'colorId': 4,
+        'name': '민트',
+        'hexCode': '#9FE3B4',
+        'acquireType': 'VERIFIED',
+      },
+      {
+        'userColorId': 5,
+        'colorId': 5,
+        'name': '하늘',
+        'hexCode': '#9EDCF2',
+        'acquireType': 'VERIFIED',
+      },
+      {
+        'userColorId': 6,
+        'colorId': 7,
+        'name': '라벤더 퍼플',
+        'hexCode': '#B8A1E3',
+        'acquireType': 'MIXED',
+      },
+      {
+        'userColorId': 7,
+        'colorId': 6,
+        'name': '블루',
+        'hexCode': '#A9B9FF',
+        'acquireType': 'VERIFIED',
+      },
+    ],
+  },
+};
