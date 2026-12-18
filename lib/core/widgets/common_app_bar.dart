@@ -58,11 +58,10 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  // Scaffold가 (상태바 높이 + 이 값)을 높이로 줌
+  // Scaffold가 (상태바 높이 + 이 값)까지 높이를 허용함. 실제 높이는 build에서 정해짐
   @override
-  Size get preferredSize => const Size.fromHeight(
-    barHeight + _iconGapFromStatusBar - CommonBackButton.tapInset,
-  );
+  Size get preferredSize =>
+      Size.fromHeight(primary ? designTop + barHeight : barHeight);
 
   @override
   Widget build(BuildContext context) {
@@ -120,9 +119,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     if (!primary) return bar;
 
-    return SizedBox(
-      height: topOffsetOf(context) + barHeight,
-      child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [bar]),
+    return Padding(
+      padding: EdgeInsets.only(top: topOffsetOf(context)),
+      child: bar,
     );
   }
 }
