@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../widgets/monthly_color_calendar.dart';
 import '../widgets/today_color_card.dart';
 import '../view_models/home_view_model.dart';
 
@@ -115,6 +116,8 @@ class HomeView extends ConsumerWidget {
                       ),
                       const SizedBox(height: 16),
                       TodayColorCard(today: home.today),
+                      const SizedBox(height: 24),
+                      MonthlyColorCalendar(home: home),
                     ],
                   ),
                 ),
