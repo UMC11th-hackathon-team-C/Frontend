@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/core/utils/brush_colors.dart';
@@ -67,19 +66,3 @@ class ColorMark extends StatelessWidget {
     );
   }
 }
-
-@Preview(name: 'ColorMark')
-Widget colorMarkPreview() => const Material(
-  color: AppColors.gray0,
-  child: Padding(
-    padding: EdgeInsets.all(12),
-    child: Wrap(
-      spacing: 12,
-      children: [
-        ColorMark(colorHex: '#FFA8A0'),
-        ColorMark(type: ColorMarkType.missed),
-        ColorMark(type: ColorMarkType.reserved),
-      ],
-    ),
-  ),
-);
