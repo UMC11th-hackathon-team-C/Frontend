@@ -100,9 +100,15 @@ class _SignUpFormState extends State<SignUpForm> {
   bool get _passwordLongEnough =>
       _passwordController.text.length >= _passwordMinLength;
 
-  bool get _passwordHasLetterAndDigit =>
-      _letterPattern.hasMatch(_passwordController.text) &&
+  bool get _passwordHasLetter =>
+      _letterPattern.hasMatch(_passwordController.text);
+
+  bool get _passwordHasDigit =>
       _digitPattern.hasMatch(_passwordController.text);
+
+  /// 비밀번호 조건 세 개를 다 채웠는지
+  bool get _passwordOk =>
+      _passwordLongEnough && _passwordHasLetter && _passwordHasDigit;
 
   bool get _isKakao => widget.mode == SignUpMode.kakao;
 
@@ -133,8 +139,7 @@ class _SignUpFormState extends State<SignUpForm> {
     final id = _idController.text.trim();
     final accountReady =
         id.isNotEmpty &&
-        _passwordLongEnough &&
-        _passwordHasLetterAndDigit &&
+        _passwordOk &&
         _idCheck != _CheckResult.taken;
     if (!accountReady) return null;
 
@@ -168,7 +173,6 @@ class _SignUpFormState extends State<SignUpForm> {
 
   @override
   Widget build(BuildContext context) {
-    final passwordOk = _passwordLongEnough && _passwordHasLetterAndDigit;
 
     final nicknameField = SignUpField(
       label: '닉네임',
@@ -204,11 +208,14 @@ class _SignUpFormState extends State<SignUpForm> {
           obscureText: true,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newPassword],
-          // 조건을 둘 다 채우면 초록 테두리
-          status: passwordOk ? AuthFieldStatus.success : AuthFieldStatus.normal,
+          // 조건 세 개를 다 채우면 초록 테두리
+          status: _passwordOk
+              ? AuthFieldStatus.success
+              : AuthFieldStatus.normal,
           helpers: [
             _rule('8자 이상', _passwordLongEnough),
-            _rule('영문+숫자', _passwordHasLetterAndDigit),
+            _rule('영문 포함', _passwordHasLetter),
+            _rule('숫자 포함', _passwordHasDigit),
           ],
         ),
         const SizedBox(height: _fieldGap),
@@ -217,18 +224,27 @@ class _SignUpFormState extends State<SignUpForm> {
     );
   }
 
-  /// 닉네임 안내. 일반 가입과 카카오 가입이 같은 문구를 씀
+  /// 닉네임 안내. 일반 가입과 카카오 가입이 같은 문구를 씀.
+  ///
+  /// 빈칸 → 입력 안내(회색), 글자 수를 채우면 → 중복 확인 안내(문구만 초록),
+  /// 통과하면 → 문구와 입력칸 테두리 모두 초록
+  // TODO: 통과·중복 문구 말고는 시안에 없어서 임시로 정한 문구
   List<Widget> _nicknameHelpers() {
     if (_nicknameShowsLengthError) {
-      // TODO: 시안에 없는 문구라 임시로 정함
-      return const [SignUpHelperText.error(text: '2~10자로 입력해 주세요')];
+      return const [SignUpHelperText.error(text: '2~10자로 적어주세요')];
     }
     switch (_nicknameCheck) {
       case _CheckResult.unchecked:
-        // 확인 전에는 글자 수 조건을 보여 줌 (채우면 초록)
-        return [_rule('2~10자', _nicknameLengthOk)];
+        // 글자 수를 채우면 문구만 초록. 입력칸 테두리는 통과해야 초록이 됨
+        return [
+          _nicknameLengthOk
+              ? const SignUpHelperText.success(text: '중복 확인을 눌러주세요')
+              : const SignUpHelperText.pending(
+                  text: '사용할 닉네임을 적어주세요 (2~10자)',
+                ),
+        ];
       case _CheckResult.available:
-        return const [SignUpHelperText.success(text: '사용할 수 있어요 · 2~10자')];
+        return const [SignUpHelperText.success(text: '사용할 수 있어요 (2~10자)')];
       case _CheckResult.taken:
         return const [SignUpHelperText.error(text: '이미 사용 중이에요')];
     }
