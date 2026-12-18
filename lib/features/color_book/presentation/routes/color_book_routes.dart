@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/features/color_book/presentation/views/color_detail_view.dart';
 
 import '../views/color_book_view.dart';
 
@@ -11,5 +12,14 @@ final colorBookRoutes = <RouteBase>[
     path: '/color-book',
     name: 'colorBook',
     builder: (context, state) => const ColorBookView(),
+    routes: [
+      GoRoute(
+        path: ':userColorId',
+        name: 'colorDetail',
+        builder: (context, state) => ColorDetailView(
+          userColorId: int.parse(state.pathParameters['userColorId']!),
+        ),
+      ),
+    ],
   ),
 ];
