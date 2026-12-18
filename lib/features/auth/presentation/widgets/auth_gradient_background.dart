@@ -5,13 +5,15 @@ import '../../../../app/theme/app_colors.dart';
 /// 로그인 계열 화면 공용 배경.
 ///
 /// 흰 바탕 위에 그라데이션 이미지를 깔고 그 위에 [child]를 올림.
-/// 이미지는 상태바·하단 영역까지 덮고, [child]만 SafeArea 안에 들어감.
+/// 이미지와 [child] 모두 상태바·하단 영역까지 화면 전체를 씀.
+/// SafeArea가 필요한 내용은 [child] 쪽에서 직접 감쌈.
 class AuthGradientBackground extends StatelessWidget {
   const AuthGradientBackground({super.key, required this.child});
 
   final Widget child;
 
-  static const _imagePath = 'assets/images/Group 11.png';
+  /// 스플래시에서 미리 올려 둘 때도 같은 경로를 씀
+  static const imagePath = 'assets/images/auth_gradient_background.png';
 
   // 피그마 '로그인 bg' 프레임(너비 393) 기준 이미지 위치.
   // 레이어는 W 550, left -80, top -90인데, 내보낸 PNG는 블러가 번진 만큼
@@ -42,12 +44,12 @@ class AuthGradientBackground extends StatelessWidget {
                 width: screenWidth * _widthRatio,
                 child: const ExcludeSemantics(
                   child: Image(
-                    image: AssetImage(_imagePath),
+                    image: AssetImage(imagePath),
                     fit: BoxFit.fitWidth,
                   ),
                 ),
               ),
-              SafeArea(child: child),
+              child,
             ],
           );
         },
