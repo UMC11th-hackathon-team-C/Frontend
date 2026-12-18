@@ -4,7 +4,7 @@ import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/features/color_book/data/color_collection_mock.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_book_info/color_book_info_banner.dart';
-import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_car_container.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card_container.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
 
 class ColorBookView extends StatelessWidget {
@@ -12,8 +12,10 @@ class ColorBookView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //목데이터에서 result.colors.name만 꺼내서 합치기
+    // 목데이터의 result에서 보유 색 개수와 hexCode 목록을 꺼낸다
 
+    final collectedCount =
+        colorCollectionMock['result']['collectedCount'] as int;
     final colors = colorCollectionMock['result']['colors'] as List;
     final colorList = [for (final c in colors) c['hexCode'] as String];
 
@@ -48,10 +50,10 @@ class ColorBookView extends StatelessWidget {
                 children: [
                   Text('컬러 도감', style: AppTextStyles.titleL),
                   ColorBookInfoBanner(
-                    ownedColorCount: 7,
+                    ownedColorCount: collectedCount,
                     reservationColor: null,
                   ),
-                  Expanded(child: ColorJarCarContainer(colorList: colorList)),
+                  Expanded(child: ColorJarCardContainer(colorList: colorList)),
                 ],
               ),
             ),

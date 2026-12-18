@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card.dart';
 
-class ColorJarCarContainer extends StatelessWidget {
-  const ColorJarCarContainer({super.key, required this.colorList});
+class ColorJarCardContainer extends StatelessWidget {
+  const ColorJarCardContainer({super.key, required this.colorList});
 
   final List<String> colorList;
 
