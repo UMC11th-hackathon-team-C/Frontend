@@ -10,11 +10,11 @@ class ColorJarCardContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        mainAxisExtent: 130,
+        mainAxisExtent: 80 + MediaQuery.textScalerOf(context).scale(50),
       ),
       itemCount: colors.length < 12 ? colors.length + 1 : colors.length,
       itemBuilder: (context, index) {

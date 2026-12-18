@@ -61,6 +61,8 @@ class ColorJarCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     colorHex,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
