@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../views/color_book_view.dart';
+import '../views/color_mixing_view.dart';
 
 /// 컬러 도감 기능의 라우트 목록.
 ///
@@ -11,5 +12,12 @@ final colorBookRoutes = <RouteBase>[
     path: '/color-book',
     name: 'colorBook',
     builder: (context, state) => const ColorBookView(),
+    routes: [
+      GoRoute(
+        path: 'mixing',
+        name: 'colorMixing',
+        builder: (context, state) => const ColorMixingView(),
+      ),
+    ],
   ),
 ];
