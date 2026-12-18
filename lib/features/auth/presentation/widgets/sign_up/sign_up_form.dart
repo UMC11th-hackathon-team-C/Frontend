@@ -138,9 +138,7 @@ class _SignUpFormState extends State<SignUpForm> {
 
     final id = _idController.text.trim();
     final accountReady =
-        id.isNotEmpty &&
-        _passwordOk &&
-        _idCheck != _CheckResult.taken;
+        id.isNotEmpty && _passwordOk && _idCheck != _CheckResult.taken;
     if (!accountReady) return null;
 
     return SignUpInput(
@@ -173,7 +171,6 @@ class _SignUpFormState extends State<SignUpForm> {
 
   @override
   Widget build(BuildContext context) {
-
     final nicknameField = SignUpField(
       label: '닉네임',
       controller: _nicknameController,
@@ -239,9 +236,7 @@ class _SignUpFormState extends State<SignUpForm> {
         return [
           _nicknameLengthOk
               ? const SignUpHelperText.success(text: '중복 확인을 눌러주세요')
-              : const SignUpHelperText.pending(
-                  text: '사용할 닉네임을 적어주세요 (2~10자)',
-                ),
+              : const SignUpHelperText.pending(text: '사용할 닉네임을 적어주세요 (2~10자)'),
         ];
       case _CheckResult.available:
         return const [SignUpHelperText.success(text: '사용할 수 있어요 (2~10자)')];

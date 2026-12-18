@@ -1,16 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
+import '../../../../core/widgets/common_app_bar.dart';
+import '../../../../core/widgets/common_logo.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/auth_greeting_chip.dart';
 import '../widgets/login/login_form.dart';
 import '../widgets/login/login_kakao_button.dart';
-import '../widgets/login/login_logo.dart';
 import '../widgets/login/login_or_divider.dart';
 import '../widgets/login/login_sign_up_row.dart';
 import '../widgets/login/login_title.dart';
@@ -28,7 +27,7 @@ class LoginView extends StatefulWidget {
   static const _imagePaths = [
     AuthGradientBackground.loginImagePath,
     AuthCharacter.imagePath,
-    LoginLogo.asset,
+    CommonLogo.asset,
     AuthGreetingChip.ballAsset,
     LoginForm.idIconAsset,
     LoginForm.passwordIconAsset,
@@ -48,12 +47,8 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  // 로고 top 30. 상태바가 로고를 가리는 기기에서는 상태바 아래로 8 띄움
-  static const _logoTop = 30.0;
-  static const _logoGapFromStatusBar = 8.0;
-
   // 세로 간격 (위 조각의 아래 → 아래 조각의 위)
-  static const _gapLogoToChip = 29.0; // 칩 top 82
+  static const _gapLogoToChip = 18.0; // 상단 바가 64에서 끝나고 칩 top 82
   static const _gapChipToTitle = 21.0; // 제목·부제 묶음 top 136
   static const _gapTitleToCharacter = 28.0; // 캐릭터 top 258
   static const _gapCharacterToForm = 28.0; // 입력칸 top 476
@@ -102,10 +97,8 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     final safePadding = MediaQuery.paddingOf(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final topPadding = math.max(
-      _logoTop,
-      safePadding.top + _logoGapFromStatusBar,
-    );
+    // 상단 바(로고)가 시작하는 높이. 상태바가 높은 기기에서는 그만큼 내려감
+    final topPadding = CommonAppBar.topOffsetOf(context);
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
@@ -127,7 +120,7 @@ class _LoginViewState extends State<LoginView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const LoginLogo(),
+                  const CommonAppBar.logo(primary: false),
                   const SizedBox(height: _gapLogoToChip),
                   const Center(
                     child: AuthGreetingChip(text: '오늘의 색이 기다리고 있어요'),

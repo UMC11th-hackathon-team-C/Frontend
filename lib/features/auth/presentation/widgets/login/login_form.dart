@@ -23,7 +23,6 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
-
   // 키보드가 올라와도 로그인 버튼까지 보이게 하는 스크롤 여유.
   // 비밀번호 칸 아래: 버튼 간격 20 + 버튼 54 + 여유 20
   static const _passwordScrollBottom =

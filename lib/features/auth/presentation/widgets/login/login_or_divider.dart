@@ -16,10 +16,7 @@ class LoginOrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
-      child: SizedBox(
-        height: 1,
-        child: ColoredBox(color: AppColors.gray200),
-      ),
+      child: SizedBox(height: 1, child: ColoredBox(color: AppColors.gray200)),
     );
 
     return Row(

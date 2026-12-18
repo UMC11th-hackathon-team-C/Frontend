@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
-import '../widgets/auth_back_button.dart';
+import '../../../../core/widgets/common_app_bar.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/sign_up/sign_up_character.dart';
 import '../widgets/sign_up/sign_up_footer.dart';
@@ -34,13 +34,6 @@ class SignUpView extends StatefulWidget {
 }
 
 class _SignUpViewState extends State<SignUpView> {
-
-  // 뒤로 가기 화살표: 피그마 left 20, top 30
-  static const _backIconTop = 30.0;
-  static const _backIconLeft = 20.0;
-  // 상태바가 화살표를 가리는 기기에서는 상태바 아래로 이만큼 띄움
-  static const _backGapFromStatusBar = 8.0;
-
   // 세로 위치 (피그마 top)
   static const _titleTop = 96.0;
   static const _gapTitleToForm = 34.0; // 첫 이름표 top 230
@@ -78,17 +71,11 @@ class _SignUpViewState extends State<SignUpView> {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
 
     // 상태바가 높은 기기에서 위쪽 내용 전체를 아래로 내리는 양
-    final topShift = math.max(
-      0.0,
-      safePadding.top + _backGapFromStatusBar - _backIconTop,
-    );
+    final topShift = CommonAppBar.topOffsetOf(context) - CommonAppBar.designTop;
     // 키보드가 올라와 있으면 하단 바는 키보드에 가려져 있으니 기본값만 씀
     final footerBottom = keyboardHeight > 0
         ? _footerBottom
-        : math.max(
-            _footerBottom,
-            safePadding.bottom + _footerGapFromSystemBar,
-          );
+        : math.max(_footerBottom, safePadding.bottom + _footerGapFromSystemBar);
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
@@ -127,22 +114,14 @@ class _SignUpViewState extends State<SignUpView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(
-                                height: _backIconTop - AuthBackButton.tapInset,
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.only(
-                                  left:
-                                      _backIconLeft - AuthBackButton.tapInset,
-                                ),
-                                child: AuthBackButton(),
-                              ),
+                              // 상단 바 (뒤로 가기). 위 여백 20 + 바 44 = 64
+                              const SizedBox(height: CommonAppBar.designTop),
+                              const CommonAppBar(primary: false),
                               const SizedBox(
                                 height:
                                     _titleTop -
-                                    _backIconTop -
-                                    AuthBackButton.iconSize -
-                                    AuthBackButton.tapInset,
+                                    CommonAppBar.designTop -
+                                    CommonAppBar.barHeight,
                               ),
                               Padding(
                                 padding: AppLayout.screenInsets,
