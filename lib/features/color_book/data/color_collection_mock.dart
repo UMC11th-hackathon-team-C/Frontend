@@ -4,8 +4,8 @@ const Map<String, dynamic> colorCollectionMock = {
   'code': 'COMMON200',
   'message': '요청에 성공했습니다.',
   'result': {
-    'collectedCount': 12,
-    'progressCount': 5,
+    'collectedCount': 7,
+    'progressCount': 7,
     'requiredCount': 7,
     'remainingToNextMix': 2,
     'availableMixCount': 1,
