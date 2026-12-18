@@ -46,8 +46,8 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   static const _backLeft = 20.0 - CommonBackButton.tapInset;
   static const _logoLeft = 25.0;
   static const _actionsRight = 25.0;
-  // 긴 제목이 양옆 버튼과 겹치지 않게 비워 두는 폭
-  static const _titleSidePadding = 64.0;
+  // 제목과 양옆 위젯 사이 최소 간격
+  static const _titleSpacing = 10.0;
 
   /// 화면 맨 위에서 바까지의 여백. 상태바가 높으면 그만큼 커짐
   static double topOffsetOf(BuildContext context) {
@@ -71,49 +71,44 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (_showLogo) {
       leading = const Padding(
         padding: EdgeInsets.only(left: _logoLeft),
-        child: CommonLogo(),
+        child: Center(widthFactor: 1, child: CommonLogo()),
       );
     } else if (showBack) {
       leading = Padding(
         padding: const EdgeInsets.only(left: _backLeft),
-        child: CommonBackButton(onPressed: onBack),
+        child: Center(
+          widthFactor: 1,
+          child: CommonBackButton(onPressed: onBack),
+        ),
       );
     } else {
       leading = null;
     }
 
+    // 제목은 가운데에 두되, 양옆 위젯의 실제 너비만큼 비켜서 겹치지 않게 함
     final bar = SizedBox(
       width: double.infinity,
       height: barHeight,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (title != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: _titleSidePadding,
-              ),
-              child: Text(
+      child: NavigationToolbar(
+        centerMiddle: true,
+        middleSpacing: _titleSpacing,
+        leading: leading,
+        middle: title == null
+            ? null
+            : Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
                 style: AppTextStyles.subhead.copyWith(
                   color: AppColors.textPrimary,
                 ),
               ),
-            ),
-          if (leading != null)
-            Align(alignment: Alignment.centerLeft, child: leading),
-          if (actions.isNotEmpty)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
+        trailing: actions.isEmpty
+            ? null
+            : Padding(
                 padding: const EdgeInsets.only(right: _actionsRight),
                 child: Row(mainAxisSize: MainAxisSize.min, children: actions),
               ),
-            ),
-        ],
       ),
     );
 
