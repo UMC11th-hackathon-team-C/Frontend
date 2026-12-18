@@ -23,9 +23,7 @@ class ColorMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (type) {
       ColorMarkType.filled => _filled(colorHex!),
-      ColorMarkType.missed => SvgPicture.asset(
-        'assets/icons/color-mark-dot.svg',
-      ),
+      ColorMarkType.missed => _asset('assets/icons/color-mark-dot.svg'),
       ColorMarkType.reserved => Stack(
         alignment: Alignment.center,
         children: [
