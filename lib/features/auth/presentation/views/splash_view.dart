@@ -110,7 +110,7 @@ class _SplashViewState extends State<SplashView>
     // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
     final loginImages = Future.wait([
       precacheImage(
-        const AssetImage(AuthGradientBackground.imagePath),
+        const AssetImage(AuthGradientBackground.loginImagePath),
         context,
       ),
       precacheImage(const AssetImage(AuthCharacter.imagePath), context),

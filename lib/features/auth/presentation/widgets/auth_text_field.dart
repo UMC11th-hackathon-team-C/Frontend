@@ -18,6 +18,7 @@ class AuthTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.onSubmitted,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   final TextEditingController controller;
@@ -31,6 +32,10 @@ class AuthTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+
+  /// 키보드가 올라왔을 때 이 칸 둘레로 최소한 이만큼은 보이게 스크롤함.
+  /// 아래쪽 값을 키우면 칸 아래 버튼까지 키보드 위로 올라옴
+  final EdgeInsets scrollPadding;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -96,6 +101,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                 textInputAction: widget.textInputAction,
                 autofillHints: widget.autofillHints,
                 onSubmitted: widget.onSubmitted,
+                scrollPadding: widget.scrollPadding,
                 autocorrect: false,
                 enableSuggestions: false,
                 cursorColor: AppColors.textPrimary,

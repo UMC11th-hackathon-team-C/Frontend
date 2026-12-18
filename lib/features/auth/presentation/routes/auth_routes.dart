@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../views/login_view.dart';
+import '../views/sign_up_view.dart';
 import '../views/splash_view.dart';
 
 /// 로그인 기능의 라우트 목록.
@@ -17,5 +18,10 @@ final authRoutes = <RouteBase>[
     path: '/auth/login',
     name: 'login',
     builder: (context, state) => const LoginView(),
+  ),
+  GoRoute(
+    path: '/auth/signup',
+    name: 'signup',
+    builder: (context, state) => const SignUpView(),
   ),
 ];
