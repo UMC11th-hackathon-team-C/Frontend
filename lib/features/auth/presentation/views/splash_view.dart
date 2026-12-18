@@ -33,7 +33,7 @@ class _SplashViewState extends State<SplashView>
   static const _logoDropDistance = 87.4; // 로고 중심 y 509.4
   static const _taglineTopFromCenter = 124.9; // top 546.9
 
-  static const _logoWidth = 140.0;
+  static const _logoWidth = 144.0;
   static const _logoBoxHeight = 48.0;
 
   // 버튼 바 높이의 절반까지만 보정함 (버튼 3개 방식이 48이라 여유 있게 40)

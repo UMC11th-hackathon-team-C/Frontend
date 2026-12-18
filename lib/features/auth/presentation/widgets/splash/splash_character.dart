@@ -27,9 +27,6 @@ class SplashCharacter extends StatelessWidget {
   static const boxHeight = 228.0;
   static const _characterWidth = 212.0;
 
-  // TODO: 디자인 시스템에 추가되면 AppColors 값으로 교체
-  static const _starLightColor = Color(0xFFD4D4D8);
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -76,7 +73,7 @@ class SplashCharacter extends StatelessWidget {
             left: 245,
             top: 200,
             size: 18,
-            color: _starLightColor,
+            color: AppColors.gray300,
           ),
         ],
       ),

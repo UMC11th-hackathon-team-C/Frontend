@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
 
 /// 배경의 흐린 색 번짐 4개.
 ///
@@ -15,37 +16,35 @@ class SplashBackground extends StatelessWidget {
   // 피그마 프레임(390 × 844)의 중심. 좌표를 화면 중앙 기준으로 옮길 때 씀
   static const _designCenter = Offset(195, 422);
 
-  // TODO: 디자인 시스템에 추가되면 AppColors 값으로 교체
-  static const _yellowBlobColor = Color(0x99FFF2C9); // #FFF2C9 · 60%
-  static const _pinkBlobColor = Color(0xB2FFDDE6); // #FFDDE6 · 70%
-  static const _skyBlobColor = Color(0xB2D9F2FF); // #D9F2FF · 70%
-  static const _lilacBlobColor = Color(0xB2EBE2FF); // #EBE2FF · 70%
+  // 디자인 시스템 '배경 글로우' 규칙: 색은 붓자국 시작색(도감 색 + 흰색 50%),
+  // 불투명도는 가운데 70%
+  static const _glowOpacity = 0.7;
 
   // center·radius·blur는 피그마 값 (원의 중심, 반지름, 블러)
   static const _blobs = [
     _Blob(
-      _yellowBlobColor,
+      AppColors.lemonLight,
       center: Offset(160, 300),
       radius: 100,
       blur: 50,
       start: 0.40,
     ),
     _Blob(
-      _pinkBlobColor,
+      AppColors.pinkLight,
       center: Offset(310, 250),
       radius: 130,
       blur: 50,
       start: 0.46,
     ),
     _Blob(
-      _skyBlobColor,
+      AppColors.skyLight,
       center: Offset(60, 420),
       radius: 120,
       blur: 50,
       start: 0.52,
     ),
     _Blob(
-      _lilacBlobColor,
+      AppColors.lilacLight,
       center: Offset(310, 530),
       radius: 110,
       blur: 50,
@@ -90,7 +89,7 @@ class SplashBackground extends StatelessWidget {
     final extent = (blob.radius + blob.blur) * (0.7 + 0.3 * t);
 
     Color shade(double strength) {
-      return blob.color.withValues(alpha: blob.color.a * strength * t);
+      return blob.color.withValues(alpha: _glowOpacity * strength * t);
     }
 
     // 원 가장자리(edge)에서 절반 농도, 안팎으로 blur만큼 부드럽게 풀림
@@ -131,7 +130,6 @@ class _Blob {
     required this.start,
   });
 
-  /// 불투명도까지 포함한 색
   final Color color;
 
   /// 원의 중심 (피그마 프레임 좌표)
