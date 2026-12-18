@@ -6,8 +6,8 @@ import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
 
 enum ColorCardType { normal, combined }
 
-class ColorCard extends StatelessWidget {
-  const ColorCard({
+class ColorJarCard extends StatelessWidget {
+  const ColorJarCard({
     super.key,
     required this.colorHex,
     this.type = ColorCardType.normal,
