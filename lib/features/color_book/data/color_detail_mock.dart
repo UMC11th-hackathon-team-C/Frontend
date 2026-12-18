@@ -8,7 +8,7 @@ const Map<String, dynamic> colorDetailMock = {
     'colorId': 7,
     'colorName': '라벤더 퍼플',
     'hexCode': '#B8A1E3',
-    'acquireType': 'VERIFIED',
+    'acquireType': 'MIXED',
     'acquiredDate': '2026-12-15',
     'verifyCount': 3,
     'representativePhotoUrl': 'https://muldeum-bucket.s3.ap-southeast-2.amazonaws.com/missions/1/99.jpg',
