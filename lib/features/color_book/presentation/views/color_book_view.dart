@@ -52,15 +52,14 @@ class ColorBookView extends ConsumerWidget {
                       error: (e, _) =>
                           const Center(child: Text('정보를 불러오지 못했어요.')),
                       data: (book) {
-                        final colors = book['colors'] as List;
                         return Column(
                           spacing: 16,
                           children: [
                             ColorBookInfoBanner(
-                              ownedColorCount: book['collectedCount'] as int,
+                              ownedColorCount: book.collectedCount,
                             ),
                             Expanded(
-                              child: ColorJarCardContainer(colors: colors),
+                              child: ColorJarCardContainer(colors: book.colors),
                             ),
                           ],
                         );

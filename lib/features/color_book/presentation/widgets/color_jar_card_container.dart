@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/empty_jar_card.dart';
 
 class ColorJarCardContainer extends StatelessWidget {
   const ColorJarCardContainer({super.key, required this.colors});
 
-  final List colors;
+  final List<CollectedColor> colors;
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +22,8 @@ class ColorJarCardContainer extends StatelessWidget {
         if (index == colors.length) return const EmptyJarCard();
         final color = colors[index];
         return ColorJarCard(
-          colorHex: color['hexCode'] as String,
-          type: ColorCardType.values.byName(color['acquireType'] as String),
+          colorHex: color.hexCode,
+          type: color.type,
         );
       },
     );

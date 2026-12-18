@@ -1,0 +1,35 @@
+enum ColorCardType {
+  verified,
+  mixed;
+
+  /// 서버가 모르는 값·null을 보내도 일반 카드로 처리한다.
+  static ColorCardType fromServer(Object? value) =>
+      value == 'MIXED' ? mixed : verified;
+}
+
+class CollectedColor {
+  const CollectedColor({required this.hexCode, required this.type});
+
+  factory CollectedColor.fromJson(Map<String, dynamic> json) => CollectedColor(
+    hexCode: json['hexCode'] as String,
+    type: ColorCardType.fromServer(json['acquireType']),
+  );
+
+  final String hexCode;
+  final ColorCardType type;
+}
+
+class ColorCollection {
+  const ColorCollection({required this.collectedCount, required this.colors});
+
+  factory ColorCollection.fromJson(Map<String, dynamic> json) =>
+      ColorCollection(
+        collectedCount: json['collectedCount'] as int,
+        colors: (json['colors'] as List)
+            .map((e) => CollectedColor.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+
+  final int collectedCount;
+  final List<CollectedColor> colors;
+}
