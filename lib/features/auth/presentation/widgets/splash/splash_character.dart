@@ -23,6 +23,7 @@ class SplashCharacter extends StatelessWidget {
   final Animation<double> animation;
 
   static const _boxWidth = 260.0;
+
   /// 캐릭터 박스 높이. 화면에서 자리 잡을 때 씀
   static const boxHeight = 228.0;
   static const _characterWidth = 212.0;
