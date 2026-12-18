@@ -15,11 +15,11 @@ class AuthGradientBackground extends StatelessWidget {
   /// 스플래시에서 미리 올려 둘 때도 같은 경로를 씀
   static const imagePath = 'assets/images/auth_gradient_background.png';
 
-  // 피그마 '로그인 bg' 프레임(너비 393) 기준 이미지 위치.
+  // 피그마 '로그인 bg' 프레임(너비 390) 기준 이미지 위치.
   // 레이어는 W 550, left -80, top -90인데, 내보낸 PNG는 블러가 번진 만큼
   // 사방으로 50씩 더 커서(650x770) 그만큼 보정함.
   // 프레임 너비로 나눈 비율로 써서 기기 너비가 달라져도 같은 자리에 놓임.
-  static const _frameWidth = 393.0;
+  static const _frameWidth = 390.0;
   static const _blurPadding = 50.0;
   static const _widthRatio = (550 + _blurPadding * 2) / _frameWidth;
   static const _leftRatio = (-80 - _blurPadding) / _frameWidth;
