@@ -30,9 +30,11 @@
 ```text
 lib/
 ├── main.dart
-├── app/                          # 앱 진입점, 라우팅, 전역 테마
+├── app/                          # 앱 진입점, 라우팅, 네비게이션, 전역 테마
+│   ├── app.dart                  # 앱 루트 위젯
+│   ├── navigation/               # 하단 플로팅 네비게이션 (MainNavigation, FloatingNavBar, CameraButton)
 │   ├── router/                   # 기능별 라우트를 하나로 합치는 메인 라우터
-│   └── theme/                    # AppColors, AppTextStyles, AppTheme
+│   └── theme/                    # AppColors, AppTextStyles, AppDimens, AppTheme
 ├── core/                         # 기능에 종속되지 않는 공통 코드
 │   ├── error/                    # 공통 오류 타입 (AppException)
 │   ├── network/                  # API Client, Interceptor
@@ -85,7 +87,7 @@ API 응답   → DTO → Mapper → Entity → State → View
 
 ### 디자인
 
-- 색상은 `AppColors`, 글자 스타일은 `AppTextStyles`에 정의된 이름을 사용합니다.
+- 색상은 `AppColors`, 글자 스타일은 `AppTextStyles`, 모서리·여백 값은 `app_dimens.dart`(`AppRadius`, `AppLayout` 등)에 정의된 이름을 사용합니다.
 - 화면에서 `Color(0xFF...)`나 글자 크기를 직접 적지 않습니다.
 
 ### 라우팅
@@ -95,7 +97,7 @@ API 응답   → DTO → Mapper → Entity → State → View
 - 기능 라우트: `features/{기능명}/presentation/routes/{기능명}_routes.dart`
 - 메인 라우터: `app/router/app_router.dart`
 - 경로는 `/{기능명}/...` 형태로 시작해 기능끼리 겹치지 않게 합니다.
-- 하단 탭 틀: `app/router/main_navigation.dart`. 탭 순서는 메인 라우터의 `branches` 순서와 같아야 합니다.
+- 하단 탭 틀: `app/navigation/main_navigation.dart`. 탭 순서는 메인 라우터의 `branches` 순서와 같아야 합니다.
 - 탭 바 없이 전체 화면으로 띄울 화면은 메인 라우터의 최상위 `routes`에 추가합니다.
 
 ```dart
@@ -195,60 +197,7 @@ flutter run
 
 ## 📖 Convention
 
-### 🌱 Git Branch
-
-- `main` : 제출 브랜치
-- `develop` : 개발 브랜치
-- `feat/{기능명}` : 새로운 기능 개발을 위한 브랜치
-- `fix/{기능명}` : 버그 수정을 위한 브랜치
-
-### 💬 Commit Message
-
-| Type | Description |
-| --- | --- |
-| `feat` | 새로운 기능 추가 |
-| `fix` | 버그 수정 |
-| `refactor` | 코드 리팩토링 |
-| `style` | 코드 스타일 변경 (기능 변경 없음) |
-| `design` | UI 디자인 변경 |
-| `docs` | 문서 수정 |
-| `chore` | 빌드 및 설정 변경 |
-| `test` | 테스트 코드 작성 |
-
-- 형식: `타입: 작업 내용 (#이슈번호)`
-- 커밋 메시지 끝에 관련 이슈 번호를 붙입니다. 작업 전에 이슈를 먼저 만들고 그 번호를 사용합니다.
-
-```text
-feat: 컬렉션 목록 화면 구현 (#12)
-fix: 컬러 도감 색상 표시 오류 수정 (#15)
-```
-
-### 🔀 Pull Request
-
-- PR 생성 전 `develop` 브랜치의 최신 내용을 반영합니다.
-- PR 제목은 작업 내용을 명확하게 작성합니다.
-- PR 본문에는 작업 내용 및 변경 사항을 작성합니다.
-- 모든 PR은 최소 1명 이상의 팀원에게 확인받은 후 Merge합니다.
-- 충돌(Conflict)이 없는 상태에서 Merge를 진행합니다.
-
-PR을 올리기 전에 아래 명령을 통과시킵니다.
-
-```bash
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-```
-
-### 📝 Code Naming
-
-| 대상 | 규칙 | 예시 |
-| --- | --- | --- |
-| File | snake_case | `login_view_model.dart` |
-| Class / Widget | PascalCase | `LoginViewModel`, `HomeView` |
-| Function | camelCase | `loadUserInfo()` |
-| Variable | camelCase | `userName` |
-| Constant | camelCase | `maxRetryCount` |
-| Provider | camelCase + Provider | `loginProvider` |
+브랜치 전략, 커밋 컨벤션, 코딩 컨벤션, Issue·PR 규칙 등 협업 방식은 [CONTRIBUTING.md](CONTRIBUTING.md)에 정리되어 있습니다.
 
 ## 📱 화면 목록
 
