@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_detail_view.dart';
 
 import '../views/color_book_view.dart';
@@ -16,6 +17,7 @@ final colorBookRoutes = <RouteBase>[
       GoRoute(
         path: ':userColorId',
         name: 'colorDetail',
+        parentNavigatorKey: rootNavigatorKey, // 하단 탭 바 위에 띄운다
         builder: (context, state) => ColorDetailView(
           userColorId: int.parse(state.pathParameters['userColorId']!),
         ),
