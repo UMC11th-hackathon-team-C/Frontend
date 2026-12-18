@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/empty_jar_card.dart';
 
 class ColorJarCardContainer extends StatelessWidget {
   const ColorJarCardContainer({super.key, required this.colors});
@@ -15,8 +16,9 @@ class ColorJarCardContainer extends StatelessWidget {
         mainAxisSpacing: 10,
         mainAxisExtent: 130,
       ),
-      itemCount: colors.length,
+      itemCount: colors.length < 12 ? colors.length + 1 : colors.length,
       itemBuilder: (context, index) {
+        if (index == colors.length) return const EmptyJarCard();
         final color = colors[index];
         return ColorJarCard(
           colorHex: color['hexCode'] as String,
