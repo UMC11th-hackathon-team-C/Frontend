@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: App()));
     await tester.pumpAndSettle();
 
-    expect(find.text('홈 화면'), findsOneWidget);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
 
     await tester.tap(find.text('컬렉션'));
     await tester.pumpAndSettle();
