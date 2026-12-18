@@ -95,6 +95,8 @@ class _SplashViewState extends State<SplashView>
         precacheImage(const AssetImage(_logoAsset), context),
         precacheImage(const AssetImage(_characterAsset), context),
       ]);
+      // 모션 줄이기면 첫 프레임부터 완성 화면이 나가게 미리 끝 상태로 둠
+      if (mounted && reduceMotion) _controller.value = 1;
     } finally {
       WidgetsBinding.instance.allowFirstFrame();
     }
@@ -104,11 +106,7 @@ class _SplashViewState extends State<SplashView>
     await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
     if (!mounted) return;
 
-    if (reduceMotion) {
-      _controller.value = 1;
-    } else {
-      await _controller.forward();
-    }
+    if (!reduceMotion) await _controller.forward();
     await Future<void>.delayed(_holdDuration);
     if (!mounted) return;
 
