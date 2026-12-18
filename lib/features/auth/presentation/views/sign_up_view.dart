@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -41,13 +40,6 @@ class _SignUpViewState extends State<SignUpView> {
   static const _backIconLeft = 20.0;
   // 상태바가 화살표를 가리는 기기에서는 상태바 아래로 이만큼 띄움
   static const _backGapFromStatusBar = 8.0;
-
-  // 별 장식: 피그마 14 × 14, top 40, left 262, 색 #C4C4CA(gray300).
-  // 오른쪽 끝에서의 거리로 바꾸면 390 - 262 - 14 = 114
-  static const _starAsset = 'assets/icons/star.svg';
-  static const _starSize = 14.0;
-  static const _starTop = 40.0;
-  static const _starRight = 114.0;
 
   // 세로 위치 (피그마 top)
   static const _titleTop = 96.0;
@@ -123,25 +115,11 @@ class _SignUpViewState extends State<SignUpView> {
                       // 캐릭터가 왼쪽 내용보다 아래로 길어도 잘리지 않게 함
                       clipBehavior: Clip.none,
                       children: [
+                        // 별과 캐릭터 (한 장). 오른쪽 끝을 조금 넘어가서 화면에서 잘림
                         const Positioned(
                           top: SignUpCharacter.top,
-                          right: 0,
+                          right: -SignUpCharacter.rightOverflow,
                           child: SignUpCharacter(),
-                        ),
-                        // 캐릭터 위 별 장식. 캐릭터처럼 오른쪽 끝 기준으로 놓음
-                        Positioned(
-                          top: _starTop,
-                          right: _starRight,
-                          child: SvgPicture.asset(
-                            _starAsset,
-                            width: _starSize,
-                            height: _starSize,
-                            colorFilter: const ColorFilter.mode(
-                              AppColors.gray300,
-                              BlendMode.srcIn,
-                            ),
-                            excludeFromSemantics: true,
-                          ),
                         ),
                         // 가로를 끝까지 채워야 캐릭터가 오른쪽 끝에 붙음
                         SizedBox(
