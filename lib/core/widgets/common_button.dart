@@ -36,6 +36,8 @@ class CommonButton extends StatelessWidget {
     Color? backgroundColor;
     Color? foregroundColor;
     BorderSide? side;
+    // 카카오 버튼만 피그마 글자 크기가 15라 따로 둠
+    var textStyle = AppTextStyles.buttonL;
     switch (variant) {
       case CommonButtonVariant.primary:
         gradient = AppGradients.buttonPrimary;
@@ -47,6 +49,7 @@ class CommonButton extends StatelessWidget {
       case CommonButtonVariant.kakaoLogin:
         backgroundColor = AppColors.actionKakao;
         foregroundColor = AppColors.textOnKakao;
+        textStyle = AppTextStyles.buttonM;
       case CommonButtonVariant.warning:
         backgroundColor = AppColors.red500;
         foregroundColor = AppColors.textInverse;
@@ -69,7 +72,7 @@ class CommonButton extends StatelessWidget {
                 : Colors.transparent,
             foregroundColor: foregroundColor,
             disabledForegroundColor: foregroundColor,
-            textStyle: AppTextStyles.buttonL,
+            textStyle: textStyle,
             side: side,
             shape: const RoundedRectangleBorder(borderRadius: radius),
             backgroundBuilder: gradient == null

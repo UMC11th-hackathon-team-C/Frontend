@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_dimens.dart';
+import '../../../../../app/theme/app_text_styles.dart';
+import '../../../../../core/widgets/common_button.dart';
+
+/// 회원가입 화면 맨 아래 고정 영역: 버튼 + 안내 문구.
+///
+/// [onSubmit]이 null이면 버튼이 꺼진 상태로 보임
+class SignUpFooter extends StatelessWidget {
+  const SignUpFooter({
+    super.key,
+    required this.buttonText,
+    required this.note,
+    required this.onSubmit,
+  });
+
+  final String buttonText;
+  final String note;
+  final VoidCallback? onSubmit;
+
+  // TODO: 버튼과 안내 문구 사이 간격은 캡처에서 잰 값. 피그마 수치 확인 필요
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onSubmit != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: AppLayout.screenInsets,
+          // 버튼이 꺼져 있을 때는 반투명이라 그림자가 비쳐 보여서 뺌
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.button,
+              boxShadow: enabled ? AppShadows.button : null,
+            ),
+            child: CommonButton(
+              text: buttonText,
+              width: double.infinity,
+              disabled: !enabled,
+              onPressed: onSubmit ?? () {},
+            ),
+          ),
+        ),
+        const SizedBox(height: _gap),
+        Text(
+          note,
+          textAlign: TextAlign.center,
+          // 피그마 12 Regular (captionL은 Medium이라 굵기만 바꿈)
+          style: AppTextStyles.captionL.copyWith(
+            fontWeight: FontWeight.w400,
+            color: AppColors.textTertiary,
+          ),
+        ),
+      ],
+    );
+  }
+}
