@@ -18,7 +18,6 @@ Future<bool> showWithdrawModal(BuildContext context) async {
       title: '정말 탈퇴할까요?',
       warning: '모든 사진과 도감이 사라져요',
       description: '탈퇴하면 되돌릴 수 없어요.\n카카오 계정은 카카오 연결도 함께 해제돼요.',
-      // 12 Regular
       descriptionStyle: AppTextStyles.captionL.copyWith(
         fontWeight: FontWeight.w400,
       ),

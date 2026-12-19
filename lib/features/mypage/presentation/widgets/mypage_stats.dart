@@ -16,16 +16,9 @@ class MypageStats extends StatelessWidget {
     required this.colorHexes,
   });
 
-  /// 지금까지 인증한 날 수
   final int verifiedDayCount;
-
-  /// 이번 주에 인증한 날 수
   final int weekVerifiedCount;
-
-  /// 모은 색 개수
   final int colorCount;
-
-  /// 붓자국으로 보여 줄 색 hex 목록
   final List<String> colorHexes;
 
   @override

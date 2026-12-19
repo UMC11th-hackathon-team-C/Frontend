@@ -60,7 +60,6 @@ class MypageConfirmModal extends StatelessWidget {
           Text(
             warning,
             textAlign: TextAlign.center,
-            // 14 SemiBold
             style: AppTextStyles.bodyM.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textError,
