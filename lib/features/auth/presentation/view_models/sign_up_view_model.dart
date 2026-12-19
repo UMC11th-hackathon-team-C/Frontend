@@ -107,6 +107,9 @@ class SignUpViewModel extends Notifier<SignUpState> {
     required String nickname,
   }) async {
     if (state.isLoading) return;
+    // 요청 중에 입력을 고치면 늦게 온 중복 응답을 새 입력에 적용하지 않음
+    final idRequest = _idRequest;
+    final nicknameRequest = _nicknameRequest;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -121,12 +124,14 @@ class SignUpViewModel extends Notifier<SignUpState> {
       if (e.code == _loginIdConflict) {
         state = state.copyWith(
           isLoading: false,
-          idCheck: SignUpCheckResult.taken,
+          idCheck: idRequest == _idRequest ? SignUpCheckResult.taken : null,
         );
       } else if (e.code == _nicknameConflict) {
         state = state.copyWith(
           isLoading: false,
-          nicknameCheck: SignUpCheckResult.taken,
+          nicknameCheck: nicknameRequest == _nicknameRequest
+              ? SignUpCheckResult.taken
+              : null,
         );
       } else {
         state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
@@ -140,6 +145,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
   /// 카카오 가입의 닉네임 설정. 끝나면 가입 완료로 처리
   Future<void> setNickname(String nickname) async {
     if (state.isLoading) return;
+    final nicknameRequest = _nicknameRequest;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -151,7 +157,9 @@ class SignUpViewModel extends Notifier<SignUpState> {
       if (e.code == _nicknameConflict) {
         state = state.copyWith(
           isLoading: false,
-          nicknameCheck: SignUpCheckResult.taken,
+          nicknameCheck: nicknameRequest == _nicknameRequest
+              ? SignUpCheckResult.taken
+              : null,
         );
       } else if (e.code == _nicknameAlreadySet) {
         // 이미 닉네임이 있는 계정이라 그대로 홈으로
