@@ -1,10 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../app/theme/app_text_styles.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
 
 /// 제목 위에 놓는 안내 칩 (색 볼 + 한 줄 문구).
 ///

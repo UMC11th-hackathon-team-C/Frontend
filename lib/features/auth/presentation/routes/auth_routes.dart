@@ -1,15 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../states/sign_up_mode.dart';
 import '../views/login_view.dart';
 import '../views/sign_up_view.dart';
 import '../views/splash_view.dart';
-import '../widgets/sign_up/sign_up_mode.dart';
 
-/// 로그인 기능의 라우트 목록.
-///
-/// `app/router/app_router.dart`에서 최상위 routes로(탭 바 없음) 연결한다.
-/// 경로는 `/auth/...` 형태로 시작한다.
+/// 로그인 기능의 라우트 목록 (탭 바 없는 전체 화면). 경로는 `/auth/...`
 final authRoutes = <RouteBase>[
   GoRoute(
     path: '/auth/splash',

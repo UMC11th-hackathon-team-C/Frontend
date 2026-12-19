@@ -5,6 +5,9 @@
 sealed class AppException implements Exception {
   const AppException(this.message);
 
+  /// 원인을 사용자가 고칠 수 없을 때 보여 주는 기본 문구
+  static const defaultMessage = '잠시 후 다시 시도해 주세요.';
+
   final String message;
 
   @override
@@ -21,21 +24,24 @@ class NetworkException extends AppException {
 /// [statusCode]는 HTTP 상태 코드, [code]는 서버가 내려 주는 오류 코드다.
 class ServerException extends AppException {
   const ServerException({
-    String message = '요청을 처리하지 못했습니다.',
+    String message = AppException.defaultMessage,
     this.statusCode,
     this.code,
   }) : super(message);
 
   final int? statusCode;
   final String? code;
+
+  @override
+  String toString() => '$runtimeType($statusCode, $code): $message';
 }
 
 /// 로그인이 필요하거나 인증이 만료된 경우.
 class UnauthorizedException extends AppException {
-  const UnauthorizedException([super.message = '로그인이 필요합니다.']);
+  const UnauthorizedException([super.message = '다시 로그인해 주세요.']);
 }
 
 /// 위 경우에 해당하지 않는 오류.
 class UnknownException extends AppException {
-  const UnknownException([super.message = '알 수 없는 오류가 발생했습니다.']);
+  const UnknownException([super.message = AppException.defaultMessage]);
 }
