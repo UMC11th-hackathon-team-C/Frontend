@@ -46,13 +46,23 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
   }
 
   @override
-  Future<TodayColorDrawEntity> drawTodayColor() {
-    final pendingDraw = _pendingDraw;
+  Future<TodayColorDrawEntity> drawTodayColor() async {
+    var pendingDraw = _pendingDraw;
+    if (pendingDraw != null) {
+      final pendingResult = await pendingDraw;
+      if (_isToday(pendingResult.drawDate)) return pendingResult;
+    }
+
+    pendingDraw = _pendingDraw;
     if (pendingDraw != null) return pendingDraw;
 
     final draw = _drawTodayColor();
     _pendingDraw = draw;
-    return draw.whenComplete(() => _pendingDraw = null);
+    try {
+      return await draw;
+    } finally {
+      if (identical(_pendingDraw, draw)) _pendingDraw = null;
+    }
   }
 
   Future<TodayColorDrawEntity> _drawTodayColor() async {

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import '../../domain/entities/home_day_entity.dart';
+import '../../domain/entities/home_entity.dart';
 import '../../data/repositories/home_repository_impl.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../states/home_state.dart';
@@ -17,8 +20,47 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
   Future<HomeState> build() async {
     final repository = ref.watch(homeRepositoryProvider);
     final home = await repository.fetchHome();
-    return HomeState(home: home);
+    HomeDayEntity? restoredToday;
+    try {
+      final todayDraw = await ref
+          .watch(todayColorDrawRepositoryProvider)
+          .fetchTodayDraw();
+      if (todayDraw != null) {
+        restoredToday = HomeDayEntity(
+          date: todayDraw.drawDate,
+          status: HomeDayStatus.unverified,
+          color: HomeColorEntity(
+            name: todayDraw.colorName,
+            hexCode: todayDraw.colorHexCode,
+          ),
+        );
+      }
+    } catch (_) {
+      // 오늘 추첨의 로컬 기록을 읽지 못해도 홈의 나머지 정보는 보여줍니다.
+    }
+
+    final today = restoredToday;
+    if (today == null) return HomeState(home: home);
+    final records = [
+      for (final record in home.monthRecords)
+        if (!_isSameDate(record.date, today.date)) record,
+      today,
+    ]..sort((first, second) => first.date.compareTo(second.date));
+
+    return HomeState(
+      home: HomeEntity(
+        nickname: home.nickname,
+        today: today,
+        weeklyProgressPercent: home.weeklyProgressPercent,
+        monthRecords: records,
+      ),
+    );
   }
+
+  bool _isSameDate(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
 
   void selectDate(DateTime date) {
     final current = state.asData?.value;

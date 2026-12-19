@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,11 +71,13 @@ class TodayColorDrawView extends ConsumerStatefulWidget {
 }
 
 class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
 
   late final _repository = ref.read(todayColorDrawRepositoryProvider);
   late final List<AnimationController> _reelControllers;
+  late DateTime _activeDate;
+  Timer? _midnightTimer;
   bool _isCheckingTodayDraw = true;
   bool _hasStopped = false;
   bool _isDrawing = false;
@@ -84,6 +87,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _activeDate = _dateOnly(DateTime.now());
     _reelControllers = List.generate(
       _reelAssets.length,
       (index) => AnimationController.unbounded(
@@ -92,7 +97,54 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
       ),
     );
     _loadTodayDraw();
+    _scheduleNextDayCheck();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshForDateChange();
+  }
+
+  void _scheduleNextDayCheck() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextDay = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    _midnightTimer = Timer(nextDay.difference(now), _refreshForDateChange);
+  }
+
+  void _refreshForDateChange() {
+    final today = _dateOnly(DateTime.now());
+    if (_isSameDate(today, _activeDate)) {
+      _scheduleNextDayCheck();
+      return;
+    }
+
+    _activeDate = today;
+    for (final controller in _reelControllers) {
+      controller.stop(canceled: false);
+      controller.value = 0;
+    }
+
+    if (mounted) {
+      setState(() {
+        _drawResult = null;
+        _hasStopped = false;
+        _isCheckingTodayDraw = true;
+      });
+      _loadTodayDraw();
+    }
+    _scheduleNextDayCheck();
+  }
+
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  bool _isSameDate(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
+
+  bool _isToday(DateTime date) => _isSameDate(date, DateTime.now());
 
   Future<void> _loadTodayDraw() async {
     try {
@@ -130,16 +182,23 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
 
     try {
       final result = await _repository.drawTodayColor();
+      if (!mounted) return;
+      if (!_isToday(result.drawDate)) {
+        _refreshForDateChange();
+        return;
+      }
       final resultHex = result.colorHexCode.toUpperCase();
       await Future.wait([
         for (var index = 0; index < _reelControllers.length; index++)
           _spinReelToColor(index, resultHex),
       ]);
-      if (mounted) {
+      if (mounted && _isToday(result.drawDate)) {
         setState(() {
           _drawResult = result;
           _hasStopped = true;
         });
+      } else if (mounted) {
+        _refreshForDateChange();
       }
     } catch (_) {
       if (mounted) {
@@ -178,11 +237,21 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     }
 
     const extraTurns = 2;
-    await controller.animateTo(
-      currentValue + distanceToTarget + extraTurns * _reelHeight,
-      duration: _reelSpinDurations[reelIndex],
-      curve: Curves.easeInOutCubic,
-    );
+    final targetValue =
+        currentValue + distanceToTarget + extraTurns * _reelHeight;
+    try {
+      await controller
+          .animateTo(
+            targetValue,
+            duration: _reelSpinDurations[reelIndex],
+            curve: Curves.easeInOutCubic,
+          )
+          .orCancel;
+    } on TickerCanceled {
+      if (!mounted) return;
+      // 모션 축소 설정으로 회전이 중단돼도 목표 위치에 멈추고 추첨을 완료합니다.
+      controller.value = targetValue;
+    }
   }
 
   double _positiveRemainder(double value, double divisor) {
@@ -192,6 +261,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
 
   @override
   void dispose() {
+    _midnightTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     for (final controller in _reelControllers) {
       controller.dispose();
     }
@@ -679,128 +750,131 @@ class _DrawMachineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: const Offset(6, 0),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
       child: SizedBox(
         width: _machineWidth,
         height: _machineHeight,
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            for (var index = 0; index < _reelAssets.length; index++)
-              AnimatedBuilder(
-                animation: controllers[index],
-                builder: (context, child) => Positioned(
-                  left: _reelLeftOffsets[index],
-                  top: 90,
-                  width: _reelWidth,
-                  height: _reelViewportHeight,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0xFFC9C9CF),
-                                Colors.white,
-                                Color(0xFFC9C9CF),
-                              ],
-                              stops: [0, 0.5, 1],
-                            ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: OverflowBox(
-                            alignment: Alignment.topCenter,
-                            minWidth: _reelWidth,
-                            maxWidth: _reelWidth,
-                            minHeight: _reelRenderHeight * 2,
-                            maxHeight: _reelRenderHeight * 2,
-                            child: Transform.translate(
-                              offset: Offset(
-                                0,
-                                _reelBaseTopOffsets[index] -
-                                    (controllers[index].value % _reelHeight),
+        child: Transform.translate(
+          offset: const Offset(6, 0),
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              for (var index = 0; index < _reelAssets.length; index++)
+                AnimatedBuilder(
+                  animation: controllers[index],
+                  builder: (context, child) => Positioned(
+                    left: _reelLeftOffsets[index],
+                    top: 90,
+                    width: _reelWidth,
+                    height: _reelViewportHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFC9C9CF),
+                                  Colors.white,
+                                  Color(0xFFC9C9CF),
+                                ],
+                                stops: [0, 0.5, 1],
                               ),
-                              child: child,
                             ),
                           ),
-                        ),
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          height: 40,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0x38000000),
-                                    Colors.transparent,
-                                  ],
+                          Positioned.fill(
+                            child: OverflowBox(
+                              alignment: Alignment.topCenter,
+                              minWidth: _reelWidth,
+                              maxWidth: _reelWidth,
+                              minHeight: _reelRenderHeight * 2,
+                              maxHeight: _reelRenderHeight * 2,
+                              child: Transform.translate(
+                                offset: Offset(
+                                  0,
+                                  _reelBaseTopOffsets[index] -
+                                      (controllers[index].value % _reelHeight),
+                                ),
+                                child: child,
+                              ),
+                            ),
+                          ),
+                          const Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            height: 40,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0x38000000),
+                                      Colors.transparent,
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 40,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.transparent,
-                                    Color(0x38000000),
-                                  ],
+                          const Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: 40,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.transparent,
+                                      Color(0x38000000),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        _reelAssets[index],
+                        width: _reelWidth,
+                        height: _reelRenderHeight,
+                        fit: BoxFit.fill,
+                      ),
+                      Image.asset(
+                        _reelAssets[index],
+                        width: _reelWidth,
+                        height: _reelRenderHeight,
+                        fit: BoxFit.fill,
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      _reelAssets[index],
-                      width: _reelWidth,
-                      height: _reelRenderHeight,
-                      fit: BoxFit.fill,
-                    ),
-                    Image.asset(
-                      _reelAssets[index],
-                      width: _reelWidth,
-                      height: _reelRenderHeight,
-                      fit: BoxFit.fill,
-                    ),
-                  ],
-                ),
+              SvgPicture.asset(
+                'assets/images/color_draw/slot_machine.svg',
+                width: 319,
+                height: _machineHeight,
+                fit: BoxFit.fill,
+                excludeFromSemantics: true,
               ),
-            SvgPicture.asset(
-              'assets/images/color_draw/slot_machine.svg',
-              width: 319,
-              height: _machineHeight,
-              fit: BoxFit.fill,
-              excludeFromSemantics: true,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

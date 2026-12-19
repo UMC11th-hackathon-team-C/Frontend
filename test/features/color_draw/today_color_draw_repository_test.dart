@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/features/color_draw/data/repositories/today_color_draw_repository_impl.dart';
 
@@ -56,17 +58,39 @@ void main() {
       expect(await repository.fetchTodayDraw(), isNull);
       expect((await repository.drawTodayColor()).drawDate, today);
     });
+
+    test('전날의 진행 중 추첨이 끝난 뒤에는 새 날짜 결과를 만든다', () async {
+      final storage = _MemoryTodayColorDrawStorage();
+      final writeGate = Completer<void>();
+      storage.writeGate = writeGate;
+      var today = DateTime(2026, 12, 19);
+      final repository = TodayColorDrawRepositoryImpl(
+        storage: storage,
+        now: () => today,
+      );
+
+      final previousDayDraw = repository.drawTodayColor();
+      await Future<void>.delayed(Duration.zero);
+      today = DateTime(2026, 12, 20);
+      final nextDayDraw = repository.drawTodayColor();
+      writeGate.complete();
+
+      expect((await previousDayDraw).drawDate, DateTime(2026, 12, 19));
+      expect((await nextDayDraw).drawDate, DateTime(2026, 12, 20));
+    });
   });
 }
 
 class _MemoryTodayColorDrawStorage implements TodayColorDrawStorage {
   final Map<String, String> _values = {};
+  Completer<void>? writeGate;
 
   @override
   Future<String?> read(String key) async => _values[key];
 
   @override
   Future<void> write(String key, String value) async {
+    await writeGate?.future;
     _values[key] = value;
   }
 

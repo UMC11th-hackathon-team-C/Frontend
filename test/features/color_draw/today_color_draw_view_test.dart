@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/app/app.dart';
@@ -71,6 +73,64 @@ void main() {
 
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
     expect(find.text('레버 당기기'), findsNothing);
+  });
+
+  testWidgets('회전 중 모션 축소가 켜져도 색 결과까지 표시한다', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('레버 당기기'));
+    await tester.tap(find.text('레버 당기기'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+
+    for (
+      var frame = 0;
+      frame < 10 && find.text('띠링!').evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(find.text('띠링!'), findsOneWidget);
+    expect(find.text('빨강'), findsOneWidget);
+  });
+
+  testWidgets('좁은 화면에서도 슬롯머신 레이아웃이 넘치지 않는다', (WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('레버 당기기'), findsOneWidget);
   });
 }
 
