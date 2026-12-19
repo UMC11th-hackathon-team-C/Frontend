@@ -22,18 +22,23 @@ class MypageColorMarks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < _colorHexes.length; i++) ...[
-            if (i > 0) const SizedBox(width: _markGap),
-            ColorMark(
-              colorHex: _colorHexes[i],
-              width: _markWidth,
-              height: _markHeight,
-            ),
+      // 좁은 화면에서 카드 안쪽보다 넓어지면 비율대로 줄임
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < _colorHexes.length; i++) ...[
+              if (i > 0) const SizedBox(width: _markGap),
+              ColorMark(
+                colorHex: _colorHexes[i],
+                width: _markWidth,
+                height: _markHeight,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
