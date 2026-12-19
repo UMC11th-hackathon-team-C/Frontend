@@ -7,8 +7,7 @@ import 'package:team_c_app/features/auth/data/repositories/auth_repository_impl.
 class MypageView extends ConsumerWidget {
   const MypageView({super.key});
 
-  // TODO: 임시 로그아웃 (테스트용). 마이페이지 UI 작업 때 ViewModel로 옮기고
-  // 서버 로그아웃 API가 나오면 같이 호출
+  // TODO: 임시 로그아웃 (테스트용). 마이페이지 UI 작업 때 ViewModel로 옮김
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     await ref.read(authRepositoryProvider).logout();
     if (!context.mounted) return;
