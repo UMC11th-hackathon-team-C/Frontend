@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../core/widgets/common_app_bar.dart';
+import '../states/sign_up_state.dart';
+import '../view_models/sign_up_view_model.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/sign_up/sign_up_character.dart';
 import '../widgets/sign_up/sign_up_footer.dart';
@@ -21,7 +24,7 @@ import '../widgets/sign_up/sign_up_title.dart';
 /// 각 조각은 `widgets/`에 있고, 여기서는 순서와 간격만 잡음.
 /// 위치는 피그마(390 × 844) 기준. 위쪽 내용은 스크롤되고,
 /// 맨 아래 영역은 화면 아래(키보드가 올라오면 키보드 위)에 붙어 있음
-class SignUpView extends StatefulWidget {
+class SignUpView extends ConsumerStatefulWidget {
   const SignUpView({super.key, this.mode = SignUpMode.normal});
 
   final SignUpMode mode;
@@ -30,10 +33,10 @@ class SignUpView extends StatefulWidget {
   static const characterImagePath = SignUpCharacter.imagePath;
 
   @override
-  State<SignUpView> createState() => _SignUpViewState();
+  ConsumerState<SignUpView> createState() => _SignUpViewState();
 }
 
-class _SignUpViewState extends State<SignUpView> {
+class _SignUpViewState extends ConsumerState<SignUpView> {
   // 세로 위치 (피그마 top)
   static const _titleTop = 96.0;
   static const _gapTitleToForm = 34.0; // 첫 이름표 top 230
@@ -55,18 +58,51 @@ class _SignUpViewState extends State<SignUpView> {
     setState(() => _input = input);
   }
 
+  // 스플래시에서 바로 온 경우(카카오 가입 후 닉네임 미설정)에는
+  // 돌아갈 화면이 없어서 로그인으로 보냄
+  void _onBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/auth/login');
+    }
+  }
+
   void _onSubmit(SignUpInput input) {
     FocusScope.of(context).unfocus();
-    // TODO: 가입 API 연동 (widget.mode가 kakao면 닉네임만 보냄).
-    // 지금은 검사 없이 바로 홈으로 보냄. API가 붙으면 성공했을 때만 이동하게 바꿈
-    // go로 갈아 끼워서 홈에서 뒤로 가도 가입 화면으로 안 돌아옴
-    context.goNamed('home');
+
+    final notifier = ref.read(signUpProvider.notifier);
+
+    if (widget.mode == SignUpMode.kakao) {
+      notifier.setNickname(input.nickname);
+      return;
+    }
+
+    notifier.signUp(
+      loginId: input.id!,
+      password: input.password!,
+      nickname: input.nickname,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final input = _input;
     final mode = widget.mode;
+    final state = ref.watch(signUpProvider);
+    final notifier = ref.read(signUpProvider.notifier);
+
+    // 가입에 성공하면 홈으로. go로 갈아 끼워서 뒤로 가도 가입 화면으로 안 돌아옴
+    ref.listen(signUpProvider.select((s) => s.isSignedUp), (_, isSignedUp) {
+      if (isSignedUp) context.go('/home');
+    });
+
+    // 입력 조건을 채우고 중복 확인까지 통과해야 가입할 수 있음
+    final checksPassed =
+        state.nicknameCheck == SignUpCheckResult.available &&
+        (mode == SignUpMode.kakao ||
+            state.idCheck == SignUpCheckResult.available);
+    final canSubmit = input != null && checksPassed;
     final safePadding = MediaQuery.paddingOf(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -116,7 +152,7 @@ class _SignUpViewState extends State<SignUpView> {
                             children: [
                               // 상단 바 (뒤로 가기). 위 여백 20 + 바 44 = 64
                               const SizedBox(height: CommonAppBar.designTop),
-                              const CommonAppBar(primary: false),
+                              CommonAppBar(primary: false, onBack: _onBack),
                               const SizedBox(
                                 height:
                                     _titleTop -
@@ -136,6 +172,14 @@ class _SignUpViewState extends State<SignUpView> {
                                 child: SignUpForm(
                                   mode: mode,
                                   onChanged: _onFormChanged,
+                                  idCheck: state.idCheck,
+                                  nicknameCheck: state.nicknameCheck,
+                                  isCheckingId: state.isCheckingId,
+                                  isCheckingNickname: state.isCheckingNickname,
+                                  onCheckId: notifier.checkLoginId,
+                                  onCheckNickname: notifier.checkNickname,
+                                  onIdEdited: notifier.resetIdCheck,
+                                  onNicknameEdited: notifier.resetNicknameCheck,
                                 ),
                               ),
                             ],
@@ -150,7 +194,11 @@ class _SignUpViewState extends State<SignUpView> {
                   child: SignUpFooter(
                     buttonText: mode.submitText,
                     note: mode.footerNote,
-                    onSubmit: input == null ? null : () => _onSubmit(input),
+                    onSubmit: input == null || !canSubmit
+                        ? null
+                        : () => _onSubmit(input),
+                    isLoading: state.isLoading,
+                    errorMessage: state.errorMessage,
                   ),
                 ),
               ],

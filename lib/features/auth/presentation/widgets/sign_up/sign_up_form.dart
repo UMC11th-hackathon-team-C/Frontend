@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../states/sign_up_state.dart';
 import '../auth_text_field.dart';
 import 'sign_up_check_button.dart';
 import 'sign_up_field.dart';
@@ -16,33 +17,49 @@ class SignUpInput {
   final String nickname;
 }
 
-/// 중복 확인 결과
-enum SignUpCheckResult { unchecked, available, taken }
-
 /// 회원가입 입력칸 모음. 카카오 가입은 닉네임 칸만 보임.
 ///
-/// 입력이 바뀔 때마다 [onChanged]로 알림 (가입할 수 없는 상태면 null)
+/// 입력이 바뀔 때마다 [onChanged]로 알림 (입력 조건을 못 채웠으면 null).
+/// 중복 확인 결과는 밖에서 받아서 그리기만 함
 class SignUpForm extends StatefulWidget {
   const SignUpForm({
     super.key,
     required this.mode,
     required this.onChanged,
+    required this.onCheckId,
+    required this.onCheckNickname,
+    required this.onIdEdited,
+    required this.onNicknameEdited,
+    this.idCheck = SignUpCheckResult.unchecked,
+    this.nicknameCheck = SignUpCheckResult.unchecked,
+    this.isCheckingId = false,
+    this.isCheckingNickname = false,
     this.initialId = '',
     this.initialPassword = '',
     this.initialNickname = '',
-    this.initialIdCheck = SignUpCheckResult.unchecked,
-    this.initialNicknameCheck = SignUpCheckResult.unchecked,
   });
 
   final SignUpMode mode;
   final ValueChanged<SignUpInput?> onChanged;
 
+  /// 조건에 맞는 값으로 중복 확인을 눌렀을 때
+  final ValueChanged<String> onCheckId;
+  final ValueChanged<String> onCheckNickname;
+
+  /// 글자를 고쳤을 때 (전에 받은 중복 확인 결과를 버릴 때 씀)
+  final VoidCallback onIdEdited;
+  final VoidCallback onNicknameEdited;
+
+  final SignUpCheckResult idCheck;
+  final SignUpCheckResult nicknameCheck;
+
+  final bool isCheckingId;
+  final bool isCheckingNickname;
+
   // 처음 값. 미리 보기와 테스트에서 상태를 만들어 볼 때 씀
   final String initialId;
   final String initialPassword;
   final String initialNickname;
-  final SignUpCheckResult initialIdCheck;
-  final SignUpCheckResult initialNicknameCheck;
 
   @override
   State<SignUpForm> createState() => _SignUpFormState();
@@ -60,9 +77,12 @@ class _SignUpFormState extends State<SignUpForm> {
     text: widget.initialNickname,
   );
 
-  // TODO: 중복 확인 API를 붙이면 그 결과로 바꿈
-  late SignUpCheckResult _idCheck = widget.initialIdCheck;
-  late SignUpCheckResult _nicknameCheck = widget.initialNicknameCheck;
+  SignUpCheckResult get _idCheck => widget.idCheck;
+  SignUpCheckResult get _nicknameCheck => widget.nicknameCheck;
+
+  // 커서만 옮겨도 알림이 와서, 글자가 실제로 바뀌었는지 비교하려고 들고 있음
+  late String _lastId = widget.initialId;
+  late String _lastNickname = widget.initialNickname;
 
   // 글자 수가 모자란 채로 중복 확인을 눌렀는지. 글자를 고치면 풀림
   bool _idTooShortError = false;
@@ -82,16 +102,19 @@ class _SignUpFormState extends State<SignUpForm> {
     _nicknameController.addListener(_onNicknameChanged);
   }
 
-  // 글자를 고치면 전에 받은 중복 확인 결과는 버림
   void _onIdChanged() {
-    _idCheck = SignUpCheckResult.unchecked;
+    if (_id == _lastId) return;
+    _lastId = _id;
     _idTooShortError = false;
+    widget.onIdEdited();
     _onChanged();
   }
 
   void _onNicknameChanged() {
-    _nicknameCheck = SignUpCheckResult.unchecked;
+    if (_nickname == _lastNickname) return;
+    _lastNickname = _nickname;
     _nicknameCheckError = false;
+    widget.onNicknameEdited();
     _onChanged();
   }
 
@@ -101,18 +124,12 @@ class _SignUpFormState extends State<SignUpForm> {
   }
 
   SignUpInput? _currentInput() {
-    // TODO: 중복 확인 API를 붙이면 아이디·닉네임이 available인지도 봄
-    final nicknameReady =
-        SignUpRules.nicknameOk(_nickname) &&
-        _nicknameCheck != SignUpCheckResult.taken;
-    if (!nicknameReady) return null;
+    if (!SignUpRules.nicknameOk(_nickname)) return null;
 
     if (_isKakao) return SignUpInput(nickname: _nickname);
 
     final accountReady =
-        SignUpRules.idOk(_id) &&
-        SignUpRules.passwordOk(_password) &&
-        _idCheck != SignUpCheckResult.taken;
+        SignUpRules.idOk(_id) && SignUpRules.passwordOk(_password);
     if (!accountReady) return null;
 
     return SignUpInput(id: _id, password: _password, nickname: _nickname);
@@ -123,7 +140,7 @@ class _SignUpFormState extends State<SignUpForm> {
       setState(() => _idTooShortError = true);
       return;
     }
-    // TODO: 아이디 중복 확인 API 연동 → _idCheck 갱신
+    widget.onCheckId(_id);
   }
 
   void _onCheckNickname() {
@@ -131,7 +148,7 @@ class _SignUpFormState extends State<SignUpForm> {
       setState(() => _nicknameCheckError = true);
       return;
     }
-    // TODO: 닉네임 중복 확인 API 연동 → _nicknameCheck 갱신
+    widget.onCheckNickname(_nickname);
   }
 
   @override
@@ -150,7 +167,10 @@ class _SignUpFormState extends State<SignUpForm> {
       controller: _nicknameController,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.nickname],
-      trailing: SignUpCheckButton(onPressed: _onCheckNickname),
+      trailing: SignUpCheckButton(
+        onPressed: _onCheckNickname,
+        isLoading: widget.isCheckingNickname,
+      ),
       status: nicknameError != null
           ? AuthFieldStatus.error
           : _statusOf(_nicknameCheck),
@@ -179,7 +199,10 @@ class _SignUpFormState extends State<SignUpForm> {
           controller: _idController,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newUsername],
-          trailing: SignUpCheckButton(onPressed: _onCheckId),
+          trailing: SignUpCheckButton(
+            onPressed: _onCheckId,
+            isLoading: widget.isCheckingId,
+          ),
           status: idError != null ? AuthFieldStatus.error : _statusOf(_idCheck),
           helpers: [
             idError != null

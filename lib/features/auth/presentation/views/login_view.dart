@@ -7,6 +7,7 @@ import '../../../../app/theme/app_dimens.dart';
 import '../../../../core/widgets/common_app_bar.dart';
 import '../../../../core/widgets/common_logo.dart';
 import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/auth_greeting_chip.dart';
@@ -33,7 +34,6 @@ class LoginView extends ConsumerStatefulWidget {
     AuthGreetingChip.ballAsset,
     LoginForm.idIconAsset,
     LoginForm.passwordIconAsset,
-    LoginKakaoButton.iconAsset,
   ];
 
   /// 이 화면의 이미지를 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
@@ -75,39 +75,62 @@ class _LoginViewState extends ConsumerState<LoginView> {
     precacheImage(const AssetImage(SignUpView.characterImagePath), context);
   }
 
-  Future<void> _onLogin(String id, String password) async {
-    // TODO: 자체 로그인 API 연동. API 로그인 성공 후 아래 오늘 추첨 여부를 확인합니다.
-    // 현재는 로그인 화면 확인용이라 입력 후 바로 확인을 진행합니다.
-    var destination = 'todayColorDraw';
+  void _onLogin(String id, String password) {
+    ref.read(loginProvider.notifier).login(loginId: id, password: password);
+  }
+
+  // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
+  Future<void> _goAfterLogin() async {
+    var destination = '/color-draw/today';
     try {
       final todayDraw = await ref
           .read(todayColorDrawRepositoryProvider)
           .fetchTodayDraw();
-      if (todayDraw != null) destination = 'home';
+      if (todayDraw != null) destination = '/home';
     } catch (_) {
-      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 합니다.
+      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 함
     }
 
     if (!mounted) return;
-    // 홈에서 뒤로 가도 로그인 화면으로 돌아오지 않도록 교체합니다.
-    context.goNamed(destination);
+    context.go(destination);
   }
 
   void _onKakaoLogin() {
     FocusScope.of(context).unfocus();
-    // TODO: 카카오 로그인 연동. 서버가 처음 온 사용자라고 할 때만 닉네임 설정으로 보냄.
-    // 지금은 화면 확인용으로 항상 닉네임 설정으로 이동
-    context.pushNamed('nickname');
+    ref.read(loginProvider.notifier).loginWithKakao();
   }
 
   void _onSignUp() {
+    // 로그인 요청 중에 넘어가면 성공 시 가입 화면이 통째로 갈아 끼워짐
+    final loginState = ref.read(loginProvider);
+    if (loginState.isLoading || loginState.isKakaoLoading) return;
     FocusScope.of(context).unfocus();
     // push로 쌓아서 회원가입에서 뒤로 가면 로그인으로 돌아옴
-    context.pushNamed('signup');
+    context.push('/auth/signup');
   }
 
   @override
   Widget build(BuildContext context) {
+    final loginState = ref.watch(loginProvider);
+
+    // 로그인에 성공하면 색 뽑기나 홈으로 (카카오 첫 가입은 닉네임 설정으로).
+    // go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
+    ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
+      if (!isLoggedIn) return;
+      if (ref.read(loginProvider).needsNickname) {
+        context.go('/auth/nickname');
+      } else {
+        _goAfterLogin();
+      }
+    });
+
+    ref.listen(loginProvider.select((s) => s.kakaoErrorMessage), (_, message) {
+      if (message == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    });
+
     final safePadding = MediaQuery.paddingOf(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     // 상단 바(로고)가 시작하는 높이. 상태바가 높은 기기에서는 그만큼 내려감
@@ -149,11 +172,19 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        LoginForm(onSubmit: _onLogin),
+                        LoginForm(
+                          onSubmit: _onLogin,
+                          onEdited: ref.read(loginProvider.notifier).clearError,
+                          isLoading: loginState.isLoading,
+                          errorMessage: loginState.errorMessage,
+                        ),
                         const SizedBox(height: _gapFormToDivider),
                         const LoginOrDivider(),
                         const SizedBox(height: _gapDividerToKakao),
-                        LoginKakaoButton(onPressed: _onKakaoLogin),
+                        LoginKakaoButton(
+                          onPressed: _onKakaoLogin,
+                          isLoading: loginState.isKakaoLoading,
+                        ),
                         const SizedBox(height: _gapKakaoToSignUp),
                         LoginSignUpRow(onTap: _onSignUp),
                       ],

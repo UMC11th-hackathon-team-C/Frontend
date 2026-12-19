@@ -14,11 +14,17 @@ class SignUpFooter extends StatelessWidget {
     required this.buttonText,
     required this.note,
     required this.onSubmit,
+    this.isLoading = false,
+    this.errorMessage,
   });
 
   final String buttonText;
   final String note;
   final VoidCallback? onSubmit;
+  final bool isLoading;
+
+  /// 있으면 안내 문구 자리에 빨간색으로 보여 줌 (예: 네트워크 오류)
+  final String? errorMessage;
 
   // TODO: 버튼과 안내 문구 사이 간격은 캡처에서 잰 값. 피그마 수치 확인 필요
   static const _gap = 10.0;
@@ -42,18 +48,21 @@ class SignUpFooter extends StatelessWidget {
               text: buttonText,
               width: double.infinity,
               disabled: !enabled,
+              isLoading: isLoading,
               onPressed: onSubmit ?? () {},
             ),
           ),
         ),
         const SizedBox(height: _gap),
         Text(
-          note,
+          errorMessage ?? note,
           textAlign: TextAlign.center,
           // 피그마 12 Regular (captionL은 Medium이라 굵기만 바꿈)
           style: AppTextStyles.captionL.copyWith(
             fontWeight: FontWeight.w400,
-            color: AppColors.textTertiary,
+            color: errorMessage == null
+                ? AppColors.textTertiary
+                : AppColors.textError,
           ),
         ),
       ],
