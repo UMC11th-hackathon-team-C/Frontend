@@ -25,6 +25,9 @@ abstract interface class AuthRepository {
   /// 닉네임을 쓸 수 있는지 (중복이 아닌지)
   Future<bool> isNicknameAvailable(String nickname);
 
+  /// 카카오로 처음 가입한 계정의 닉네임을 정함
+  Future<void> setNickname(String nickname);
+
   /// 저장된 토큰이 있는지
   Future<bool> isLoggedIn();
 

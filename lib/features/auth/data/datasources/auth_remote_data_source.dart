@@ -20,6 +20,7 @@ abstract interface class AuthRemoteDataSource {
   Future<bool> checkLoginId(String loginId);
   Future<bool> checkNickname(String nickname);
   Future<UserProfileDto> getMe();
+  Future<UserProfileDto> setNickname(String nickname);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -90,6 +91,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserProfileDto> getMe() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/api/users/me');
+      return UserProfileDto.fromJson(_result(response));
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  // 카카오로 처음 가입한 계정의 닉네임 설정 (토큰 필요)
+  @override
+  Future<UserProfileDto> setNickname(String nickname) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/api/users/me/nickname',
+        data: {'nickname': nickname},
+      );
       return UserProfileDto.fromJson(_result(response));
     } catch (e) {
       throw toAppException(e);

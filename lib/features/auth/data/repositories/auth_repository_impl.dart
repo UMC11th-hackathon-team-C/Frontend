@@ -63,6 +63,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> setNickname(String nickname) async {
+    await _remote.setNickname(nickname);
+  }
+
+  @override
   Future<bool> isLoggedIn() => _tokenStorage.hasToken();
 
   @override

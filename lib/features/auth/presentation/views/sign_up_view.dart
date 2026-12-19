@@ -71,19 +71,18 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
   void _onSubmit(SignUpInput input) {
     FocusScope.of(context).unfocus();
 
+    final notifier = ref.read(signUpProvider.notifier);
+
     if (widget.mode == SignUpMode.kakao) {
-      // TODO: 카카오 닉네임 설정 API 연동. 지금은 바로 홈으로 보냄
-      context.goNamed('home');
+      notifier.setNickname(input.nickname);
       return;
     }
 
-    ref
-        .read(signUpProvider.notifier)
-        .signUp(
-          loginId: input.id!,
-          password: input.password!,
-          nickname: input.nickname,
-        );
+    notifier.signUp(
+      loginId: input.id!,
+      password: input.password!,
+      nickname: input.nickname,
+    );
   }
 
   @override

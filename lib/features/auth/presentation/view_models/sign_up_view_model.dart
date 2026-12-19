@@ -14,6 +14,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
   // 서버 오류 코드 (가입 시 409)
   static const _loginIdConflict = 'AUTH409';
   static const _nicknameConflict = 'USER409';
+  static const _nicknameAlreadySet = 'USER410';
 
   @override
   SignUpState build() => const SignUpState();
@@ -113,6 +114,31 @@ class SignUpViewModel extends Notifier<SignUpState> {
           isLoading: false,
           nicknameCheck: SignUpCheckResult.taken,
         );
+      } else {
+        state = state.copyWith(isLoading: false, errorMessage: e.message);
+      }
+    } on AppException catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+    }
+  }
+
+  /// 카카오 가입의 닉네임 설정. 끝나면 가입 완료로 처리
+  Future<void> setNickname(String nickname) async {
+    if (state.isLoading) return;
+    state = state.copyWith(isLoading: true, clearError: true);
+
+    try {
+      await ref.read(authRepositoryProvider).setNickname(nickname);
+      state = state.copyWith(isLoading: false, isSignedUp: true);
+    } on ServerException catch (e) {
+      if (e.code == _nicknameConflict) {
+        state = state.copyWith(
+          isLoading: false,
+          nicknameCheck: SignUpCheckResult.taken,
+        );
+      } else if (e.code == _nicknameAlreadySet) {
+        // 이미 닉네임이 있는 계정이라 그대로 홈으로
+        state = state.copyWith(isLoading: false, isSignedUp: true);
       } else {
         state = state.copyWith(isLoading: false, errorMessage: e.message);
       }
