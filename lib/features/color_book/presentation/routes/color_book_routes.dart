@@ -3,6 +3,7 @@ import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_detail_view.dart';
 
 import '../views/color_book_view.dart';
+import '../views/color_mixing_view.dart';
 
 /// 컬러 도감 기능의 라우트 목록.
 ///
@@ -14,6 +15,11 @@ final colorBookRoutes = <RouteBase>[
     name: 'colorBook',
     builder: (context, state) => const ColorBookView(),
     routes: [
+      GoRoute(
+        path: 'mixing',
+        name: 'colorMixing',
+        builder: (context, state) => const ColorMixingView(),
+      ),
       GoRoute(
         path: ':userColorId',
         name: 'colorDetail',

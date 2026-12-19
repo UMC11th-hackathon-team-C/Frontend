@@ -26,16 +26,24 @@ class CollectedColor {
 }
 
 class ColorCollection {
-  const ColorCollection({required this.collectedCount, required this.colors});
+  const ColorCollection({
+    required this.collectedCount,
+    required this.availableMixCount,
+    required this.colors,
+  });
 
   factory ColorCollection.fromJson(Map<String, dynamic> json) =>
       ColorCollection(
         collectedCount: json['collectedCount'] as int,
+        availableMixCount: json['availableMixCount'] as int,
         colors: (json['colors'] as List)
             .map((e) => CollectedColor.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
 
   final int collectedCount;
+
+  /// 지금 쓸 수 있는 조합 기회 수 (색 7개 모을 때마다 1회)
+  final int availableMixCount;
   final List<CollectedColor> colors;
 }
