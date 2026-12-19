@@ -49,7 +49,7 @@ class SignUpForm extends StatefulWidget {
 }
 
 class _SignUpFormState extends State<SignUpForm> {
-  // 이름표 top이 114씩 내려가고 한 묶음 높이가 101이라 13이 남음
+  // 묶음 사이 간격 (피그마 값)
   static const _fieldGap = 13.0;
 
   late final _idController = TextEditingController(text: widget.initialId);
@@ -66,7 +66,7 @@ class _SignUpFormState extends State<SignUpForm> {
 
   // 글자 수가 모자란 채로 중복 확인을 눌렀는지. 글자를 고치면 풀림
   bool _idTooShortError = false;
-  bool _nicknameTooShortError = false;
+  bool _nicknameCheckError = false;
 
   String get _id => _idController.text;
   String get _password => _passwordController.text;
@@ -91,7 +91,7 @@ class _SignUpFormState extends State<SignUpForm> {
 
   void _onNicknameChanged() {
     _nicknameCheck = SignUpCheckResult.unchecked;
-    _nicknameTooShortError = false;
+    _nicknameCheckError = false;
     _onChanged();
   }
 
@@ -103,12 +103,11 @@ class _SignUpFormState extends State<SignUpForm> {
   SignUpInput? _currentInput() {
     // TODO: 중복 확인 API를 붙이면 아이디·닉네임이 available인지도 봄
     final nicknameReady =
-        SignUpRules.nicknameLengthOk(_nickname) &&
+        SignUpRules.nicknameOk(_nickname) &&
         _nicknameCheck != SignUpCheckResult.taken;
     if (!nicknameReady) return null;
 
-    final nickname = _nickname.trim();
-    if (_isKakao) return SignUpInput(nickname: nickname);
+    if (_isKakao) return SignUpInput(nickname: _nickname);
 
     final accountReady =
         SignUpRules.idOk(_id) &&
@@ -116,7 +115,7 @@ class _SignUpFormState extends State<SignUpForm> {
         _idCheck != SignUpCheckResult.taken;
     if (!accountReady) return null;
 
-    return SignUpInput(id: _id, password: _password, nickname: nickname);
+    return SignUpInput(id: _id, password: _password, nickname: _nickname);
   }
 
   void _onCheckId() {
@@ -128,8 +127,8 @@ class _SignUpFormState extends State<SignUpForm> {
   }
 
   void _onCheckNickname() {
-    if (!SignUpRules.nicknameLengthOk(_nickname)) {
-      setState(() => _nicknameTooShortError = true);
+    if (!SignUpRules.nicknameOk(_nickname)) {
+      setState(() => _nicknameCheckError = true);
       return;
     }
     // TODO: 닉네임 중복 확인 API 연동 → _nicknameCheck 갱신
@@ -160,8 +159,8 @@ class _SignUpFormState extends State<SignUpForm> {
             ? SignUpHelperText.error(text: nicknameError)
             : _checkHelper(
                 check: _nicknameCheck,
-                ready: SignUpRules.nicknameLengthOk(_nickname),
-                guide: '사용할 닉네임을 적어주세요 (${SignUpRules.nicknameRange})',
+                ready: SignUpRules.nicknameOk(_nickname),
+                guide: '사용할 닉네임을 적어주세요 (한글 ${SignUpRules.nicknameRange})',
                 available: '사용할 수 있어요 (${SignUpRules.nicknameRange})',
               ),
       ],
@@ -201,6 +200,8 @@ class _SignUpFormState extends State<SignUpForm> {
           obscureText: true,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newPassword],
+          // 조건 세 줄 자리를 늘 비워 둬서 오류 문구(한 줄)로 바뀌어도 아래가 안 움직임
+          helperLines: 3,
           status: passwordError != null
               ? AuthFieldStatus.error
               : SignUpRules.passwordOk(_password)
@@ -238,8 +239,15 @@ class _SignUpFormState extends State<SignUpForm> {
   }
 
   String? _nicknameError() {
-    if (SignUpRules.nicknameTooLong(_nickname) || _nicknameTooShortError) {
+    if (!SignUpRules.nicknameCharsOk(_nickname)) return '한글만 쓸 수 있어요';
+    if (SignUpRules.nicknameTooLong(_nickname)) {
       return '${SignUpRules.nicknameRange}로 적어주세요';
+    }
+    // 조건을 못 채운 채로 중복 확인을 눌렀을 때
+    if (_nicknameCheckError) {
+      return SignUpRules.nicknameLengthOk(_nickname)
+          ? '완성된 글자로 적어주세요'
+          : '${SignUpRules.nicknameRange}로 적어주세요';
     }
     return null;
   }

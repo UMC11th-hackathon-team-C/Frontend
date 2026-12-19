@@ -39,12 +39,18 @@ abstract final class SignUpRules {
       passwordHasLetter(pw) &&
       passwordHasDigit(pw);
 
-  // 닉네임은 앞뒤 공백을 빼고, 한글도 한 글자로 셈
-  static int _nicknameLength(String nickname) => nickname.trim().runes.length;
+  // 닉네임: 한글만. 입력 도중의 낱자(ㅇ, ㅠ)는 오류로 보지 않되,
+  // 완성된 글자(가~힣)로만 이뤄져야 통과
+  static final _nicknameAllowed = RegExp(r'^[가-힣ㄱ-ㅎㅏ-ㅣ]*$');
+  static final _nicknameComplete = RegExp(r'^[가-힣]*$');
+
+  static bool nicknameCharsOk(String nickname) =>
+      _nicknameAllowed.hasMatch(nickname);
   static bool nicknameTooLong(String nickname) =>
-      _nicknameLength(nickname) > nicknameMaxLength;
-  static bool nicknameLengthOk(String nickname) {
-    final length = _nicknameLength(nickname);
-    return length >= nicknameMinLength && length <= nicknameMaxLength;
-  }
+      nickname.length > nicknameMaxLength;
+  static bool nicknameLengthOk(String nickname) =>
+      nickname.length >= nicknameMinLength &&
+      nickname.length <= nicknameMaxLength;
+  static bool nicknameOk(String nickname) =>
+      _nicknameComplete.hasMatch(nickname) && nicknameLengthOk(nickname);
 }

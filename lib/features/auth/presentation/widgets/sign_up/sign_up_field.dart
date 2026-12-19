@@ -18,6 +18,7 @@ class SignUpField extends StatelessWidget {
     this.textInputAction,
     this.autofillHints,
     this.helpers = const [],
+    this.helperLines = 1,
   });
 
   final String label;
@@ -28,9 +29,11 @@ class SignUpField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
 
-  /// 입력칸 아래에 가로로 늘어놓는 안내 문구 (보통 [SignUpHelperText]).
-  /// 비어 있어도 한 줄 높이는 비워 둠
+  /// 입력칸 아래에 세로로 늘어놓는 안내 문구 (보통 [SignUpHelperText])
   final List<Widget> helpers;
+
+  /// 안내 문구 자리로 비워 둘 줄 수. 문구 개수가 바뀌어도 아래 칸이 밀리지 않음
+  final int helperLines;
 
   // 이름표(top 230, 높이 18) 아래에서 입력칸(top 254)까지
   static const _labelGap = 6.0;
@@ -38,10 +41,9 @@ class SignUpField extends StatelessWidget {
   // 안내 문구: 입력칸 아래 8, 왼쪽 들여쓰기 16 (피그마 값)
   static const _helperTopGap = 8.0;
   static const _helperLeft = 16.0;
-  // 안내 문구가 없어도 이 높이는 비워 둠. 문구가 생길 때 아래가 밀리지 않음
-  static const _helperHeight = 17.0;
-  // TODO: 안내 문구끼리의 간격은 캡처에서 잰 값. 피그마 수치 확인 필요
-  static const _helperSpacing = 12.0;
+  // 안내 문구 한 줄 높이 17, 줄 사이 4
+  static const _helperLineHeight = 17.0;
+  static const _helperSpacing = 4.0;
 
   @override
   Widget build(BuildContext context) {
@@ -68,10 +70,14 @@ class SignUpField extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: _helperTopGap, left: _helperLeft),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _helperHeight),
-            child: Wrap(
+            constraints: BoxConstraints(
+              minHeight:
+                  _helperLineHeight * helperLines +
+                  _helperSpacing * (helperLines - 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: _helperSpacing,
-              runSpacing: 4,
               children: helpers,
             ),
           ),
