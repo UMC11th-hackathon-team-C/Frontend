@@ -18,55 +18,72 @@ class SignUpViewModel extends Notifier<SignUpState> {
   @override
   SignUpState build() => const SignUpState();
 
+  // 확인 중에 글자를 고치면 늦게 온 결과를 버리려고 번호를 매김
+  int _idRequest = 0;
+  int _nicknameRequest = 0;
+
   Future<void> checkLoginId(String loginId) async {
-    if (state.isChecking) return;
-    state = state.copyWith(isChecking: true, clearError: true);
+    if (state.isCheckingId) return;
+    final request = ++_idRequest;
+    state = state.copyWith(isCheckingId: true, clearError: true);
 
     try {
       final available = await ref
           .read(authRepositoryProvider)
           .isLoginIdAvailable(loginId);
+      if (request != _idRequest) return;
       state = state.copyWith(
-        isChecking: false,
+        isCheckingId: false,
         idCheck: available
             ? SignUpCheckResult.available
             : SignUpCheckResult.taken,
       );
     } on AppException catch (e) {
-      state = state.copyWith(isChecking: false, errorMessage: e.message);
+      if (request != _idRequest) return;
+      state = state.copyWith(isCheckingId: false, errorMessage: e.message);
     }
   }
 
   Future<void> checkNickname(String nickname) async {
-    if (state.isChecking) return;
-    state = state.copyWith(isChecking: true, clearError: true);
+    if (state.isCheckingNickname) return;
+    final request = ++_nicknameRequest;
+    state = state.copyWith(isCheckingNickname: true, clearError: true);
 
     try {
       final available = await ref
           .read(authRepositoryProvider)
           .isNicknameAvailable(nickname);
+      if (request != _nicknameRequest) return;
       state = state.copyWith(
-        isChecking: false,
+        isCheckingNickname: false,
         nicknameCheck: available
             ? SignUpCheckResult.available
             : SignUpCheckResult.taken,
       );
     } on AppException catch (e) {
-      state = state.copyWith(isChecking: false, errorMessage: e.message);
+      if (request != _nicknameRequest) return;
+      state = state.copyWith(
+        isCheckingNickname: false,
+        errorMessage: e.message,
+      );
     }
   }
 
-  // 글자를 고치면 전에 받은 중복 확인 결과는 버림
+  // 글자를 고치면 전에 받은(또는 받는 중인) 중복 확인 결과는 버림
   void resetIdCheck() {
+    _idRequest++;
     state = state.copyWith(
       idCheck: SignUpCheckResult.unchecked,
+      isCheckingId: false,
       clearError: true,
     );
   }
 
   void resetNicknameCheck() {
+    _nicknameRequest++;
     state = state.copyWith(
       nicknameCheck: SignUpCheckResult.unchecked,
+      isCheckingNickname: false,
       clearError: true,
     );
   }

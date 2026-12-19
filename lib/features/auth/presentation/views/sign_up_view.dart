@@ -165,6 +165,8 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
                                   onChanged: _onFormChanged,
                                   idCheck: state.idCheck,
                                   nicknameCheck: state.nicknameCheck,
+                                  isCheckingId: state.isCheckingId,
+                                  isCheckingNickname: state.isCheckingNickname,
                                   onCheckId: notifier.checkLoginId,
                                   onCheckNickname: notifier.checkNickname,
                                   onIdEdited: notifier.resetIdCheck,

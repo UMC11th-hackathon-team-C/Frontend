@@ -5,7 +5,8 @@ class SignUpState {
   const SignUpState({
     this.idCheck = SignUpCheckResult.unchecked,
     this.nicknameCheck = SignUpCheckResult.unchecked,
-    this.isChecking = false,
+    this.isCheckingId = false,
+    this.isCheckingNickname = false,
     this.isLoading = false,
     this.isSignedUp = false,
     this.errorMessage,
@@ -14,8 +15,9 @@ class SignUpState {
   final SignUpCheckResult idCheck;
   final SignUpCheckResult nicknameCheck;
 
-  /// 중복 확인 요청 중인지
-  final bool isChecking;
+  /// 중복 확인 요청 중인지 (해당 버튼에 로딩 표시)
+  final bool isCheckingId;
+  final bool isCheckingNickname;
 
   /// 가입 요청 중인지
   final bool isLoading;
@@ -28,7 +30,8 @@ class SignUpState {
   SignUpState copyWith({
     SignUpCheckResult? idCheck,
     SignUpCheckResult? nicknameCheck,
-    bool? isChecking,
+    bool? isCheckingId,
+    bool? isCheckingNickname,
     bool? isLoading,
     bool? isSignedUp,
     String? errorMessage,
@@ -37,7 +40,8 @@ class SignUpState {
     return SignUpState(
       idCheck: idCheck ?? this.idCheck,
       nicknameCheck: nicknameCheck ?? this.nicknameCheck,
-      isChecking: isChecking ?? this.isChecking,
+      isCheckingId: isCheckingId ?? this.isCheckingId,
+      isCheckingNickname: isCheckingNickname ?? this.isCheckingNickname,
       isLoading: isLoading ?? this.isLoading,
       isSignedUp: isSignedUp ?? this.isSignedUp,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,

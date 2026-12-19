@@ -32,6 +32,8 @@ class SignUpForm extends StatefulWidget {
     required this.onNicknameEdited,
     this.idCheck = SignUpCheckResult.unchecked,
     this.nicknameCheck = SignUpCheckResult.unchecked,
+    this.isCheckingId = false,
+    this.isCheckingNickname = false,
     this.initialId = '',
     this.initialPassword = '',
     this.initialNickname = '',
@@ -50,6 +52,9 @@ class SignUpForm extends StatefulWidget {
 
   final SignUpCheckResult idCheck;
   final SignUpCheckResult nicknameCheck;
+
+  final bool isCheckingId;
+  final bool isCheckingNickname;
 
   // 처음 값. 미리 보기와 테스트에서 상태를 만들어 볼 때 씀
   final String initialId;
@@ -162,7 +167,10 @@ class _SignUpFormState extends State<SignUpForm> {
       controller: _nicknameController,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.nickname],
-      trailing: SignUpCheckButton(onPressed: _onCheckNickname),
+      trailing: SignUpCheckButton(
+        onPressed: _onCheckNickname,
+        isLoading: widget.isCheckingNickname,
+      ),
       status: nicknameError != null
           ? AuthFieldStatus.error
           : _statusOf(_nicknameCheck),
@@ -191,7 +199,10 @@ class _SignUpFormState extends State<SignUpForm> {
           controller: _idController,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newUsername],
-          trailing: SignUpCheckButton(onPressed: _onCheckId),
+          trailing: SignUpCheckButton(
+            onPressed: _onCheckId,
+            isLoading: widget.isCheckingId,
+          ),
           status: idError != null ? AuthFieldStatus.error : _statusOf(_idCheck),
           helpers: [
             idError != null
