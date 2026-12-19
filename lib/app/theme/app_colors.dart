@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   // ───────────────────────── Primitives ─────────────────────────
 
+  // 화면 그라데이션
+  static const Color gradationPink = Color(0xFFFFDDE6);
+  static const Color gradationBlue = Color(0xFFDDF0FF);
   // 도감 12색 (기준 색)
   static const Color red = Color(0xFFFFA8A0); // 레드
   static const Color apricot = Color(0xFFFFC48A); // 살구
@@ -155,18 +158,42 @@ abstract final class AppGradients {
   );
 
   // 붓자국 그라데이션: 도감 색 + 흰색 50% → 도감 색 (왼쪽 → 오른쪽)
-  static const LinearGradient brushRed = LinearGradient(colors: [AppColors.redLight, AppColors.red]);
-  static const LinearGradient brushApricot = LinearGradient(colors: [AppColors.apricotLight, AppColors.apricot]);
-  static const LinearGradient brushLemon = LinearGradient(colors: [AppColors.lemonLight, AppColors.lemon]);
-  static const LinearGradient brushOlive = LinearGradient(colors: [AppColors.oliveLight, AppColors.olive]);
-  static const LinearGradient brushMint = LinearGradient(colors: [AppColors.mintLight, AppColors.mint]);
-  static const LinearGradient brushSky = LinearGradient(colors: [AppColors.skyLight, AppColors.sky]);
-  static const LinearGradient brushBlue = LinearGradient(colors: [AppColors.blueLight, AppColors.blue]);
-  static const LinearGradient brushLavender = LinearGradient(colors: [AppColors.lavenderLight, AppColors.lavender]);
-  static const LinearGradient brushLilac = LinearGradient(colors: [AppColors.lilacLight, AppColors.lilac]);
-  static const LinearGradient brushPink = LinearGradient(colors: [AppColors.pinkLight, AppColors.pink]);
-  static const LinearGradient brushInk = LinearGradient(colors: [AppColors.inkLight, AppColors.ink]);
+  static const LinearGradient brushRed = LinearGradient(
+    colors: [AppColors.redLight, AppColors.red],
+  );
+  static const LinearGradient brushApricot = LinearGradient(
+    colors: [AppColors.apricotLight, AppColors.apricot],
+  );
+  static const LinearGradient brushLemon = LinearGradient(
+    colors: [AppColors.lemonLight, AppColors.lemon],
+  );
+  static const LinearGradient brushOlive = LinearGradient(
+    colors: [AppColors.oliveLight, AppColors.olive],
+  );
+  static const LinearGradient brushMint = LinearGradient(
+    colors: [AppColors.mintLight, AppColors.mint],
+  );
+  static const LinearGradient brushSky = LinearGradient(
+    colors: [AppColors.skyLight, AppColors.sky],
+  );
+  static const LinearGradient brushBlue = LinearGradient(
+    colors: [AppColors.blueLight, AppColors.blue],
+  );
+  static const LinearGradient brushLavender = LinearGradient(
+    colors: [AppColors.lavenderLight, AppColors.lavender],
+  );
+  static const LinearGradient brushLilac = LinearGradient(
+    colors: [AppColors.lilacLight, AppColors.lilac],
+  );
+  static const LinearGradient brushPink = LinearGradient(
+    colors: [AppColors.pinkLight, AppColors.pink],
+  );
+  static const LinearGradient brushInk = LinearGradient(
+    colors: [AppColors.inkLight, AppColors.ink],
+  );
 
   /// 회색 2 (중립): gray/50 → gray/200
-  static const LinearGradient brushNeutral = LinearGradient(colors: [AppColors.gray50, AppColors.gray200]);
+  static const LinearGradient brushNeutral = LinearGradient(
+    colors: [AppColors.gray50, AppColors.gray200],
+  );
 }

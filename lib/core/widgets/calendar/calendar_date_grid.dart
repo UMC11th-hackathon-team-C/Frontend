@@ -24,7 +24,9 @@ class CalendarDateGrid extends StatelessWidget {
     this.saturdayColor = const Color(0xFF5B7CF6),
     this.weekdayTextColor,
     this.dateTextColor,
+    this.inMonthCellColor,
     this.outsideMonthCellColor,
+    this.markBuilder,
     super.key,
   });
 
@@ -49,7 +51,11 @@ class CalendarDateGrid extends StatelessWidget {
   final Color saturdayColor;
   final Color? weekdayTextColor;
   final Color? dateTextColor;
+  final Color? inMonthCellColor;
   final Color? outsideMonthCellColor;
+
+  /// 날짜 칸 위에 겹쳐 그릴 표시 (붓자국 등). null을 돌려주면 아무것도 안 그림
+  final Widget? Function(DateTime date)? markBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +126,9 @@ class CalendarDateGrid extends StatelessWidget {
                 dateFontWeight: dateFontWeight,
                 dateLineHeight: dateLineHeight,
                 dateTextColor: dateTextColor,
+                inMonthCellColor: inMonthCellColor,
                 outsideMonthCellColor: outsideMonthCellColor,
+                mark: isInMonth ? markBuilder?.call(date) : null,
               );
             },
           ),
@@ -148,7 +156,9 @@ class _CalendarDayCell extends StatelessWidget {
     required this.dateFontWeight,
     required this.dateLineHeight,
     required this.dateTextColor,
+    required this.inMonthCellColor,
     required this.outsideMonthCellColor,
+    this.mark,
   });
 
   final DateTime date;
@@ -161,10 +171,13 @@ class _CalendarDayCell extends StatelessWidget {
   final FontWeight dateFontWeight;
   final double dateLineHeight;
   final Color? dateTextColor;
+  final Color? inMonthCellColor;
   final Color? outsideMonthCellColor;
+  final Widget? mark;
 
   @override
   Widget build(BuildContext context) {
+    final mark = this.mark;
     final borderColor = isSelected
         ? const Color(0xFFCC5555)
         : isToday
@@ -173,7 +186,7 @@ class _CalendarDayCell extends StatelessWidget {
 
     return Material(
       color: isInMonth
-          ? AppColors.gray0
+          ? inMonthCellColor ?? AppColors.gray0
           : outsideMonthCellColor ?? AppColors.gray50,
       borderRadius: BorderRadius.circular(radius),
       child: InkWell(
@@ -189,6 +202,7 @@ class _CalendarDayCell extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              if (mark != null) Positioned.fill(child: mark),
               Positioned(
                 left: 5.4,
                 top: 5.4,
