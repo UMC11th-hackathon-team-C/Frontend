@@ -4,6 +4,7 @@ import '../../features/auth/presentation/routes/auth_routes.dart';
 import '../../features/camera/presentation/routes/camera_routes.dart';
 import '../../features/collection/presentation/routes/collection_routes.dart';
 import '../../features/color_book/presentation/routes/color_book_routes.dart';
+import '../../features/color_draw/presentation/routes/color_draw_routes.dart';
 import '../../features/home/presentation/routes/home_routes.dart';
 import '../../features/mypage/presentation/routes/mypage_routes.dart';
 import '../navigation/main_navigation.dart';
@@ -30,5 +31,6 @@ final appRouter = GoRouter(
     // 탭 바 없이 전체 화면으로 띄우는 화면
     ...authRoutes, // 로그인
     ...cameraRoutes, // 카메라
+    ...colorDrawRoutes, // 오늘의 색 뽑기
   ],
 );

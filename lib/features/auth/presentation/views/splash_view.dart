@@ -110,9 +110,9 @@ class _SplashViewState extends State<SplashView>
     await Future<void>.delayed(_holdDuration);
     if (!mounted) return;
 
-    // go로 바꿔 끼워서 홈에서 뒤로 가도 스플래시로 안 돌아옴
-    // TODO: 토큰 확인 결과에 따라 홈/로그인으로 나눔. 지금은 항상 홈
-    context.goNamed('home');
+    // 로그인 화면 개발 전에는 스플래시 다음에 오늘의 색 뽑기를 미리 보여줍니다.
+    // 로그인 연동 후에는 로그인 성공 뒤 오늘 뽑기 여부에 따라 뽑기 화면/홈으로 분기합니다.
+    context.goNamed('todayColorDraw');
   }
 
   @override
