@@ -16,6 +16,11 @@ final colorBookRoutes = <RouteBase>[
     builder: (context, state) => const ColorBookView(),
     routes: [
       GoRoute(
+        path: 'mixing',
+        name: 'colorMixing',
+        builder: (context, state) => const ColorMixingView(),
+      ),
+      GoRoute(
         path: ':userColorId',
         name: 'colorDetail',
         parentNavigatorKey: rootNavigatorKey, // 하단 탭 바 위에 띄운다

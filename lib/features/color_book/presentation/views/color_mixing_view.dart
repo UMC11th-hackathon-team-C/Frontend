@@ -185,7 +185,7 @@ class _MixingFooter extends StatelessWidget {
           maintainAnimation: true,
           maintainState: true,
           child: Text(
-            '두 개의 색을 고르면 버튼이 커져요',
+            '두 개의 색을 고르면 버튼이 켜져요',
             style: AppTextStyles.captionM.copyWith(fontWeight: FontWeight.w400),
           ),
         ),
