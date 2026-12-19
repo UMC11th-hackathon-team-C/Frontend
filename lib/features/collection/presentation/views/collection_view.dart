@@ -44,12 +44,12 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
           const Positioned(
             top: -90,
             right: -90,
-            child: GradationGlow(color: AppColors.coral, opacity: 0.6),
+            child: GradationGlow(color: AppColors.gradationPink, opacity: 0.4),
           ),
           const Positioned(
             bottom: 144,
             left: -120,
-            child: GradationGlow(color: AppColors.blueLight, opacity: 0.6),
+            child: GradationGlow(color: AppColors.gradationBlue, opacity: 0.4),
           ),
           SafeArea(
             child: Padding(
@@ -73,7 +73,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                       vertical: 19.74,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0x33F9F9F9),
+                      color: Color(0xFFF9F9F9),
                       borderRadius: BorderRadius.circular(21.538),
                       border: Border.all(color: const Color(0xFFEEEEEE)),
                       boxShadow: const [
@@ -96,6 +96,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                         const SizedBox(height: 12.56),
                         CalendarDateGrid(
                           month: _month,
+                          inMonthCellColor: const Color(0xFFF9F9F9),
                           today: _today,
                           selectedDate: _selectedDate,
                           // TODO: 그날 사진 보기로 이동
