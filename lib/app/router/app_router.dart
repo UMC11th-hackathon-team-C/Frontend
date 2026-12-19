@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/routes/auth_routes.dart';
@@ -13,7 +14,11 @@ import '../navigation/main_navigation.dart';
 /// 라우트는 각 기능의 `{기능명}_routes.dart`에 정의하고 여기서 합친다.
 /// 하단 탭에 속한 화면은 해당 탭의 [StatefulShellBranch]에,
 /// 탭 바 없이 전체 화면으로 띄울 화면은 최상위 routes에 추가한다.
+/// 탭 안의 라우트를 탭 바 위에 띄울 때 `parentNavigatorKey`로 지정한다.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final appRouter = GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/auth/splash',
   routes: [
     StatefulShellRoute.indexedStack(

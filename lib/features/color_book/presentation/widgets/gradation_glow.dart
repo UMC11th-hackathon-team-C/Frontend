@@ -6,11 +6,13 @@ class GradationGlow extends StatelessWidget {
     required this.color,
     this.width = 360,
     this.height = 360,
+    this.opacity = 0.6,
   });
 
   final Color color;
   final double width;
   final double height;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +28,11 @@ class GradationGlow extends StatelessWidget {
             height: 100,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              // 피그마 값(불투명도 0.6, 블러 25)을 그라데이션으로 근사
+              // 피그마 값(기본 불투명도 0.6, 블러 25)을 그라데이션으로 근사
               gradient: RadialGradient(
                 colors: [
-                  color.withValues(alpha: 0.6),
-                  color.withValues(alpha: 0.3),
+                  color.withValues(alpha: opacity),
+                  color.withValues(alpha: opacity / 2),
                   color.withValues(alpha: 0),
                 ],
                 stops: const [0.44, 0.72, 1],

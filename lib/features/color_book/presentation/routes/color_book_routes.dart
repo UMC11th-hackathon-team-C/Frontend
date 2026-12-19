@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/router/app_router.dart';
+import 'package:team_c_app/features/color_book/presentation/views/color_detail_view.dart';
 
 import '../views/color_book_view.dart';
 import '../views/color_mixing_view.dart';
@@ -14,9 +16,12 @@ final colorBookRoutes = <RouteBase>[
     builder: (context, state) => const ColorBookView(),
     routes: [
       GoRoute(
-        path: 'mixing',
-        name: 'colorMixing',
-        builder: (context, state) => const ColorMixingView(),
+        path: ':userColorId',
+        name: 'colorDetail',
+        parentNavigatorKey: rootNavigatorKey, // 하단 탭 바 위에 띄운다
+        builder: (context, state) => ColorDetailView(
+          userColorId: int.parse(state.pathParameters['userColorId']!),
+        ),
       ),
     ],
   ),
