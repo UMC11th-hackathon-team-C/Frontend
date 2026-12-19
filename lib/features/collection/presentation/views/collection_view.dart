@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/widgets/calendar/calendar_date_grid.dart';
 import 'package:team_c_app/core/widgets/calendar/calendar_legend.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
@@ -10,6 +12,7 @@ import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/features/collection/data/repositories/collection_repository.dart';
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/collection_delete_sheet.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_photo_modal.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
 
@@ -113,16 +116,56 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                             final repository = ref.read(
                               collectionRepositoryProvider,
                             );
+                            int? userColorId;
                             showCollectionPhotoModal(
                               context,
                               date: date,
                               colorName: day.colorName,
                               colorHex: day.hexCode,
                               loadPhotos: () async {
-                                final url = await repository.fetchPhotoUrl(
+                                final photo = await repository.fetchPhoto(
                                   day.missionId,
                                 );
+                                userColorId = photo.userColorId;
+                                final url = photo.photoUrl;
                                 return url == null ? const [] : [url];
+                              },
+                              // 사진을 받아온 뒤에만 보이는 버튼이라 userColorId가 채워져 있음
+                              onViewColor: () {
+                                final id = userColorId;
+                                if (id == null) return;
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pop();
+                                context.push('/color-book/$id');
+                              },
+                              onDelete: (_) async {
+                                final confirmed = await showDeletePhotoSheet(
+                                  context,
+                                );
+                                if (!confirmed || !context.mounted) return;
+
+                                // 사진 모달부터 닫음 (모달이 root Navigator에 떠 있음)
+                                // 실패 스낵바가 모달 딤 밑에 깔리지 않게 하려는 것
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pop();
+
+                                try {
+                                  await repository.deletePhoto(day.missionId);
+                                  if (!context.mounted) return;
+                                  // 달력 데이터를 새로 받아 사진 상태를 반영
+                                  ref.invalidate(
+                                    collectionCalendarProvider(_month),
+                                  );
+                                } on AppException catch (e) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(e.message)),
+                                  );
+                                }
                               },
                             );
                           },
