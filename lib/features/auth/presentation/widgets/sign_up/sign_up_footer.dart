@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_dimens.dart';
-import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/common_button.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/common_button.dart';
 
 /// 회원가입 화면 맨 아래 고정 영역: 버튼 + 안내 문구.
 ///

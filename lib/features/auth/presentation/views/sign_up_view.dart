@@ -3,27 +3,23 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/core/widgets/common_app_bar.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../core/widgets/common_app_bar.dart';
+import '../states/sign_up_input.dart';
+import '../states/sign_up_mode.dart';
 import '../states/sign_up_state.dart';
 import '../view_models/sign_up_view_model.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/sign_up/sign_up_character.dart';
 import '../widgets/sign_up/sign_up_footer.dart';
 import '../widgets/sign_up/sign_up_form.dart';
-import '../widgets/sign_up/sign_up_mode.dart';
 import '../widgets/sign_up/sign_up_title.dart';
 
-/// 회원가입 화면.
-///
-/// [mode]에 따라 일반 가입(아이디 · 비밀번호 · 닉네임)이나
-/// 카카오 가입(닉네임만)으로 뜸. 틀은 같고 문구와 입력칸만 달라짐.
-///
-/// 각 조각은 `widgets/`에 있고, 여기서는 순서와 간격만 잡음.
-/// 위치는 피그마(390 × 844) 기준. 위쪽 내용은 스크롤되고,
-/// 맨 아래 영역은 화면 아래(키보드가 올라오면 키보드 위)에 붙어 있음
+/// 회원가입 화면. [mode]에 따라 일반 가입이나 카카오 가입(닉네임만)으로 뜸.
+/// 위쪽은 스크롤되고 하단 버튼 영역은 화면 아래(키보드 위)에 붙어 있음.
+/// 위치는 피그마(390 × 844) 기준
 class SignUpView extends ConsumerStatefulWidget {
   const SignUpView({super.key, this.mode = SignUpMode.normal});
 
@@ -54,7 +50,6 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
   SignUpInput? _input;
 
   void _onFormChanged(SignUpInput? input) {
-    // 버튼이 켜지고 꺼질 때만 다시 그리면 되지만, 값도 최신으로 들고 있어야 함
     setState(() => _input = input);
   }
 
@@ -92,7 +87,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     final state = ref.watch(signUpProvider);
     final notifier = ref.read(signUpProvider.notifier);
 
-    // 가입에 성공하면 홈으로. go로 갈아 끼워서 뒤로 가도 가입 화면으로 안 돌아옴
+    // 가입 성공 → 홈
     ref.listen(signUpProvider.select((s) => s.isSignedUp), (_, isSignedUp) {
       if (isSignedUp) context.go('/home');
     });
@@ -115,10 +110,9 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
-      // 키보드가 올라와도 배경이 밀리지 않게 하고, 아래에서 내용 영역만 줄임
+      // 키보드가 올라와도 배경은 그대로 두고 내용 영역만 줄임
       resizeToAvoidBottomInset: false,
       body: GestureDetector(
-        // 빈 곳을 누르면 키보드를 내림
         onTap: () => FocusScope.of(context).unfocus(),
         child: AuthGradientBackground.signUp(
           child: Padding(

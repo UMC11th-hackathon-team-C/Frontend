@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_logo.dart';
+import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../core/widgets/common_app_bar.dart';
-import '../../../../core/widgets/common_logo.dart';
-import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
@@ -18,11 +18,8 @@ import '../widgets/login/login_sign_up_row.dart';
 import '../widgets/login/login_title.dart';
 import 'sign_up_view.dart';
 
-/// 로그인 화면.
-///
-/// 각 조각은 `widgets/`에 있고, 여기서는 위에서 아래로 순서와 간격만 잡음.
-/// 간격은 피그마(390 × 844) 기준. 화면이 짧거나 키보드가 올라오면
-/// 내용만 스크롤됨 (배경은 고정)
+/// 로그인 화면. 조각은 `widgets/`에 있고 여기서는 순서와 간격만 잡음.
+/// 간격은 피그마(390 × 844) 기준
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
@@ -36,8 +33,7 @@ class LoginView extends ConsumerStatefulWidget {
     LoginForm.passwordIconAsset,
   ];
 
-  /// 이 화면의 이미지를 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
-  /// 안 그러면 화면이 뜬 뒤에 이미지가 하나씩 늦게 나타나 깜빡여 보임
+  /// 스플래시에서 미리 불러 둠. 안 그러면 이미지가 하나씩 늦게 떠서 깜빡여 보임
   static Future<void> precacheImages(BuildContext context) {
     return Future.wait([
       for (final path in _imagePaths) precacheImage(AssetImage(path), context),
@@ -66,8 +62,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     super.didChangeDependencies();
     if (_signUpImagesPrecached) return;
     _signUpImagesPrecached = true;
-    // 회원가입 화면 이미지를 미리 올려 둠.
-    // 안 그러면 넘어갔을 때 배경과 캐릭터가 따로따로 늦게 뜸
+    // 회원가입 화면 이미지도 미리 올려 둠 (넘어갔을 때 늦게 뜨지 않게)
     precacheImage(
       const AssetImage(AuthGradientBackground.signUpImagePath),
       context,
@@ -105,7 +100,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final loginState = ref.read(loginProvider);
     if (loginState.isLoading || loginState.isKakaoLoading) return;
     FocusScope.of(context).unfocus();
-    // push로 쌓아서 회원가입에서 뒤로 가면 로그인으로 돌아옴
     context.push('/auth/signup');
   }
 
@@ -113,8 +107,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginProvider);
 
-    // 로그인에 성공하면 색 뽑기나 홈으로 (카카오 첫 가입은 닉네임 설정으로).
-    // go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
+    // 로그인 성공 → 색 뽑기나 홈 (카카오 첫 가입은 닉네임 설정)
     ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
       if (!isLoggedIn) return;
       if (ref.read(loginProvider).needsNickname) {
@@ -138,11 +131,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
-      // 키보드가 올라와도 배경이 밀리거나 찌그러지지 않게 함.
-      // 대신 아래에서 내용 영역만 키보드 높이만큼 줄임
+      // 키보드가 올라와도 배경은 그대로 두고 내용 영역만 줄임
       resizeToAvoidBottomInset: false,
       body: GestureDetector(
-        // 빈 곳을 누르면 키보드를 내림
         onTap: () => FocusScope.of(context).unfocus(),
         child: AuthGradientBackground(
           child: Padding(
@@ -166,7 +157,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   const SizedBox(height: _gapTitleToCharacter),
                   const Center(child: AuthCharacter()),
                   const SizedBox(height: _gapCharacterToForm),
-                  // 여기부터는 좌우 여백 20 안에 들어감
                   Padding(
                     padding: AppLayout.screenInsets,
                     child: Column(

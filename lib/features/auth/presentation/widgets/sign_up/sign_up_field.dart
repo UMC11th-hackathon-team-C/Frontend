@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
 
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_text_styles.dart';
 import '../auth_text_field.dart';
 
 /// 회원가입 입력 한 묶음: 이름표 + 입력칸 + 안내 문구.

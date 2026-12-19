@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
-import 'package:team_c_app/features/auth/domain/entities/session_status.dart';
-import 'package:team_c_app/features/auth/presentation/view_models/splash_view_model.dart';
-import 'package:team_c_app/features/auth/presentation/views/login_view.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_character.dart';
+
+import '../../domain/entities/session_status.dart';
+import '../view_models/splash_view_model.dart';
+import '../widgets/splash/fade_slide.dart';
+import '../widgets/splash/splash_background.dart';
+import '../widgets/splash/splash_character.dart';
+import 'login_view.dart';
 
 /// 스플래시 화면 (초안).
 ///

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/common_button.dart';
 
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_dimens.dart';
-import '../../../../../app/theme/app_text_styles.dart';
-import '../../../../../core/widgets/common_button.dart';
 import '../auth_text_field.dart';
 
 /// 아이디·비밀번호 입력칸과 로그인 버튼.
