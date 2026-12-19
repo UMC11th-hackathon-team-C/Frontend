@@ -26,13 +26,28 @@ class CollectionRepository {
     }
   }
 
-  Future<String?> fetchPhotoUrl(int missionId) async {
+  /// 그날 사진 URL(삭제했으면 null)과 도감 상세로 갈 때 쓰는 userColorId
+  Future<({String? photoUrl, int userColorId})> fetchPhoto(
+    int missionId,
+  ) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/collections/$missionId',
       );
       final result = response.data!['result'] as Map<String, dynamic>;
-      return result['photoUrl'] as String?;
+      return (
+        photoUrl: result['photoUrl'] as String?,
+        userColorId: result['userColorId'] as int,
+      );
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  // 실패는 오류 상태 코드로 오므로 응답 본문({missionId, deleted})은 쓰지 않음
+  Future<void> deletePhoto(int missionId) async {
+    try {
+      await _dio.delete<void>('/api/collections/$missionId/photo');
     } catch (e) {
       throw toAppException(e);
     }
