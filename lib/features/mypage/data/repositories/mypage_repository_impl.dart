@@ -4,7 +4,6 @@ import 'package:team_c_app/core/storage/login_method_storage.dart';
 import '../../domain/entities/mypage_summary_entity.dart';
 import '../../domain/repositories/mypage_repository.dart';
 import '../datasources/mypage_remote_data_source.dart';
-import '../dtos/mypage_color_dto.dart';
 import '../dtos/mypage_day_dto.dart';
 import '../dtos/mypage_profile_dto.dart';
 
@@ -15,7 +14,7 @@ final mypageRepositoryProvider = Provider<MypageRepository>((ref) {
   );
 });
 
-/// 내 정보·도감·월간 기록 API를 같이 불러 화면용 값으로 묶음
+/// 내 정보·월간 기록 API를 같이 불러 화면용 값으로 묶음
 class MypageRepositoryImpl implements MypageRepository {
   MypageRepositoryImpl(this._remote, this._loginMethodStorage);
 
@@ -42,7 +41,6 @@ class MypageRepositoryImpl implements MypageRepository {
     // 하나라도 실패하면 전체를 실패로 봄
     final results = await Future.wait<Object?>([
       _remote.getProfile(),
-      _remote.getColors(),
       Future.wait([
         for (final month in months)
           _remote.getMonthlyDays(year: month.year, month: month.month),
@@ -50,9 +48,8 @@ class MypageRepositoryImpl implements MypageRepository {
       _loginMethodStorage.read(),
     ]);
     final profile = results[0] as MypageProfileDto;
-    final colors = results[1] as List<MypageColorDto>;
-    final monthlyDays = results[2] as List<List<MypageDayDto>>;
-    final loginMethod = results[3] as LoginMethod?;
+    final monthlyDays = results[1] as List<List<MypageDayDto>>;
+    final loginMethod = results[2] as LoginMethod?;
 
     final weekVerifiedDates = {
       for (final days in monthlyDays)
@@ -69,7 +66,6 @@ class MypageRepositoryImpl implements MypageRepository {
       verifiedDayCount: profile.verifiedDayCount,
       weekVerifiedCount: weekVerifiedDates.length,
       colorCount: profile.colorCount,
-      colorHexes: [for (final color in colors) color.hexCode],
     );
   }
 }

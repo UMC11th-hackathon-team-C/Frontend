@@ -13,13 +13,11 @@ class MypageStats extends StatelessWidget {
     required this.verifiedDayCount,
     required this.weekVerifiedCount,
     required this.colorCount,
-    required this.colorHexes,
   });
 
   final int verifiedDayCount;
   final int weekVerifiedCount;
   final int colorCount;
-  final List<String> colorHexes;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,7 @@ class MypageStats extends StatelessWidget {
               label: '모은 색',
               count: colorCount,
               unit: '개',
-              children: [MypageColorMarks(colorHexes: colorHexes)],
+              children: const [MypageColorMarks()],
             ),
           ),
         ],

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/network/api_client.dart';
 import 'package:team_c_app/core/network/api_error.dart';
 
-import '../dtos/mypage_color_dto.dart';
 import '../dtos/mypage_day_dto.dart';
 import '../dtos/mypage_profile_dto.dart';
 
@@ -14,9 +13,6 @@ final mypageRemoteDataSourceProvider = Provider<MypageRemoteDataSource>((ref) {
 /// 서버 호출. 실패 시 AppException으로 변환
 abstract interface class MypageRemoteDataSource {
   Future<MypageProfileDto> getProfile();
-
-  /// 모은 색 목록 (서버가 준 순서 그대로)
-  Future<List<MypageColorDto>> getColors();
 
   /// 해당 월의 날짜별 인증 기록
   Future<List<MypageDayDto>> getMonthlyDays({
@@ -41,16 +37,6 @@ class MypageRemoteDataSourceImpl implements MypageRemoteDataSource {
   }
 
   @override
-  Future<List<MypageColorDto>> getColors() async {
-    try {
-      final response = await _dio.get<Map<String, dynamic>>('/api/colors');
-      return _list(_result(response)['colors'], MypageColorDto.fromJson);
-    } catch (e) {
-      throw toAppException(e);
-    }
-  }
-
-  @override
   Future<List<MypageDayDto>> getMonthlyDays({
     required int year,
     required int month,
@@ -60,7 +46,10 @@ class MypageRemoteDataSourceImpl implements MypageRemoteDataSource {
         '/api/collections/monthly',
         queryParameters: {'year': year, 'month': month},
       );
-      return _list(_result(response)['days'], MypageDayDto.fromJson);
+      return [
+        for (final day in _result(response)['days'] as List<dynamic>)
+          MypageDayDto.fromJson(day as Map<String, dynamic>),
+      ];
     } catch (e) {
       throw toAppException(e);
     }
@@ -69,12 +58,5 @@ class MypageRemoteDataSourceImpl implements MypageRemoteDataSource {
   // 공통 응답 { isSuccess, code, message, result }에서 result를 꺼냄
   Map<String, dynamic> _result(Response<Map<String, dynamic>> response) {
     return response.data!['result'] as Map<String, dynamic>;
-  }
-
-  List<T> _list<T>(Object? json, T Function(Map<String, dynamic>) fromJson) {
-    return [
-      for (final item in json as List<dynamic>)
-        fromJson(item as Map<String, dynamic>),
-    ];
   }
 }

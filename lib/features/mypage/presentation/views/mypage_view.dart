@@ -108,7 +108,6 @@ class MypageView extends ConsumerWidget {
                                 verifiedDayCount: data.verifiedDayCount,
                                 weekVerifiedCount: data.weekVerifiedCount,
                                 colorCount: data.colorCount,
-                                colorHexes: data.colorHexes,
                               ),
                             ],
                             error: (_, _) => [

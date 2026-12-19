@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 
-/// 모은 색 붓자국 줄 (앞에서 [maxCount]개까지만 그림)
+/// 모은 색 카드의 붓자국 장식. 실제 모은 색과 상관없이 고정된 다섯 색을 그림
 class MypageColorMarks extends StatelessWidget {
-  const MypageColorMarks({super.key, required this.colorHexes});
+  const MypageColorMarks({super.key});
 
-  final List<String> colorHexes;
-
-  static const maxCount = 5;
+  // 시안 순서: 빨강 · 살구 · 레몬 · 민트 · 하늘
+  static const _colorHexes = [
+    '#FFA8A0',
+    '#FFC48A',
+    '#FFE680',
+    '#9FE3B4',
+    '#9EDCF2',
+  ];
 
   static const _markWidth = 20.0;
   // svg 비율 26 : 16
@@ -16,16 +21,14 @@ class MypageColorMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hexes = colorHexes.take(maxCount).toList();
-
     return ExcludeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < hexes.length; i++) ...[
+          for (var i = 0; i < _colorHexes.length; i++) ...[
             if (i > 0) const SizedBox(width: _markGap),
             ColorMark(
-              colorHex: hexes[i],
+              colorHex: _colorHexes[i],
               width: _markWidth,
               height: _markHeight,
             ),

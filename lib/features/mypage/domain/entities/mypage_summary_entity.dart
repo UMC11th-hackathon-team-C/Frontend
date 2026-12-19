@@ -6,7 +6,6 @@ class MypageSummaryEntity {
     required this.verifiedDayCount,
     required this.weekVerifiedCount,
     required this.colorCount,
-    required this.colorHexes,
   });
 
   final String nickname;
@@ -22,7 +21,4 @@ class MypageSummaryEntity {
 
   /// 모은 색 개수 (중복 제외)
   final int colorCount;
-
-  /// 모은 색 hex 목록 (서버가 준 순서)
-  final List<String> colorHexes;
 }
