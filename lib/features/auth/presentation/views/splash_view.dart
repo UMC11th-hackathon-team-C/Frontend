@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/navigation/main_navigation.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 
@@ -114,6 +115,8 @@ class _SplashViewState extends ConsumerState<SplashView>
     // 로그인 화면 이미지를 연출이 도는 동안 미리 올려 둠.
     // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
     final loginImages = LoginView.precacheImages(context);
+    // 하단 바 아이콘도 같이 올려 둠 (홈으로 바로 가든 로그인을 거치든 쓰임)
+    final navIcons = MainNavigation.precacheIcons(context);
 
     // 자동 로그인 확인도 연출과 같이 진행
     final session = ref.read(splashProvider.notifier).checkSession();
@@ -121,6 +124,7 @@ class _SplashViewState extends ConsumerState<SplashView>
     if (!reduceMotion) await _controller.forward();
     await Future<void>.delayed(_holdDuration);
     await loginImages;
+    await navIcons;
     final status = await session;
     if (!mounted) return;
 

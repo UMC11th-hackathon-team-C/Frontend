@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,10 +26,41 @@ class CollectionView extends ConsumerStatefulWidget {
 }
 
 class _CollectionViewState extends ConsumerState<CollectionView> {
-  final DateTime _today = DateUtils.dateOnly(DateTime.now());
+  DateTime _today = DateUtils.dateOnly(DateTime.now());
   // 보고 있는 달 (항상 1일로 둠)
   late DateTime _month = DateTime(_today.year, _today.month);
   DateTime? _selectedDate;
+
+  // 화면을 켜둔 채 자정을 넘기거나, 백그라운드에서 날짜가 바뀐 뒤 돌아와도 오늘을 갱신
+  Timer? _midnightTimer;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshToday);
+    _scheduleMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnightTimer?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _scheduleMidnight() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(nextMidnight.difference(now), _refreshToday);
+  }
+
+  void _refreshToday() {
+    _scheduleMidnight();
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (today != _today) setState(() => _today = today);
+  }
 
   // DateTime이 13월·0월을 알아서 다음 해·이전 해로 넘겨줌
   void _moveMonth(int delta) {
@@ -250,9 +283,10 @@ class _DayMark extends StatelessWidget {
         : null;
     if (type == null) return const SizedBox.shrink();
 
+    // Duration 대신 달력 필드로 더해야 DST 바뀌는 날에도 다음 날 자정이 나옴
     final isTomorrow = DateUtils.isSameDay(
       day.date,
-      today.add(const Duration(days: 1)),
+      DateTime(today.year, today.month, today.day + 1),
     );
 
     return Stack(
