@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -46,7 +47,11 @@ class TokenStorage {
     // 리프레시 토큰 삭제가 실패해도 지운 액세스 토큰이 캐시에 남지 않게 먼저 비움
     _accessToken = null;
     _loaded = true;
-    await _storage.delete(key: _refreshTokenKey);
+    try {
+      await _storage.delete(key: _refreshTokenKey);
+    } on PlatformException {
+      // 액세스 토큰은 이미 지웠으니 로그아웃 흐름은 그대로 이어감
+    }
   }
 
   /// 저장된 토큰이 [accessToken]일 때만 지우고, 지웠는지 돌려줌.
