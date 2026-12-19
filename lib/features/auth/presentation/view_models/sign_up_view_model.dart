@@ -30,7 +30,8 @@ class SignUpViewModel extends Notifier<SignUpState> {
     };
   }
 
-  // 확인 중에 글자를 고치면 늦게 온 결과를 버리려고 번호를 매김
+  // 확인 중에 글자를 고치면 늦게 온 결과를 버리려고 번호를 매김.
+  // 화면을 나가 provider가 폐기된 경우는 ref.mounted로 따로 거름
   int _idRequest = 0;
   int _nicknameRequest = 0;
 
@@ -43,7 +44,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
       final available = await ref
           .read(authRepositoryProvider)
           .isLoginIdAvailable(loginId);
-      if (request != _idRequest) return;
+      if (!ref.mounted || request != _idRequest) return;
       state = state.copyWith(
         isCheckingId: false,
         idCheck: available
@@ -51,7 +52,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
             : SignUpCheckResult.taken,
       );
     } on AppException catch (e) {
-      if (request != _idRequest) return;
+      if (!ref.mounted || request != _idRequest) return;
       state = state.copyWith(isCheckingId: false, errorMessage: _messageOf(e));
     }
   }
@@ -65,7 +66,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
       final available = await ref
           .read(authRepositoryProvider)
           .isNicknameAvailable(nickname);
-      if (request != _nicknameRequest) return;
+      if (!ref.mounted || request != _nicknameRequest) return;
       state = state.copyWith(
         isCheckingNickname: false,
         nicknameCheck: available
@@ -73,7 +74,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
             : SignUpCheckResult.taken,
       );
     } on AppException catch (e) {
-      if (request != _nicknameRequest) return;
+      if (!ref.mounted || request != _nicknameRequest) return;
       state = state.copyWith(
         isCheckingNickname: false,
         errorMessage: _messageOf(e),
@@ -112,8 +113,10 @@ class SignUpViewModel extends Notifier<SignUpState> {
       await ref
           .read(authRepositoryProvider)
           .signUp(loginId: loginId, password: password, nickname: nickname);
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, isSignedUp: true);
     } on ServerException catch (e) {
+      if (!ref.mounted) return;
       // 중복 확인 뒤에 다른 사람이 먼저 가입한 경우. 해당 칸을 중복으로 표시
       if (e.code == _loginIdConflict) {
         state = state.copyWith(
@@ -129,6 +132,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
         state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
       }
     } on AppException catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
     }
   }
@@ -140,8 +144,10 @@ class SignUpViewModel extends Notifier<SignUpState> {
 
     try {
       await ref.read(authRepositoryProvider).setNickname(nickname);
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, isSignedUp: true);
     } on ServerException catch (e) {
+      if (!ref.mounted) return;
       if (e.code == _nicknameConflict) {
         state = state.copyWith(
           isLoading: false,
@@ -154,6 +160,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
         state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
       }
     } on AppException catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
     }
   }
