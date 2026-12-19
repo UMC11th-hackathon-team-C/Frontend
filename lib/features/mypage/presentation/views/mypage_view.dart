@@ -32,13 +32,33 @@ class MypageView extends ConsumerWidget {
   Future<void> _onLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showLogoutModal(context);
     if (!confirmed || !context.mounted) return;
-    await ref.read(mypageProvider.notifier).logout();
+
+    final signedOut = await ref.read(mypageProvider.notifier).logout();
+    if (!context.mounted) return;
+    _onSignOutResult(context, ref, signedOut);
   }
 
   Future<void> _onWithdraw(BuildContext context, WidgetRef ref) async {
     final confirmed = await showWithdrawModal(context);
     if (!confirmed || !context.mounted) return;
-    await ref.read(mypageProvider.notifier).withdraw();
+
+    final signedOut = await ref.read(mypageProvider.notifier).withdraw();
+    if (!context.mounted) return;
+    _onSignOutResult(context, ref, signedOut);
+  }
+
+  // ref.listen은 다른 탭에 가 있는 동안 멈춰서, 결과를 여기서 바로 처리함
+  void _onSignOutResult(BuildContext context, WidgetRef ref, bool signedOut) {
+    if (signedOut) {
+      context.go('/auth/login');
+      return;
+    }
+
+    final message = ref.read(mypageProvider).errorMessage;
+    if (message == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _onRefresh(WidgetRef ref) async {
@@ -52,17 +72,6 @@ class MypageView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 로그아웃·탈퇴가 끝나면 로그인 화면으로 이동
-    ref.listen(mypageProvider.select((s) => s.isSignedOut), (_, isSignedOut) {
-      if (isSignedOut) context.go('/auth/login');
-    });
-    ref.listen(mypageProvider.select((s) => s.errorMessage), (_, message) {
-      if (message == null) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
-    });
-
     final summary = ref.watch(mypageSummaryProvider);
     final isBusy = ref.watch(mypageProvider.select((s) => s.isBusy));
 
