@@ -31,17 +31,27 @@ class SignUpHelperText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = AppTextStyles.captionL.copyWith(color: color);
+    // 글자가 두 줄로 넘어가도 점은 첫 줄 가운데에 오게 함 (글자 크기 설정도 반영)
+    final lineHeight = MediaQuery.textScalerOf(
+      context,
+    ).scale(style.fontSize! * style.height!);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: _dotSize,
-          height: _dotSize,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        Padding(
+          padding: EdgeInsets.only(top: (lineHeight - _dotSize) / 2),
+          child: Container(
+            width: _dotSize,
+            height: _dotSize,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
         ),
         const SizedBox(width: _dotGap),
-        // 피그마 12 Medium, 줄 간격 140% = captionL
-        Text(text, style: AppTextStyles.captionL.copyWith(color: color)),
+        // 좁은 화면이나 큰 글자 설정에서 넘치지 않고 줄바꿈되게 함
+        Flexible(child: Text(text, style: style)),
       ],
     );
   }
