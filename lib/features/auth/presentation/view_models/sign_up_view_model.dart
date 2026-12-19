@@ -35,6 +35,10 @@ class SignUpViewModel extends Notifier<SignUpState> {
   int _idRequest = 0;
   int _nicknameRequest = 0;
 
+  // 글자를 고칠 때만 올림. 가입 요청 중 입력이 바뀌었는지 볼 때 씀
+  int _idEdit = 0;
+  int _nicknameEdit = 0;
+
   Future<void> checkLoginId(String loginId) async {
     if (state.isCheckingId) return;
     final request = ++_idRequest;
@@ -85,6 +89,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
   // 글자를 고치면 전에 받은(또는 받는 중인) 중복 확인 결과는 버림
   void resetIdCheck() {
     _idRequest++;
+    _idEdit++;
     state = state.copyWith(
       idCheck: SignUpCheckResult.unchecked,
       isCheckingId: false,
@@ -94,6 +99,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
 
   void resetNicknameCheck() {
     _nicknameRequest++;
+    _nicknameEdit++;
     state = state.copyWith(
       nicknameCheck: SignUpCheckResult.unchecked,
       isCheckingNickname: false,
@@ -108,8 +114,8 @@ class SignUpViewModel extends Notifier<SignUpState> {
   }) async {
     if (state.isLoading) return;
     // 요청 중에 입력을 고치면 늦게 온 중복 응답을 새 입력에 적용하지 않음
-    final idRequest = _idRequest;
-    final nicknameRequest = _nicknameRequest;
+    final idEdit = _idEdit;
+    final nicknameEdit = _nicknameEdit;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -124,12 +130,12 @@ class SignUpViewModel extends Notifier<SignUpState> {
       if (e.code == _loginIdConflict) {
         state = state.copyWith(
           isLoading: false,
-          idCheck: idRequest == _idRequest ? SignUpCheckResult.taken : null,
+          idCheck: idEdit == _idEdit ? SignUpCheckResult.taken : null,
         );
       } else if (e.code == _nicknameConflict) {
         state = state.copyWith(
           isLoading: false,
-          nicknameCheck: nicknameRequest == _nicknameRequest
+          nicknameCheck: nicknameEdit == _nicknameEdit
               ? SignUpCheckResult.taken
               : null,
         );
@@ -145,7 +151,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
   /// 카카오 가입의 닉네임 설정. 끝나면 가입 완료로 처리
   Future<void> setNickname(String nickname) async {
     if (state.isLoading) return;
-    final nicknameRequest = _nicknameRequest;
+    final nicknameEdit = _nicknameEdit;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -157,7 +163,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
       if (e.code == _nicknameConflict) {
         state = state.copyWith(
           isLoading: false,
-          nicknameCheck: nicknameRequest == _nicknameRequest
+          nicknameCheck: nicknameEdit == _nicknameEdit
               ? SignUpCheckResult.taken
               : null,
         );
