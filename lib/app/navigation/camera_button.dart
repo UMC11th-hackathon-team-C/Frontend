@@ -21,6 +21,8 @@ class CameraButton extends StatefulWidget {
   final VoidCallback onShoot;
   final VoidCallback onPickFromGallery;
 
+  static const iconAsset = 'assets/icons/camera.png';
+
   /// 테스트에서 버튼과 메뉴 항목을 찾을 때 쓰는 키.
   static const Key buttonKey = ValueKey('cameraButton');
   static const Key shootKey = ValueKey('cameraMenuShoot');
@@ -123,7 +125,7 @@ class _CameraButtonState extends State<CameraButton> {
                 ),
                 child: const Center(
                   child: ImageIcon(
-                    AssetImage('assets/icons/camera.png'),
+                    AssetImage(CameraButton.iconAsset),
                     size: 30,
                     color: AppColors.iconInverse,
                   ),
