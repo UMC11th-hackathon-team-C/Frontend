@@ -173,7 +173,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 check: _nicknameCheck,
                 ready: SignUpRules.nicknameOk(_nickname),
                 guide: '사용할 닉네임을 적어주세요 (한글 ${SignUpRules.nicknameRange})',
-                available: '사용할 수 있어요 (${SignUpRules.nicknameRange})',
+                available: '사용할 수 있어요 (${SignUpRules.nicknameMaxLabel})',
               ),
       ],
     );
