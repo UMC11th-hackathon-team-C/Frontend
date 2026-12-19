@@ -11,7 +11,11 @@ val env = Properties().apply {
     val file = rootProject.file("../.env")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val kakaoNativeAppKey: String = env.getProperty("KAKAO_NATIVE_APP_KEY", "").trim()
+// flutter_dotenv처럼 양끝 따옴표 제거
+val kakaoNativeAppKey: String = env.getProperty("KAKAO_NATIVE_APP_KEY", "")
+    .trim()
+    .removeSurrounding("\"")
+    .removeSurrounding("'")
 if (kakaoNativeAppKey.isEmpty()) {
     logger.warn("WARNING: .env에 KAKAO_NATIVE_APP_KEY가 없습니다. 카카오 로그인 후 앱으로 돌아오지 못합니다.")
 }
