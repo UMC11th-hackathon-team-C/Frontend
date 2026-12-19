@@ -17,7 +17,7 @@ class LoginViewModel extends Notifier<LoginState> {
     required String loginId,
     required String password,
   }) async {
-    if (state.isLoading) return;
+    if (state.isLoading || state.isKakaoLoading) return;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -27,6 +27,30 @@ class LoginViewModel extends Notifier<LoginState> {
       state = state.copyWith(isLoading: false, isLoggedIn: true);
     } on AppException catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.message);
+    }
+  }
+
+  Future<void> loginWithKakao() async {
+    if (state.isLoading || state.isKakaoLoading) return;
+    state = state.copyWith(isKakaoLoading: true, clearError: true);
+
+    try {
+      final token = await ref.read(authRepositoryProvider).loginWithKakao();
+      if (token == null) {
+        // 사용자가 로그인 창을 닫음
+        state = state.copyWith(isKakaoLoading: false);
+        return;
+      }
+      state = state.copyWith(
+        isKakaoLoading: false,
+        needsNickname: token.needsNickname,
+        isLoggedIn: true,
+      );
+    } on AppException catch (e) {
+      state = state.copyWith(
+        isKakaoLoading: false,
+        kakaoErrorMessage: e.message,
+      );
     }
   }
 

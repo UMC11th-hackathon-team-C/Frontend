@@ -6,7 +6,9 @@ import '../../domain/entities/auth_token_entity.dart';
 import '../../domain/entities/session_status.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../datasources/kakao_auth_data_source.dart';
 import '../dtos/auth_token_dto.dart';
+import '../dtos/kakao_login_request_dto.dart';
 import '../dtos/login_request_dto.dart';
 import '../dtos/sign_up_request_dto.dart';
 import '../mappers/auth_token_mapper.dart';
@@ -14,15 +16,17 @@ import '../mappers/auth_token_mapper.dart';
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl(
     ref.watch(authRemoteDataSourceProvider),
+    ref.watch(kakaoAuthDataSourceProvider),
     ref.watch(tokenStorageProvider),
   );
 });
 
 /// DataSource 호출 → 토큰 저장 → Entity 반환
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._remote, this._tokenStorage);
+  AuthRepositoryImpl(this._remote, this._kakao, this._tokenStorage);
 
   final AuthRemoteDataSource _remote;
+  final KakaoAuthDataSource _kakao;
   final TokenStorage _tokenStorage;
 
   @override
@@ -48,6 +52,18 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
         nickname: nickname,
       ),
+    );
+    return _saveAndConvert(dto);
+  }
+
+  @override
+  Future<AuthTokenEntity?> loginWithKakao() async {
+    // 카카오 토큰을 받아 서버에서 물듦 토큰으로 바꿈
+    final kakaoAccessToken = await _kakao.login();
+    if (kakaoAccessToken == null) return null;
+
+    final dto = await _remote.kakaoLogin(
+      KakaoLoginRequestDto(kakaoAccessToken: kakaoAccessToken),
     );
     return _saveAndConvert(dto);
   }

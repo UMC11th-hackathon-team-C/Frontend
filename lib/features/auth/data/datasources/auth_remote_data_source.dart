@@ -5,6 +5,7 @@ import 'package:team_c_app/core/network/api_error.dart';
 import 'package:team_c_app/core/network/auth_interceptor.dart';
 
 import '../dtos/auth_token_dto.dart';
+import '../dtos/kakao_login_request_dto.dart';
 import '../dtos/login_request_dto.dart';
 import '../dtos/sign_up_request_dto.dart';
 import '../dtos/user_profile_dto.dart';
@@ -17,6 +18,7 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
 abstract interface class AuthRemoteDataSource {
   Future<AuthTokenDto> login(LoginRequestDto request);
   Future<AuthTokenDto> signUp(SignUpRequestDto request);
+  Future<AuthTokenDto> kakaoLogin(KakaoLoginRequestDto request);
   Future<bool> checkLoginId(String loginId);
   Future<bool> checkNickname(String nickname);
   Future<UserProfileDto> getMe();
@@ -50,6 +52,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/auth/signup',
+        data: request.toJson(),
+        options: _noAuth,
+      );
+      return AuthTokenDto.fromJson(_result(response));
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  @override
+  Future<AuthTokenDto> kakaoLogin(KakaoLoginRequestDto request) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/auth/kakao',
         data: request.toJson(),
         options: _noAuth,
       );

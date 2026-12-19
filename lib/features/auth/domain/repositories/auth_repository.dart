@@ -19,6 +19,9 @@ abstract interface class AuthRepository {
     required String nickname,
   });
 
+  /// 카카오로 로그인하고 토큰을 저장함. 사용자가 로그인 창을 닫으면 null
+  Future<AuthTokenEntity?> loginWithKakao();
+
   /// 아이디를 쓸 수 있는지 (중복이 아닌지)
   Future<bool> isLoginIdAvailable(String loginId);
 

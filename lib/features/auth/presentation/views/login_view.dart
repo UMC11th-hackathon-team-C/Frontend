@@ -81,9 +81,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
   void _onKakaoLogin() {
     FocusScope.of(context).unfocus();
-    // TODO: 카카오 로그인 연동. 서버가 처음 온 사용자라고 할 때만 닉네임 설정으로 보냄.
-    // 지금은 화면 확인용으로 항상 닉네임 설정으로 이동
-    context.pushNamed('nickname');
+    ref.read(loginProvider.notifier).loginWithKakao();
   }
 
   void _onSignUp() {
@@ -96,9 +94,19 @@ class _LoginViewState extends ConsumerState<LoginView> {
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginProvider);
 
-    // 로그인에 성공하면 홈으로. go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
+    // 로그인에 성공하면 홈으로 (카카오 첫 가입은 닉네임 설정으로).
+    // go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
     ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
-      if (isLoggedIn) context.goNamed('home');
+      if (!isLoggedIn) return;
+      final needsNickname = ref.read(loginProvider).needsNickname;
+      context.goNamed(needsNickname ? 'nickname' : 'home');
+    });
+
+    ref.listen(loginProvider.select((s) => s.kakaoErrorMessage), (_, message) {
+      if (message == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
     });
 
     final safePadding = MediaQuery.paddingOf(context);
@@ -151,7 +159,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         const SizedBox(height: _gapFormToDivider),
                         const LoginOrDivider(),
                         const SizedBox(height: _gapDividerToKakao),
-                        LoginKakaoButton(onPressed: _onKakaoLogin),
+                        LoginKakaoButton(
+                          onPressed: _onKakaoLogin,
+                          isLoading: loginState.isKakaoLoading,
+                        ),
                         const SizedBox(height: _gapKakaoToSignUp),
                         LoginSignUpRow(onTap: _onSignUp),
                       ],
