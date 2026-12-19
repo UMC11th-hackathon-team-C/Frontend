@@ -187,8 +187,7 @@ class _SignUpFormState extends State<SignUpForm> {
                 : _checkHelper(
                     check: _idCheck,
                     ready: SignUpRules.idOk(_id),
-                    guide:
-                        '사용할 아이디를 적어주세요 (영문·숫자 ${SignUpRules.idRange})',
+                    guide: '사용할 아이디를 적어주세요 (영문·숫자 ${SignUpRules.idRange})',
                     available: '사용할 수 있어요',
                   ),
           ],
@@ -210,7 +209,10 @@ class _SignUpFormState extends State<SignUpForm> {
           helpers: passwordError != null
               ? [SignUpHelperText.error(text: passwordError)]
               : [
-                  _rule('8자 이상', SignUpRules.passwordLongEnough(_password)),
+                  _rule(
+                    SignUpRules.passwordRange,
+                    SignUpRules.passwordLengthOk(_password),
+                  ),
                   _rule('영문 포함', SignUpRules.passwordHasLetter(_password)),
                   _rule('숫자 포함', SignUpRules.passwordHasDigit(_password)),
                 ],
@@ -234,7 +236,9 @@ class _SignUpFormState extends State<SignUpForm> {
 
   String? _passwordError() {
     if (!SignUpRules.passwordCharsOk(_password)) return '한글과 공백은 쓸 수 없어요';
-    if (SignUpRules.passwordTooLong(_password)) return '${SignUpRules.passwordRange}로 적어주세요';
+    if (SignUpRules.passwordTooLong(_password)) {
+      return '${SignUpRules.passwordRange}로 적어주세요';
+    }
     return null;
   }
 

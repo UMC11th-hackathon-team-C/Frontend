@@ -29,13 +29,13 @@ abstract final class SignUpRules {
 
   static bool passwordCharsOk(String pw) => _passwordAllowed.hasMatch(pw);
   static bool passwordTooLong(String pw) => pw.length > passwordMaxLength;
-  static bool passwordLongEnough(String pw) => pw.length >= passwordMinLength;
+  static bool passwordLengthOk(String pw) =>
+      pw.length >= passwordMinLength && pw.length <= passwordMaxLength;
   static bool passwordHasLetter(String pw) => _letter.hasMatch(pw);
   static bool passwordHasDigit(String pw) => _digit.hasMatch(pw);
   static bool passwordOk(String pw) =>
       passwordCharsOk(pw) &&
-      passwordLongEnough(pw) &&
-      !passwordTooLong(pw) &&
+      passwordLengthOk(pw) &&
       passwordHasLetter(pw) &&
       passwordHasDigit(pw);
 
