@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_mixing_view.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing_animation.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_slot.dart';
 
@@ -80,5 +81,25 @@ void main() {
     await tester.pump();
     expect(slots(tester), [c, b]);
     expect(buttonDisabled(tester), isFalse);
+  });
+
+  testWidgets('조합하기를 누르면 연출이 뜨고, 저장 여부를 고르면 조합 화면으로 돌아온다', (tester) async {
+    await pumpView(tester);
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+
+    await tester.tap(find.text('조합하기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500)); // 화면 전환
+    expect(find.byType(ColorMixingAnimation), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장하지 않을래요'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ColorMixingAnimation), findsNothing);
+    expect(find.byType(ColorMixingView), findsOneWidget);
   });
 }
