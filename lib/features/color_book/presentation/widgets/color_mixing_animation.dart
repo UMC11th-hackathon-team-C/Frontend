@@ -11,6 +11,7 @@ import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
 
 import 'color_jar.dart';
+import 'color_smoke_cloud.dart';
 
 part 'mixing_effects.dart';
 part 'save_color_sheet.dart';
@@ -35,6 +36,8 @@ class ColorMixingAnimation extends StatelessWidget {
   final Color secondColor;
   final Color resultColor;
   final String resultName;
+
+  /// 결과가 드러날 때 냄비 위 구름. 없으면 결과색으로 물든 [ColorSmokeCloud]를 쓴다.
   final Widget? resultCloud;
   final String? firstName;
   final String? secondName;
@@ -148,14 +151,17 @@ class ColorMixingAnimation extends StatelessWidget {
               child: _Steam(t: t),
             ),
           ),
-        if (resultCloud != null && reveal > 0)
+        if (reveal > 0)
           Positioned(
             top: 205,
             width: 260,
             height: 258,
             child: Opacity(
               opacity: reveal * (1 - .6 * pop),
-              child: Transform.scale(scale: reveal, child: resultCloud),
+              child: Transform.scale(
+                scale: reveal,
+                child: resultCloud ?? ColorSmokeCloud(color: resultColor),
+              ),
             ),
           ),
         if (pop > 0)
