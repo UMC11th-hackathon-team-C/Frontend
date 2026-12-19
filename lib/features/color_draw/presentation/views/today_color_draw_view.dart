@@ -5,13 +5,169 @@ import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/features/color_draw/data/repositories/today_color_draw_repository_impl.dart';
 
-/// 오늘의 색 뽑기 화면의 기본 레이아웃입니다.
-/// 룰렛 외형과 회전 동작은 별도 작업에서 연결합니다.
-class TodayColorDrawView extends StatelessWidget {
+const _reelHeight = 364.5;
+const _reelViewportHeight = 156.0;
+const _reelSymbolCount = 8;
+const _reelSymbolHeight = _reelHeight / _reelSymbolCount;
+const _reelBaseTopOffsets = [-81.0, -40.5, -40.5];
+const _reelSpinDurations = [
+  Duration(milliseconds: 2200),
+  Duration(milliseconds: 2500),
+  Duration(milliseconds: 2800),
+];
+const _reelColorHexCodes = [
+  [
+    '#FFC48A',
+    '#FFE680',
+    '#9FE3B4',
+    '#9EDCF2',
+    '#A9B9FF',
+    '#B8A1E3',
+    '#FFB4D5',
+    '#FFA8A0',
+  ],
+  [
+    '#9EDCF2',
+    '#A9B9FF',
+    '#B8A1E3',
+    '#FFB4D5',
+    '#FFA8A0',
+    '#FFC48A',
+    '#FFE680',
+    '#9FE3B4',
+  ],
+  [
+    '#FFB4D5',
+    '#FFA8A0',
+    '#FFC48A',
+    '#FFE680',
+    '#9FE3B4',
+    '#9EDCF2',
+    '#A9B9FF',
+    '#B8A1E3',
+  ],
+];
+const _reelLeftOffsets = [34.0, 110.0, 186.0];
+const _reelAssets = [
+  'assets/images/color_draw/reel_1.png',
+  'assets/images/color_draw/reel_2.png',
+  'assets/images/color_draw/reel_3.png',
+];
+
+/// 오늘의 색 뽑기 화면입니다. 버튼을 누르면 세 회전띠가 회전합니다.
+class TodayColorDrawView extends StatefulWidget {
   const TodayColorDrawView({super.key});
 
+  @override
+  State<TodayColorDrawView> createState() => _TodayColorDrawViewState();
+}
+
+class _TodayColorDrawViewState extends State<TodayColorDrawView>
+    with TickerProviderStateMixin {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
+
+  final _repository = TodayColorDrawRepositoryImpl();
+  late final List<AnimationController> _reelControllers;
+  bool _hasStopped = false;
+  bool _isDrawing = false;
+  bool _reduceMotion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reelControllers = List.generate(
+      _reelAssets.length,
+      (index) => AnimationController.unbounded(
+        vsync: this,
+        duration: _reelSpinDurations[index],
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion == _reduceMotion) return;
+
+    _reduceMotion = reduceMotion;
+    if (_reduceMotion) {
+      for (final controller in _reelControllers) {
+        controller.stop();
+      }
+    }
+  }
+
+  Future<void> _drawColor() async {
+    if (_isDrawing || _hasStopped) return;
+    setState(() => _isDrawing = true);
+
+    try {
+      final result = await _repository.drawTodayColor();
+      final resultHex = result.colorHexCode.toUpperCase();
+      await Future.wait([
+        for (var index = 0; index < _reelControllers.length; index++)
+          _spinReelToColor(index, resultHex),
+      ]);
+      if (mounted) setState(() => _hasStopped = true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('오늘의 색을 불러오지 못했어요. 다시 시도해주세요.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDrawing = false);
+    }
+  }
+
+  Future<void> _spinReelToColor(int reelIndex, String colorHex) async {
+    final controller = _reelControllers[reelIndex];
+    final symbolIndex = _reelColorHexCodes[reelIndex].indexOf(colorHex);
+    if (symbolIndex < 0) return;
+
+    await Future<void>.delayed(Duration(milliseconds: reelIndex * 180));
+
+    final currentValue = controller.value;
+    final currentPhase = _positiveRemainder(currentValue, _reelHeight);
+    final symbolCenter =
+        symbolIndex * _reelSymbolHeight + _reelSymbolHeight / 2;
+    final targetPhase = _positiveRemainder(
+      symbolCenter - _reelViewportHeight / 2 + _reelBaseTopOffsets[reelIndex],
+      _reelHeight,
+    );
+    final distanceToTarget = _positiveRemainder(
+      targetPhase - currentPhase,
+      _reelHeight,
+    );
+
+    if (_reduceMotion) {
+      controller.value = currentValue + distanceToTarget;
+      return;
+    }
+
+    const extraTurns = 2;
+    await controller.animateTo(
+      currentValue + distanceToTarget + extraTurns * _reelHeight,
+      duration: _reelSpinDurations[reelIndex],
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  double _positiveRemainder(double value, double divisor) {
+    final remainder = value % divisor;
+    return remainder < 0 ? remainder + divisor : remainder;
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _reelControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +244,7 @@ class TodayColorDrawView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 30),
-                      const _DrawMachineWidget(),
+                      _DrawMachineWidget(controllers: _reelControllers),
                       const SizedBox(height: 30),
                       Text(
                         '하루에 한 번, 첫 접속 때만 뽑을 수 있어요',
@@ -103,7 +259,9 @@ class TodayColorDrawView extends StatelessWidget {
                         child: CommonButton(
                           text: '레버 당기기',
                           width: double.infinity,
-                          onPressed: () {},
+                          onPressed: _drawColor,
+                          disabled: _isDrawing || _hasStopped,
+                          isLoading: _isDrawing,
                         ),
                       ),
                     ],
@@ -148,23 +306,16 @@ class _DrawHeader extends StatelessWidget {
   }
 }
 
-/// 피그마에서 내보낸 슬롯머신과 세 회전띠를 조합합니다.
-/// SVG의 투명한 슬롯 창 뒤에 각 회전띠 이미지를 놓아 창 안에서만 보이게 합니다.
+/// SVG의 투명 슬롯 창 뒤에서 세 회전띠를 반복 재생합니다.
 class _DrawMachineWidget extends StatelessWidget {
-  const _DrawMachineWidget();
+  const _DrawMachineWidget({required this.controllers});
 
   static const _machineWidth = 319.0;
   static const _machineHeight = 400.0;
   static const _reelWidth = 72.0;
-  static const _reelHeight = 364.5;
-  static const _reelViewportHeight = 156.0;
-  static const _reelLeftOffsets = [34.0, 110.0, 186.0];
-  static const _reelTopOffsets = [-81.0, -40.5, -40.5];
-  static const _reelAssets = [
-    'assets/images/color_draw/reel_1.png',
-    'assets/images/color_draw/reel_2.png',
-    'assets/images/color_draw/reel_3.png',
-  ];
+  static const _reelRenderHeight = 364.5;
+
+  final List<AnimationController> controllers;
 
   @override
   Widget build(BuildContext context) {
@@ -175,29 +326,48 @@ class _DrawMachineWidget extends StatelessWidget {
         clipBehavior: Clip.hardEdge,
         children: [
           for (var index = 0; index < _reelAssets.length; index++)
-            Positioned(
-              left: _reelLeftOffsets[index],
-              top: 90,
-              width: _reelWidth,
-              height: _reelViewportHeight,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: OverflowBox(
-                  alignment: Alignment.topCenter,
-                  minWidth: _reelWidth,
-                  maxWidth: _reelWidth,
-                  minHeight: _reelHeight,
-                  maxHeight: _reelHeight,
-                  child: Transform.translate(
-                    offset: Offset(0, _reelTopOffsets[index]),
-                    child: Image.asset(
-                      _reelAssets[index],
-                      width: _reelWidth,
-                      height: _reelHeight,
-                      fit: BoxFit.fill,
+            AnimatedBuilder(
+              animation: controllers[index],
+              builder: (context, child) => Positioned(
+                left: _reelLeftOffsets[index],
+                top: 90,
+                width: _reelWidth,
+                height: _reelViewportHeight,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    minWidth: _reelWidth,
+                    maxWidth: _reelWidth,
+                    minHeight: _reelRenderHeight * 2,
+                    maxHeight: _reelRenderHeight * 2,
+                    child: Transform.translate(
+                      offset: Offset(
+                        0,
+                        _reelBaseTopOffsets[index] -
+                            (controllers[index].value % _reelHeight),
+                      ),
+                      child: child,
                     ),
                   ),
                 ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    _reelAssets[index],
+                    width: _reelWidth,
+                    height: _reelRenderHeight,
+                    fit: BoxFit.fill,
+                  ),
+                  Image.asset(
+                    _reelAssets[index],
+                    width: _reelWidth,
+                    height: _reelRenderHeight,
+                    fit: BoxFit.fill,
+                  ),
+                ],
               ),
             ),
           SvgPicture.asset(
