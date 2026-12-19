@@ -6,6 +6,7 @@ import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/features/auth/data/repositories/auth_repository_impl.dart';
 
 import '../widgets/mypage_background.dart';
+import '../widgets/mypage_logout_modal.dart';
 import '../widgets/mypage_menu_card.dart';
 import '../widgets/mypage_profile_card.dart';
 import '../widgets/mypage_stats.dart';
@@ -40,6 +41,9 @@ class MypageView extends ConsumerWidget {
 
   // TODO: ViewModel로 옮기고 서버 로그아웃 API가 나오면 같이 호출
   Future<void> _onLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showLogoutModal(context);
+    if (!confirmed || !context.mounted) return;
+
     await ref.read(authRepositoryProvider).logout();
     if (!context.mounted) return;
     context.go('/auth/login');
