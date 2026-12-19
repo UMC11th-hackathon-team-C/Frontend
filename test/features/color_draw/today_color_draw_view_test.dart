@@ -36,7 +36,7 @@ void main() {
 
     expect(find.text('띠링!'), findsOneWidget);
     expect(find.text('오늘의 색이 정해졌어요'), findsOneWidget);
-    expect(find.text('빨강'), findsOneWidget);
+    expect(find.text('빨강'), findsAtLeastNWidgets(1));
     expect(find.text('#FFA8A0'), findsOneWidget);
     expect(find.text('물듦 보러가기'), findsOneWidget);
 
@@ -132,22 +132,67 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('레버 당기기'), findsOneWidget);
   });
+
+  testWidgets('홈을 먼저 연 뒤 추첨해도 돌아오면 오늘 색이 갱신된다', (WidgetTester tester) async {
+    final repository = _FakeTodayColorDrawRepository(
+      drawResult: TodayColorDrawEntity(
+        drawDate: DateTime.now(),
+        colorName: '살구',
+        colorHexCode: '#FFC48A',
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/home');
+    await tester.pumpAndSettle();
+    expect(find.text('빨강'), findsAtLeastNWidgets(1));
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('레버 당기기'));
+    await tester.tap(find.text('레버 당기기'));
+    for (
+      var frame = 0;
+      frame < 40 && find.text('띠링!').evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('띠링!'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('물듦 보러가기'));
+    await tester.tap(find.text('물듦 보러가기'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('살구'), findsAtLeastNWidgets(1));
+    expect(find.text('#FFC48A'), findsAtLeastNWidgets(1));
+  });
 }
 
 class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
-  _FakeTodayColorDrawRepository({this.existingDraw});
+  _FakeTodayColorDrawRepository({this.existingDraw, this.drawResult});
 
-  final TodayColorDrawEntity? existingDraw;
+  TodayColorDrawEntity? existingDraw;
+  final TodayColorDrawEntity? drawResult;
 
   @override
   Future<TodayColorDrawEntity?> fetchTodayDraw() async => existingDraw;
 
   @override
-  Future<TodayColorDrawEntity> drawTodayColor() async =>
-      existingDraw ??
-      TodayColorDrawEntity(
-        drawDate: DateTime.now(),
-        colorName: '빨강',
-        colorHexCode: '#FFA8A0',
-      );
+  Future<TodayColorDrawEntity> drawTodayColor() async {
+    return existingDraw ??=
+        drawResult ??
+        TodayColorDrawEntity(
+          drawDate: DateTime.now(),
+          colorName: '빨강',
+          colorHexCode: '#FFA8A0',
+        );
+  }
 }

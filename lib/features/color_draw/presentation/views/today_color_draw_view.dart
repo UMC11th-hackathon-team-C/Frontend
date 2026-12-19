@@ -12,6 +12,7 @@ import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 
 const _reelHeight = 364.5;
 const _reelViewportHeight = 156.0;
@@ -152,6 +153,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
       if (!mounted) return;
 
       if (existingDraw != null) {
+        ref.invalidate(homeViewModelProvider);
         context.go('/home');
         return;
       }
@@ -183,6 +185,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     try {
       final result = await _repository.drawTodayColor();
       if (!mounted) return;
+      ref.invalidate(homeViewModelProvider);
       if (!_isToday(result.drawDate)) {
         _refreshForDateChange();
         return;
