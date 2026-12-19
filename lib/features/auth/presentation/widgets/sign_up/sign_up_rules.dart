@@ -4,8 +4,9 @@ abstract final class SignUpRules {
   static const idMaxLength = 20;
   static const passwordMinLength = 8;
   static const passwordMaxLength = 64;
-  static const nicknameMinLength = 2;
-  static const nicknameMaxLength = 10;
+  // 시안 기준 1~6자 (백엔드도 같은 범위로 바꿀 예정)
+  static const nicknameMinLength = 1;
+  static const nicknameMaxLength = 6;
 
   // 아이디: 영문, 숫자
   static final _idAllowed = RegExp(r'^[A-Za-z0-9]*$');
@@ -18,6 +19,7 @@ abstract final class SignUpRules {
   static const idRange = '$idMinLength~$idMaxLength자';
   static const passwordRange = '$passwordMinLength~$passwordMaxLength자';
   static const nicknameRange = '$nicknameMinLength~$nicknameMaxLength자';
+  static const nicknameMaxLabel = '$nicknameMaxLength자 이하';
 
   static bool idCharsOk(String id) => _idAllowed.hasMatch(id);
   static bool idTooLong(String id) => id.length > idMaxLength;
