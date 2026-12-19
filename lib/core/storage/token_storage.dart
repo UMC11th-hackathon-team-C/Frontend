@@ -48,4 +48,12 @@ class TokenStorage {
     _loaded = true;
     await _storage.delete(key: _refreshTokenKey);
   }
+
+  /// 저장된 토큰이 [accessToken]일 때만 지우고, 지웠는지 돌려줌.
+  /// 늦게 도착한 401이 그사이 새로 로그인한 토큰을 지우지 않게 함
+  Future<bool> clearIfCurrent(String accessToken) async {
+    if (await readAccessToken() != accessToken) return false;
+    await clear();
+    return true;
+  }
 }

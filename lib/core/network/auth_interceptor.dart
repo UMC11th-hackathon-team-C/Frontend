@@ -18,6 +18,8 @@ class AuthInterceptor extends Interceptor {
   // 토큰 없음·만료. 로그인 실패(LOCAL401, AUTH401)와는 다른 코드
   static const expiredCode = 'COMMON401';
 
+  static const _bearerPrefix = 'Bearer ';
+
   bool _handlingExpiry = false;
 
   @override
@@ -28,7 +30,7 @@ class AuthInterceptor extends Interceptor {
     if (options.extra[skipAuth] != true) {
       final token = await _tokenStorage.readAccessToken();
       if (token != null) {
-        options.headers['Authorization'] = 'Bearer $token';
+        options.headers['Authorization'] = '$_bearerPrefix$token';
       }
     }
     handler.next(options);
@@ -43,8 +45,10 @@ class AuthInterceptor extends Interceptor {
       // 여러 요청이 동시에 만료돼도 한 번만 처리
       _handlingExpiry = true;
       try {
-        if (await _tokenStorage.hasToken()) {
-          await _tokenStorage.clear();
+        // 요청에 실어 보낸 토큰이 지금 토큰일 때만 로그아웃 처리
+        final sentToken = _sentToken(err.requestOptions);
+        if (sentToken != null &&
+            await _tokenStorage.clearIfCurrent(sentToken)) {
           onSessionExpired?.call();
         }
       } finally {
@@ -52,6 +56,12 @@ class AuthInterceptor extends Interceptor {
       }
     }
     handler.next(err);
+  }
+
+  String? _sentToken(RequestOptions options) {
+    final header = options.headers['Authorization'];
+    if (header is! String || !header.startsWith(_bearerPrefix)) return null;
+    return header.substring(_bearerPrefix.length);
   }
 
   bool _isExpired(DioException err) {

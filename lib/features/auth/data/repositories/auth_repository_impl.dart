@@ -85,7 +85,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<SessionStatus> checkSession() async {
-    if (!await _tokenStorage.hasToken()) return SessionStatus.loggedOut;
+    final token = await _tokenStorage.readAccessToken();
+    if (token == null) return SessionStatus.loggedOut;
 
     try {
       final profile = await _remote.getMe();
@@ -93,8 +94,8 @@ class AuthRepositoryImpl implements AuthRepository {
           ? SessionStatus.needsNickname
           : SessionStatus.loggedIn;
     } on UnauthorizedException {
-      // 만료됐거나 탈퇴한 계정의 토큰이라 지움
-      await _tokenStorage.clear();
+      // 만료됐거나 탈퇴한 계정의 토큰이라 지움. 그사이 다시 로그인했으면 새 토큰은 둠
+      await _tokenStorage.clearIfCurrent(token);
       return SessionStatus.loggedOut;
     } on AppException {
       // 네트워크 오류 등. 토큰은 두고 이번에만 로그인 화면으로 보냄
