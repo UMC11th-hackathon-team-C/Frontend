@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/storage/token_storage.dart';
@@ -111,7 +112,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<AuthTokenEntity> _saveAndConvert(AuthTokenDto dto) async {
-    await _tokenStorage.save(accessToken: dto.accessToken);
+    try {
+      await _tokenStorage.save(accessToken: dto.accessToken);
+    } on PlatformException {
+      // 보안 저장소 오류도 ViewModel이 처리하는 타입으로 바꿈
+      throw const UnknownException();
+    }
     return dto.toEntity();
   }
 }
