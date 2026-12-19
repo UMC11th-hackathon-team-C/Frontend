@@ -68,6 +68,8 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
     final colorBook = ref.watch(colorBookProvider);
 
     return Scaffold(
+      // 배경 글로우가 앱바 뒤까지 비치도록 body를 화면 맨 위부터 깐다 (내용은 SafeArea가 앱바 아래로 내림)
+      extendBodyBehindAppBar: true,
       appBar: CommonAppBar(title: '색 조합하기'),
       body: Stack(
         fit: StackFit.expand,
