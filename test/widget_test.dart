@@ -12,7 +12,18 @@ void main() {
     appRouter.go('/home');
     await tester.pumpAndSettle();
 
-    expect(find.text('홈 화면'), findsOneWidget);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('이달의 물듦'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12월 15일 화요일 · 오늘'), findsOneWidget);
+    expect(find.text('빨강'), findsWidgets);
+
+    await tester.tap(find.text('11'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12월 11일 금요일'), findsOneWidget);
+    expect(find.text('퍼플'), findsOneWidget);
+    expect(find.text('조합으로 얻은 색'), findsOneWidget);
 
     // 비선택 탭은 라벨이 없어서 키로 찾음 (1 = 컬렉션)
     await tester.tap(find.byKey(FloatingNavBar.tabKey(1)));
