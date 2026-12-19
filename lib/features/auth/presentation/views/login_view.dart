@@ -102,6 +102,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
   }
 
   void _onSignUp() {
+    // 로그인 요청 중에 넘어가면 성공 시 가입 화면이 통째로 갈아 끼워짐
+    final loginState = ref.read(loginProvider);
+    if (loginState.isLoading || loginState.isKakaoLoading) return;
     FocusScope.of(context).unfocus();
     // push로 쌓아서 회원가입에서 뒤로 가면 로그인으로 돌아옴
     context.push('/auth/signup');
