@@ -1,0 +1,10 @@
+flutter_native_splash:
+  # 앱 배경(AppColors.bgScreen)과 같은 색
+  color: "#FFFFFF"
+  # 4x 기준 576px → 화면에서 너비 144 (SplashView 로고와 같은 크기)
+  image: assets/splash/splash_logo.png
+  android_12:
+    color: "#FFFFFF"
+    # 1152px(288dp) 캔버스 가운데에 같은 크기의 로고를 둠
+    image: assets/splash/splash_logo_android12.png
+  web: false

@@ -14,21 +14,30 @@ class EmptyJarCard extends StatelessWidget {
           color: AppColors.bgSubtle,
           borderRadius: BorderRadius.circular(24),
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgPicture.asset(
-                'assets/icons/empty-jar.svg',
-                width: 64,
-                height: 40,
-              ),
-              const SizedBox(height: 6),
-              const Text('???', style: TextStyle(color: AppColors.textTertiary)),
-              const SizedBox(height: 6),
-              const Text('미획득', style: TextStyle(color: AppColors.textDisabled)),
-            ],
+        // ColorJarCard와 같은 여백·글자 크기를 써야 병과 글자 높이가 맞는다
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/empty-jar.svg',
+                  width: 64,
+                  height: 40,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  '???',
+                  style: TextStyle(color: AppColors.textTertiary, fontSize: 13),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  '미획득',
+                  style: TextStyle(color: AppColors.textDisabled, fontSize: 12),
+                ),
+              ],
+            ),
           ),
         ),
       ),
