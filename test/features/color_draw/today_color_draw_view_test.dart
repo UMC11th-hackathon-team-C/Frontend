@@ -12,9 +12,13 @@ void main() {
     await tester.ensureVisible(find.text('레버 당기기'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('레버 당기기'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
+    for (
+      var frame = 0;
+      frame < 40 && find.text('띠링!').evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
 
     expect(find.text('띠링!'), findsOneWidget);
     expect(find.text('오늘의 색이 정해졌어요'), findsOneWidget);
@@ -23,9 +27,10 @@ void main() {
     expect(find.text('물듦 보러가기'), findsOneWidget);
 
     await tester.ensureVisible(find.text('물듦 보러가기'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('물듦 보러가기'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
   });
 }
