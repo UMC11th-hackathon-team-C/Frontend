@@ -39,25 +39,31 @@ class MypageStatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: _gap),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '$count',
-                style: AppTextStyles.number.copyWith(
-                  color: AppColors.textPrimary,
+          // 좁은 화면·큰 글자에서 카드 안쪽을 넘으면 잘리지 않게 줄임
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '$count',
+                  style: AppTextStyles.number.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                unit,
-                style: AppTextStyles.bodyL.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textBody,
+                const SizedBox(width: 2),
+                Text(
+                  unit,
+                  style: AppTextStyles.bodyL.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textBody,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           for (final child in children) ...[
             const SizedBox(height: _gap),
