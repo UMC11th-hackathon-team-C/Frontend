@@ -7,8 +7,10 @@ import 'package:team_c_app/core/widgets/calendar/calendar_date_grid.dart';
 import 'package:team_c_app/core/widgets/calendar/calendar_legend.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/features/collection/data/repositories/collection_repository.dart';
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/collection_photo_modal.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
 
 class CollectionView extends ConsumerStatefulWidget {
@@ -99,9 +101,31 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                           inMonthCellColor: const Color(0xFFF9F9F9),
                           today: _today,
                           selectedDate: _selectedDate,
-                          // TODO: 그날 사진 보기로 이동
-                          onDateSelected: (date) =>
-                              setState(() => _selectedDate = date),
+                          onDateSelected: (date) {
+                            // 선택 상태로 바꾸고
+                            setState(() => _selectedDate = date);
+
+                            final day = calendar?.dayOf(date);
+                            // 사진을 보여줄 수 없으면 얼리리턴
+                            if (day == null || !day.isVerified) return;
+
+                            // 모달을 먼저 띄우고, 사진은 모달 안에서 받아옴
+                            final repository = ref.read(
+                              collectionRepositoryProvider,
+                            );
+                            showCollectionPhotoModal(
+                              context,
+                              date: date,
+                              colorName: day.colorName,
+                              colorHex: day.hexCode,
+                              loadPhotos: () async {
+                                final url = await repository.fetchPhotoUrl(
+                                  day.missionId,
+                                );
+                                return url == null ? const [] : [url];
+                              },
+                            );
+                          },
                           markBuilder: (date) {
                             final day = calendar?.dayOf(date);
                             return day == null

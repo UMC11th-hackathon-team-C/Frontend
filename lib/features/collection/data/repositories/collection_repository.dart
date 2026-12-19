@@ -25,4 +25,16 @@ class CollectionRepository {
       throw toAppException(e);
     }
   }
+
+  Future<String?> fetchPhotoUrl(int missionId) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/collections/$missionId',
+      );
+      final result = response.data!['result'] as Map<String, dynamic>;
+      return result['photoUrl'] as String?;
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
 }
