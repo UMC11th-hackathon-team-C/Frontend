@@ -34,5 +34,10 @@ abstract interface class AuthRepository {
   /// 저장된 토큰이 아직 유효한지 서버에 확인함 (자동 로그인)
   Future<SessionStatus> checkSession();
 
+  /// 서버 세션을 폐기하고 기기의 토큰을 지움.
+  /// 서버 호출이 실패해도 기기에서는 로그아웃됨
   Future<void> logout();
+
+  /// 탈퇴하고 기기의 토큰을 지움. 실패하면 오류를 던지고 토큰은 그대로 둠
+  Future<void> withdraw();
 }

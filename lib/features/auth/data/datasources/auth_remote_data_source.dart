@@ -23,6 +23,12 @@ abstract interface class AuthRemoteDataSource {
   Future<bool> checkNickname(String nickname);
   Future<UserProfileDto> getMe();
   Future<UserProfileDto> setNickname(String nickname);
+
+  /// 서버의 로그인 유지 세션을 폐기함
+  Future<void> logout(String refreshToken);
+
+  /// 회원 탈퇴 (복구 불가)
+  Future<void> withdraw();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -32,6 +38,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   // 로그인 전에 부르는 API라 토큰을 붙이지 않음
   static final _noAuth = Options(extra: {AuthInterceptor.skipAuth: true});
+
+  // 탈퇴는 서버가 사진까지 지우고 응답해서 기본 10초보다 오래 걸릴 수 있음
+  static const _withdrawTimeout = Duration(seconds: 30);
 
   @override
   Future<AuthTokenDto> login(LoginRequestDto request) async {
@@ -122,6 +131,31 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         data: {'nickname': nickname},
       );
       return UserProfileDto.fromJson(_result(response));
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/auth/logout',
+        data: {'refreshToken': refreshToken},
+        options: _noAuth,
+      );
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  @override
+  Future<void> withdraw() async {
+    try {
+      await _dio.delete<Map<String, dynamic>>(
+        '/api/users/me',
+        options: Options(receiveTimeout: _withdrawTimeout),
+      );
     } catch (e) {
       throw toAppException(e);
     }

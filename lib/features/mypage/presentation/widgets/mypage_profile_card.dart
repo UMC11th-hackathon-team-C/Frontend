@@ -9,13 +9,13 @@ class MypageProfileCard extends StatelessWidget {
   const MypageProfileCard({
     super.key,
     required this.nickname,
-    required this.accountLabel,
+    this.accountLabel,
   });
 
   final String nickname;
 
-  /// 칩에 들어갈 계정 종류 (예: 카카오 계정)
-  final String accountLabel;
+  /// 칩에 들어갈 계정 종류 (예: 카카오 계정). null이면 칩을 안 그림
+  final String? accountLabel;
 
   static const _minHeight = 110.0;
 
@@ -25,6 +25,8 @@ class MypageProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accountLabel = this.accountLabel;
+
     return MypageCard(
       minHeight: _minHeight,
       padding: const EdgeInsets.all(AppLayout.cardPaddingL),
@@ -50,8 +52,10 @@ class MypageProfileCard extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
-                _AccountChip(label: accountLabel),
+                if (accountLabel != null) ...[
+                  const SizedBox(height: 4),
+                  _AccountChip(label: accountLabel),
+                ],
               ],
             ),
           ),

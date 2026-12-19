@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
-import 'package:team_c_app/features/auth/data/repositories/auth_repository_impl.dart';
 
+import '../view_models/mypage_view_model.dart';
 import '../widgets/mypage_background.dart';
+import '../widgets/mypage_busy_overlay.dart';
 import '../widgets/mypage_logout_modal.dart';
 import '../widgets/mypage_menu_card.dart';
 import '../widgets/mypage_profile_card.dart';
 import '../widgets/mypage_stats.dart';
+import '../widgets/mypage_summary_status.dart';
 import '../widgets/mypage_title.dart';
 import '../widgets/mypage_withdraw_modal.dart';
 
@@ -25,83 +27,112 @@ class MypageView extends ConsumerWidget {
   static const _gapStatsToMenu = 14.0;
   static const _bottomPadding = 24.0;
 
-  // TODO: 내 정보 조회 API 연동 후 실제 값으로 교체.
-  // 숫자·닉네임은 /api/users/me, 이번 주 일수·색 목록은 API 확인 필요
-  static const _sampleNickname = '유니';
-  static const _sampleAccountLabel = '카카오 계정';
-  static const _sampleVerifiedDayCount = 23;
-  static const _sampleWeekVerifiedCount = 5;
-  static const _sampleColorCount = 12;
-  static const _sampleColorHexes = [
-    '#FFA8A0',
-    '#FFC48A',
-    '#FFE680',
-    '#9FE3B4',
-    '#9EDCF2',
-  ];
+  static const _kakaoAccountLabel = '카카오 계정';
 
-  // TODO: ViewModel로 옮기고 서버 로그아웃 API가 나오면 같이 호출
   Future<void> _onLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showLogoutModal(context);
     if (!confirmed || !context.mounted) return;
-
-    await ref.read(authRepositoryProvider).logout();
-    if (!context.mounted) return;
-    context.go('/auth/login');
+    await ref.read(mypageProvider.notifier).logout();
   }
 
-  Future<void> _onWithdraw(BuildContext context) async {
+  Future<void> _onWithdraw(BuildContext context, WidgetRef ref) async {
     final confirmed = await showWithdrawModal(context);
-    if (!confirmed) return;
-    // TODO: 탈퇴 API 호출 후 로그인 화면으로 이동
+    if (!confirmed || !context.mounted) return;
+    await ref.read(mypageProvider.notifier).withdraw();
+  }
+
+  Future<void> _onRefresh(WidgetRef ref) async {
+    try {
+      await ref.refresh(mypageSummaryProvider.future);
+    } catch (_) {
+      // 실패 화면은 summary 상태가 그려 줌
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 로그아웃·탈퇴가 끝나면 로그인 화면으로 이동
+    ref.listen(mypageProvider.select((s) => s.isSignedOut), (_, isSignedOut) {
+      if (isSignedOut) context.go('/auth/login');
+    });
+    ref.listen(mypageProvider.select((s) => s.errorMessage), (_, message) {
+      if (message == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    });
+
+    final summary = ref.watch(mypageSummaryProvider);
+    final isBusy = ref.watch(mypageProvider.select((s) => s.isBusy));
+
     // 하단 네비게이션 바 높이까지 포함된 값 (본문이 바 뒤로 깔려서)
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      body: MypageBackground(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            top: CommonAppBar.topOffsetOf(context),
-            bottom: bottomInset + _bottomPadding,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const CommonAppBar.logo(primary: false),
-              const SizedBox(height: _gapLogoToTitle),
-              Padding(
-                padding: AppLayout.screenInsets,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MypageBackground(
+            child: RefreshIndicator(
+              onRefresh: () => _onRefresh(ref),
+              child: SingleChildScrollView(
+                // 내용이 짧아도 당겨서 새로고침할 수 있게 함
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(
+                  top: CommonAppBar.topOffsetOf(context),
+                  bottom: bottomInset + _bottomPadding,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const MypageTitle(),
-                    const SizedBox(height: _gapTitleToProfile),
-                    const MypageProfileCard(
-                      nickname: _sampleNickname,
-                      accountLabel: _sampleAccountLabel,
-                    ),
-                    const SizedBox(height: _gapProfileToStats),
-                    const MypageStats(
-                      verifiedDayCount: _sampleVerifiedDayCount,
-                      weekVerifiedCount: _sampleWeekVerifiedCount,
-                      colorCount: _sampleColorCount,
-                      colorHexes: _sampleColorHexes,
-                    ),
-                    const SizedBox(height: _gapStatsToMenu),
-                    MypageMenuCard(
-                      onLogout: () => _onLogout(context, ref),
-                      onWithdraw: () => _onWithdraw(context),
+                    const CommonAppBar.logo(primary: false),
+                    const SizedBox(height: _gapLogoToTitle),
+                    Padding(
+                      padding: AppLayout.screenInsets,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const MypageTitle(),
+                          const SizedBox(height: _gapTitleToProfile),
+                          ...summary.when(
+                            data: (data) => [
+                              MypageProfileCard(
+                                nickname: data.nickname,
+                                accountLabel: data.isKakaoAccount
+                                    ? _kakaoAccountLabel
+                                    : null,
+                              ),
+                              const SizedBox(height: _gapProfileToStats),
+                              MypageStats(
+                                verifiedDayCount: data.verifiedDayCount,
+                                weekVerifiedCount: data.weekVerifiedCount,
+                                colorCount: data.colorCount,
+                                colorHexes: data.colorHexes,
+                              ),
+                            ],
+                            error: (_, _) => [
+                              MypageSummaryError(
+                                onRetry: () =>
+                                    ref.invalidate(mypageSummaryProvider),
+                              ),
+                            ],
+                            loading: () => const [MypageSummaryLoading()],
+                          ),
+                          const SizedBox(height: _gapStatsToMenu),
+                          MypageMenuCard(
+                            onLogout: () => _onLogout(context, ref),
+                            onWithdraw: () => _onWithdraw(context, ref),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+          if (isBusy) const MypageBusyOverlay(),
+        ],
       ),
     );
   }
