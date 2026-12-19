@@ -25,6 +25,7 @@ class CalendarDateGrid extends StatelessWidget {
     this.weekdayTextColor,
     this.dateTextColor,
     this.outsideMonthCellColor,
+    this.markBuilder,
     super.key,
   });
 
@@ -50,6 +51,9 @@ class CalendarDateGrid extends StatelessWidget {
   final Color? weekdayTextColor;
   final Color? dateTextColor;
   final Color? outsideMonthCellColor;
+
+  /// 날짜 칸 위에 겹쳐 그릴 표시 (붓자국 등). null을 돌려주면 아무것도 안 그림
+  final Widget? Function(DateTime date)? markBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +125,7 @@ class CalendarDateGrid extends StatelessWidget {
                 dateLineHeight: dateLineHeight,
                 dateTextColor: dateTextColor,
                 outsideMonthCellColor: outsideMonthCellColor,
+                mark: isInMonth ? markBuilder?.call(date) : null,
               );
             },
           ),
@@ -149,6 +154,7 @@ class _CalendarDayCell extends StatelessWidget {
     required this.dateLineHeight,
     required this.dateTextColor,
     required this.outsideMonthCellColor,
+    this.mark,
   });
 
   final DateTime date;
@@ -162,9 +168,11 @@ class _CalendarDayCell extends StatelessWidget {
   final double dateLineHeight;
   final Color? dateTextColor;
   final Color? outsideMonthCellColor;
+  final Widget? mark;
 
   @override
   Widget build(BuildContext context) {
+    final mark = this.mark;
     final borderColor = isSelected
         ? const Color(0xFFCC5555)
         : isToday
@@ -189,6 +197,7 @@ class _CalendarDayCell extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              if (mark != null) Positioned.fill(child: mark),
               Positioned(
                 left: 5.4,
                 top: 5.4,
