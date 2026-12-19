@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
@@ -13,6 +14,7 @@ Future<void> showCollectionPhotoModal(
   required String colorHex,
   required Future<List<String>> Function() loadPhotos,
   ValueChanged<int>? onDelete,
+  VoidCallback? onViewColor,
 }) {
   return showModal(
     context,
@@ -22,6 +24,7 @@ Future<void> showCollectionPhotoModal(
       colorHex: colorHex,
       loadPhotos: loadPhotos,
       onDelete: onDelete,
+      onViewColor: onViewColor,
     ),
   );
 }
@@ -34,6 +37,7 @@ class CollectionPhotoModal extends StatefulWidget {
     required this.colorHex,
     required this.loadPhotos,
     this.onDelete,
+    this.onViewColor,
   });
 
   final DateTime date;
@@ -45,6 +49,9 @@ class CollectionPhotoModal extends StatefulWidget {
 
   /// 지금 보고 있는 사진의 index를 넘겨준다. null이면 삭제 버튼을 숨긴다.
   final ValueChanged<int>? onDelete;
+
+  /// 사진을 삭제한 날에 보이는 "도감에서 색 보기". null이면 숨긴다.
+  final VoidCallback? onViewColor;
 
   @override
   State<CollectionPhotoModal> createState() => _CollectionPhotoModalState();
@@ -92,6 +99,8 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
     _load();
   }
 
+  bool get _isDeleted => !_isLoading && !_hasError && _imageUrls.isEmpty;
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -119,6 +128,8 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
       );
     }
     if (_hasError) return _PhotoError(onRetry: _retry);
+    // 인증한 날인데 사진이 없으면 삭제한 날
+    if (count == 0) return const _PhotoDeleted();
 
     return Stack(
       children: [
@@ -215,6 +226,28 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
             ),
           ),
         ],
+        if (widget.onViewColor != null && _isDeleted) ...[
+          const SizedBox(height: AppLayout.gap12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: widget.onViewColor,
+              style: TextButton.styleFrom(foregroundColor: AppColors.textBody),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('도감에서 색 보기', style: AppTextStyles.bodyS),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 16,
+                    color: AppColors.iconDefault,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -299,6 +332,43 @@ class _PhotoError extends StatelessWidget {
               ),
               icon: const Icon(Icons.refresh, size: 16),
               label: const Text('다시 시도', style: AppTextStyles.bodySStrong),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 사진을 삭제한 날 사진 칸에 보여주는 안내
+class _PhotoDeleted extends StatelessWidget {
+  const _PhotoDeleted();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppLayout.gap16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(
+              'assets/icons/photo.svg',
+              width: 40,
+              height: 40,
+              excludeFromSemantics: true,
+            ),
+            const SizedBox(height: AppLayout.gap12),
+            const Text(
+              '사진을 삭제한 날이에요',
+              style: AppTextStyles.bodyMStrong,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '그날 모은 색은 도감에 남아 있어요',
+              style: AppTextStyles.captionM.copyWith(color: AppColors.gray400),
+              textAlign: TextAlign.center,
             ),
           ],
         ),
