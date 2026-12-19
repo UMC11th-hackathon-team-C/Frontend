@@ -6,6 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../core/widgets/common_app_bar.dart';
 import '../../../../core/widgets/common_logo.dart';
+import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
@@ -79,6 +80,22 @@ class _LoginViewState extends ConsumerState<LoginView> {
     ref.read(loginProvider.notifier).login(loginId: id, password: password);
   }
 
+  // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
+  Future<void> _goAfterLogin() async {
+    var destination = '/color-draw/today';
+    try {
+      final todayDraw = await ref
+          .read(todayColorDrawRepositoryProvider)
+          .fetchTodayDraw();
+      if (todayDraw != null) destination = '/home';
+    } catch (_) {
+      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 함
+    }
+
+    if (!mounted) return;
+    context.go(destination);
+  }
+
   void _onKakaoLogin() {
     FocusScope.of(context).unfocus();
     ref.read(loginProvider.notifier).loginWithKakao();
@@ -94,12 +111,15 @@ class _LoginViewState extends ConsumerState<LoginView> {
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginProvider);
 
-    // 로그인에 성공하면 홈으로 (카카오 첫 가입은 닉네임 설정으로).
+    // 로그인에 성공하면 색 뽑기나 홈으로 (카카오 첫 가입은 닉네임 설정으로).
     // go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
     ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
       if (!isLoggedIn) return;
-      final needsNickname = ref.read(loginProvider).needsNickname;
-      context.go(needsNickname ? '/auth/nickname' : '/home');
+      if (ref.read(loginProvider).needsNickname) {
+        context.go('/auth/nickname');
+      } else {
+        _goAfterLogin();
+      }
     });
 
     ref.listen(loginProvider.select((s) => s.kakaoErrorMessage), (_, message) {
