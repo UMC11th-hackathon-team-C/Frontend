@@ -1,13 +1,169 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class LoginView extends StatelessWidget {
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_dimens.dart';
+import '../../../../core/widgets/common_app_bar.dart';
+import '../../../../core/widgets/common_logo.dart';
+import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import '../widgets/auth_character.dart';
+import '../widgets/auth_gradient_background.dart';
+import '../widgets/auth_greeting_chip.dart';
+import '../widgets/login/login_form.dart';
+import '../widgets/login/login_kakao_button.dart';
+import '../widgets/login/login_or_divider.dart';
+import '../widgets/login/login_sign_up_row.dart';
+import '../widgets/login/login_title.dart';
+import 'sign_up_view.dart';
+
+/// 로그인 화면.
+///
+/// 각 조각은 `widgets/`에 있고, 여기서는 위에서 아래로 순서와 간격만 잡음.
+/// 간격은 피그마(390 × 844) 기준. 화면이 짧거나 키보드가 올라오면
+/// 내용만 스크롤됨 (배경은 고정)
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
+
+  // 이 화면이 뜨자마자 보이는 이미지 전부
+  static const _imagePaths = [
+    AuthGradientBackground.loginImagePath,
+    AuthCharacter.imagePath,
+    CommonLogo.asset,
+    AuthGreetingChip.ballAsset,
+    LoginForm.idIconAsset,
+    LoginForm.passwordIconAsset,
+    LoginKakaoButton.iconAsset,
+  ];
+
+  /// 이 화면의 이미지를 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
+  /// 안 그러면 화면이 뜬 뒤에 이미지가 하나씩 늦게 나타나 깜빡여 보임
+  static Future<void> precacheImages(BuildContext context) {
+    return Future.wait([
+      for (final path in _imagePaths) precacheImage(AssetImage(path), context),
+    ]);
+  }
+
+  @override
+  ConsumerState<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends ConsumerState<LoginView> {
+  // 세로 간격 (위 조각의 아래 → 아래 조각의 위)
+  static const _gapLogoToChip = 18.0; // 상단 바가 64에서 끝나고 칩 top 82
+  static const _gapChipToTitle = 21.0; // 제목·부제 묶음 top 136
+  static const _gapTitleToCharacter = 28.0; // 캐릭터 top 258
+  static const _gapCharacterToForm = 28.0; // 입력칸 top 476
+  static const _gapFormToDivider = 19.0; // "또는" top 683
+  static const _gapDividerToKakao = 14.0; // 카카오 버튼 top 714
+  static const _gapKakaoToSignUp = 12.0;
+  static const _bottomPadding = 16.0;
+
+  bool _signUpImagesPrecached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_signUpImagesPrecached) return;
+    _signUpImagesPrecached = true;
+    // 회원가입 화면 이미지를 미리 올려 둠.
+    // 안 그러면 넘어갔을 때 배경과 캐릭터가 따로따로 늦게 뜸
+    precacheImage(
+      const AssetImage(AuthGradientBackground.signUpImagePath),
+      context,
+    );
+    precacheImage(const AssetImage(SignUpView.characterImagePath), context);
+  }
+
+  Future<void> _onLogin(String id, String password) async {
+    // TODO: 자체 로그인 API 연동. API 로그인 성공 후 아래 오늘 추첨 여부를 확인합니다.
+    // 현재는 로그인 화면 확인용이라 입력 후 바로 확인을 진행합니다.
+    var destination = 'todayColorDraw';
+    try {
+      final todayDraw = await ref
+          .read(todayColorDrawRepositoryProvider)
+          .fetchTodayDraw();
+      if (todayDraw != null) destination = 'home';
+    } catch (_) {
+      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 합니다.
+    }
+
+    if (!mounted) return;
+    // 홈에서 뒤로 가도 로그인 화면으로 돌아오지 않도록 교체합니다.
+    context.goNamed(destination);
+  }
+
+  void _onKakaoLogin() {
+    FocusScope.of(context).unfocus();
+    // TODO: 카카오 로그인 연동. 서버가 처음 온 사용자라고 할 때만 닉네임 설정으로 보냄.
+    // 지금은 화면 확인용으로 항상 닉네임 설정으로 이동
+    context.pushNamed('nickname');
+  }
+
+  void _onSignUp() {
+    FocusScope.of(context).unfocus();
+    // push로 쌓아서 회원가입에서 뒤로 가면 로그인으로 돌아옴
+    context.pushNamed('signup');
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text('로그인 화면'),
+    final safePadding = MediaQuery.paddingOf(context);
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    // 상단 바(로고)가 시작하는 높이. 상태바가 높은 기기에서는 그만큼 내려감
+    final topPadding = CommonAppBar.topOffsetOf(context);
+
+    return Scaffold(
+      backgroundColor: AppColors.bgScreen,
+      // 키보드가 올라와도 배경이 밀리거나 찌그러지지 않게 함.
+      // 대신 아래에서 내용 영역만 키보드 높이만큼 줄임
+      resizeToAvoidBottomInset: false,
+      body: GestureDetector(
+        // 빈 곳을 누르면 키보드를 내림
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: AuthGradientBackground(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: keyboardHeight),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(
+                top: topPadding,
+                bottom: _bottomPadding + safePadding.bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const CommonAppBar.logo(primary: false),
+                  const SizedBox(height: _gapLogoToChip),
+                  const Center(
+                    child: AuthGreetingChip(text: '오늘의 색이 기다리고 있어요'),
+                  ),
+                  const SizedBox(height: _gapChipToTitle),
+                  const LoginTitle(),
+                  const SizedBox(height: _gapTitleToCharacter),
+                  const Center(child: AuthCharacter()),
+                  const SizedBox(height: _gapCharacterToForm),
+                  // 여기부터는 좌우 여백 20 안에 들어감
+                  Padding(
+                    padding: AppLayout.screenInsets,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        LoginForm(onSubmit: _onLogin),
+                        const SizedBox(height: _gapFormToDivider),
+                        const LoginOrDivider(),
+                        const SizedBox(height: _gapDividerToKakao),
+                        LoginKakaoButton(onPressed: _onKakaoLogin),
+                        const SizedBox(height: _gapKakaoToSignUp),
+                        LoginSignUpRow(onTap: _onSignUp),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

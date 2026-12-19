@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/features/auth/presentation/views/login_view.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_character.dart';
-import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
 /// 스플래시 화면 (초안).
 ///
 /// 네이티브 스플래시(가운데 로고)와 같은 모습으로 시작해서
 /// 로고가 내려가고 캐릭터 → 색 번짐 → 별 → 문구 순으로 나타남.
-/// 연출이 끝나면 잠깐 머문 뒤 홈으로 넘어감
-class SplashView extends ConsumerStatefulWidget {
+/// 연출이 끝나면 잠깐 머문 뒤 로그인으로 넘어감
+class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
   @override
-  ConsumerState<SplashView> createState() => _SplashViewState();
+  State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends ConsumerState<SplashView>
+class _SplashViewState extends State<SplashView>
     with SingleTickerProviderStateMixin {
-  static const _characterAsset = 'assets/images/character.png';
+  static const _characterAsset = 'assets/images/splash_character.png';
   static const _logoAsset = 'assets/images/logo.png';
 
   // 전체 연출 길이
@@ -108,23 +107,18 @@ class _SplashViewState extends ConsumerState<SplashView>
     await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
     if (!mounted) return;
 
+    // 로그인 화면 이미지를 연출이 도는 동안 미리 올려 둠.
+    // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
+    final loginImages = LoginView.precacheImages(context);
+
     if (!reduceMotion) await _controller.forward();
     await Future<void>.delayed(_holdDuration);
+    await loginImages;
     if (!mounted) return;
 
-    // 로그인 화면 개발 전에는 스플래시 다음에 오늘 뽑기 여부에 따라 이동합니다.
-    // 로그인 연동 후에는 로그인 성공 뒤 이 분기 로직을 이어서 사용합니다.
-    var destination = 'todayColorDraw';
-    try {
-      final todayDraw = await ref
-          .read(todayColorDrawRepositoryProvider)
-          .fetchTodayDraw();
-      if (todayDraw != null) destination = 'home';
-    } catch (_) {
-      // 저장소 조회 실패 시 추첨 화면에서 다시 확인할 수 있게 합니다.
-    }
-
-    if (mounted) context.goNamed(destination);
+    // go로 바꿔 끼워서 로그인에서 뒤로 가도 스플래시로 안 돌아옴
+    // TODO: 토큰 확인 결과에 따라 홈/로그인으로 나눔. 지금은 항상 로그인
+    context.goNamed('login');
   }
 
   @override
