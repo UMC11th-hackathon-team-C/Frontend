@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/error/app_exception.dart';
+import 'package:team_c_app/core/storage/login_method_storage.dart';
 import 'package:team_c_app/core/storage/token_storage.dart';
 
 import '../../domain/entities/auth_token_entity.dart';
@@ -19,16 +20,25 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ref.watch(authRemoteDataSourceProvider),
     ref.watch(kakaoAuthDataSourceProvider),
     ref.watch(tokenStorageProvider),
+    ref.watch(loginMethodStorageProvider),
   );
 });
 
 /// DataSource 호출 → 토큰 저장 → Entity 반환
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._remote, this._kakao, this._tokenStorage);
+  AuthRepositoryImpl(
+    this._remote,
+    this._kakao,
+    this._tokenStorage,
+    this._loginMethodStorage,
+  );
 
   final AuthRemoteDataSource _remote;
   final KakaoAuthDataSource _kakao;
   final TokenStorage _tokenStorage;
+  final LoginMethodStorage _loginMethodStorage;
+
+  static const _logoutTimeout = Duration(seconds: 3);
 
   @override
   Future<AuthTokenEntity> login({
@@ -38,7 +48,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final dto = await _remote.login(
       LoginRequestDto(loginId: loginId, password: password),
     );
-    return _saveAndConvert(dto);
+    return _saveAndConvert(dto, LoginMethod.local);
   }
 
   @override
@@ -54,7 +64,7 @@ class AuthRepositoryImpl implements AuthRepository {
         nickname: nickname,
       ),
     );
-    return _saveAndConvert(dto);
+    return _saveAndConvert(dto, LoginMethod.local);
   }
 
   @override
@@ -66,7 +76,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final dto = await _remote.kakaoLogin(
       KakaoLoginRequestDto(kakaoAccessToken: kakaoAccessToken),
     );
-    return _saveAndConvert(dto);
+    return _saveAndConvert(dto, LoginMethod.kakao);
   }
 
   @override
@@ -106,18 +116,68 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    // 우리 토큰부터 지워서 카카오 쪽이 실패해도 로그아웃은 되게 함
-    await _tokenStorage.clear();
+    final refreshToken = await _readRefreshToken();
+
+    // 우리 토큰부터 지워서 서버·카카오 쪽이 실패해도 로그아웃은 되게 함
+    await _clearLocal();
+
+    if (refreshToken != null) {
+      try {
+        await _remote.logout(refreshToken).timeout(_logoutTimeout);
+      } catch (_) {
+        // 서버 세션 폐기에 실패해도 앱에서는 이미 로그아웃됨
+      }
+    }
     await _kakao.logout();
   }
 
-  Future<AuthTokenEntity> _saveAndConvert(AuthTokenDto dto) async {
+  @override
+  Future<void> withdraw() async {
+    await _remote.withdraw();
+
+    // 서버에서 계정이 지워진 뒤라 기기에 남은 것만 정리
+    await _clearLocal();
+    await _kakao.logout();
+  }
+
+  Future<void> _clearLocal() async {
+    await _tokenStorage.clear();
+    await _loginMethodStorage.clear();
+  }
+
+  // 저장 실패 뒤 정리용. 지우는 것까지 실패해도 원래 오류를 그대로 알림
+  Future<void> _discardTokens() async {
     try {
-      await _tokenStorage.save(accessToken: dto.accessToken);
+      await _tokenStorage.clear();
     } on PlatformException {
+      // 더 할 수 있는 게 없음
+    }
+  }
+
+  Future<String?> _readRefreshToken() async {
+    try {
+      return await _tokenStorage.readRefreshToken();
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  Future<AuthTokenEntity> _saveAndConvert(
+    AuthTokenDto dto,
+    LoginMethod method,
+  ) async {
+    try {
+      await _tokenStorage.save(
+        accessToken: dto.accessToken,
+        refreshToken: dto.refreshToken,
+      );
+    } on PlatformException {
+      // 한쪽 토큰만 저장된 채 남으면 다음 실행 때 로그인된 걸로 보임
+      await _discardTokens();
       // 보안 저장소 오류도 ViewModel이 처리하는 타입으로 바꿈
       throw const UnknownException();
     }
+    await _loginMethodStorage.save(method);
     return dto.toEntity();
   }
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
+import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_book_info/reservation_color_label.dart';
 
 class ColorBookInfoBanner extends StatelessWidget {
@@ -107,21 +108,28 @@ class ColorBookInfoBanner extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: const BoxDecoration(
-              color: AppColors.bgSubtle,
-              borderRadius: AppRadius.button,
-            ),
-            child: Text(
-              '조합까지 색 $remaining개 남았어요',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyM.copyWith(
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ),
+          remaining == 0
+              ? CommonButton(
+                  text: '✦ 색 조합하기',
+                  onPressed: () => context.pushNamed('colorMixing'),
+                  height: 48,
+                  width: double.infinity,
+                )
+              : Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: const BoxDecoration(
+                    color: AppColors.bgSubtle,
+                    borderRadius: AppRadius.button,
+                  ),
+                  child: Text(
+                    '조합까지 색 $remaining개 남았어요',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyM.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ),
           if (color != null) ReservationColorLabel(colorName: color),
         ],
       ),
