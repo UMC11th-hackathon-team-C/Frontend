@@ -25,11 +25,11 @@ class MypageRepositoryImpl implements MypageRepository {
   Future<MypageSummaryEntity> getSummary() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    // 이번 주 월요일
+    // 이번 주 일요일 (한 주는 일~토). weekday는 월 1 … 일 7
     final weekStart = DateTime(
       today.year,
       today.month,
-      today.day - (today.weekday - DateTime.monday),
+      today.day - today.weekday % DateTime.daysPerWeek,
     );
 
     // 주가 두 달에 걸치면 지난달 기록도 필요함

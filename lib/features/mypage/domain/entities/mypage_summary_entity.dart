@@ -16,7 +16,7 @@ class MypageSummaryEntity {
   /// 지금까지 인증한 날 수
   final int verifiedDayCount;
 
-  /// 이번 주(월~일)에 인증한 날 수
+  /// 이번 주(일~토)에 인증한 날 수
   final int weekVerifiedCount;
 
   /// 모은 색 개수 (중복 제외)
