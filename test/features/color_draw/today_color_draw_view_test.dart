@@ -2,10 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/app/app.dart';
 import 'package:team_c_app/app/router/app_router.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
+import 'package:team_c_app/features/color_draw/domain/repositories/today_color_draw_repository.dart';
+import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
 void main() {
   testWidgets('색 뽑기가 끝나면 오늘의 색 결과와 홈 이동 버튼을 보여준다', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
     appRouter.go('/color-draw/today');
     await tester.pumpAndSettle();
 
@@ -33,4 +45,49 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
   });
+
+  testWidgets('오늘 이미 뽑은 기록이 있으면 뽑기 화면 대신 홈으로 이동한다', (
+    WidgetTester tester,
+  ) async {
+    final today = DateTime.now();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(
+              existingDraw: TodayColorDrawEntity(
+                drawDate: DateTime(today.year, today.month, today.day),
+                colorName: '빨강',
+                colorHexCode: '#FFA8A0',
+              ),
+            ),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(find.text('레버 당기기'), findsNothing);
+  });
+}
+
+class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
+  _FakeTodayColorDrawRepository({this.existingDraw});
+
+  final TodayColorDrawEntity? existingDraw;
+
+  @override
+  Future<TodayColorDrawEntity?> fetchTodayDraw() async => existingDraw;
+
+  @override
+  Future<TodayColorDrawEntity> drawTodayColor() async =>
+      existingDraw ??
+      TodayColorDrawEntity(
+        drawDate: DateTime.now(),
+        colorName: '빨강',
+        colorHexCode: '#FFA8A0',
+      );
 }

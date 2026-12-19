@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
@@ -8,8 +9,8 @@ import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
-import 'package:team_c_app/features/color_draw/data/repositories/today_color_draw_repository_impl.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
+import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
 const _reelHeight = 364.5;
 const _reelViewportHeight = 156.0;
@@ -61,19 +62,20 @@ const _reelAssets = [
 ];
 
 /// 오늘의 색 뽑기 화면입니다. 버튼을 누르면 세 회전띠가 회전합니다.
-class TodayColorDrawView extends StatefulWidget {
+class TodayColorDrawView extends ConsumerStatefulWidget {
   const TodayColorDrawView({super.key});
 
   @override
-  State<TodayColorDrawView> createState() => _TodayColorDrawViewState();
+  ConsumerState<TodayColorDrawView> createState() => _TodayColorDrawViewState();
 }
 
-class _TodayColorDrawViewState extends State<TodayColorDrawView>
+class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     with TickerProviderStateMixin {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
 
-  final _repository = TodayColorDrawRepositoryImpl();
+  late final _repository = ref.read(todayColorDrawRepositoryProvider);
   late final List<AnimationController> _reelControllers;
+  bool _isCheckingTodayDraw = true;
   bool _hasStopped = false;
   bool _isDrawing = false;
   bool _reduceMotion = false;
@@ -89,6 +91,23 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
         duration: _reelSpinDurations[index],
       ),
     );
+    _loadTodayDraw();
+  }
+
+  Future<void> _loadTodayDraw() async {
+    try {
+      final existingDraw = await _repository.fetchTodayDraw();
+      if (!mounted) return;
+
+      if (existingDraw != null) {
+        context.go('/home');
+        return;
+      }
+    } catch (_) {
+      // 임시 저장소에 문제가 있어도 뽑기 화면을 열어 재시도할 수 있게 합니다.
+    }
+
+    if (mounted) setState(() => _isCheckingTodayDraw = false);
   }
 
   @override
@@ -181,6 +200,13 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
 
   @override
   Widget build(BuildContext context) {
+    if (_isCheckingTodayDraw) {
+      return const Scaffold(
+        backgroundColor: AppColors.bgScreen,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final now = DateTime.now();
     final dateLabel = '${now.month}월 ${now.day}일 ${_weekdays[now.weekday - 1]}';
     final result = _drawResult;

@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_character.dart';
+import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
 /// 스플래시 화면 (초안).
 ///
 /// 네이티브 스플래시(가운데 로고)와 같은 모습으로 시작해서
 /// 로고가 내려가고 캐릭터 → 색 번짐 → 별 → 문구 순으로 나타남.
 /// 연출이 끝나면 잠깐 머문 뒤 홈으로 넘어감
-class SplashView extends StatefulWidget {
+class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
 
   @override
-  State<SplashView> createState() => _SplashViewState();
+  ConsumerState<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView>
+class _SplashViewState extends ConsumerState<SplashView>
     with SingleTickerProviderStateMixin {
   static const _characterAsset = 'assets/images/character.png';
   static const _logoAsset = 'assets/images/logo.png';
@@ -110,9 +112,19 @@ class _SplashViewState extends State<SplashView>
     await Future<void>.delayed(_holdDuration);
     if (!mounted) return;
 
-    // 로그인 화면 개발 전에는 스플래시 다음에 오늘의 색 뽑기를 미리 보여줍니다.
-    // 로그인 연동 후에는 로그인 성공 뒤 오늘 뽑기 여부에 따라 뽑기 화면/홈으로 분기합니다.
-    context.goNamed('todayColorDraw');
+    // 로그인 화면 개발 전에는 스플래시 다음에 오늘 뽑기 여부에 따라 이동합니다.
+    // 로그인 연동 후에는 로그인 성공 뒤 이 분기 로직을 이어서 사용합니다.
+    var destination = 'todayColorDraw';
+    try {
+      final todayDraw = await ref
+          .read(todayColorDrawRepositoryProvider)
+          .fetchTodayDraw();
+      if (todayDraw != null) destination = 'home';
+    } catch (_) {
+      // 저장소 조회 실패 시 추첨 화면에서 다시 확인할 수 있게 합니다.
+    }
+
+    if (mounted) context.goNamed(destination);
   }
 
   @override
