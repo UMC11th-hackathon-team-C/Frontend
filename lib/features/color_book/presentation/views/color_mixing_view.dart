@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
@@ -49,8 +50,12 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
             // shortcut: 결과 색은 서버(POST /api/colors/mix)가 정한다. API 연결 전까지 두 색의 중간색으로 대신함
             resultColor: Color.lerp(first, second, .5)!,
             resultName: '새로운 색',
-            // shortcut: 저장 여부를 서버에 보내지 않고 조합 화면으로 돌아가기만 함, API 연결 시 saveToCollection으로 전달
-            onSaveDecision: (_) => Navigator.of(routeContext).pop(),
+            // shortcut: 저장 여부를 서버에 보내지 않고 화면 이동만 함, API 연결 시 saveToCollection으로 전달
+            onSaveDecision: (save) {
+              Navigator.of(routeContext).pop();
+              // 저장하면 도감으로, 저장하지 않으면 조합 화면에 남는다
+              if (save && mounted) context.goNamed('colorBook');
+            },
           ),
         ),
       ),

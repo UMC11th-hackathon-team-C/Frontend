@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/features/color_book/presentation/routes/color_book_routes.dart';
+import 'package:team_c_app/features/color_book/presentation/views/color_book_view.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_mixing_view.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing_animation.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
@@ -101,5 +104,34 @@ void main() {
 
     expect(find.byType(ColorMixingAnimation), findsNothing);
     expect(find.byType(ColorMixingView), findsOneWidget);
+  });
+
+  testWidgets('연출 뒤 도감에 저장하기를 누르면 도감 화면으로 돌아간다', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/color-book/mixing',
+      routes: colorBookRoutes,
+    );
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+    await tester.tap(find.text('조합하기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('도감에 저장하기'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ColorMixingAnimation), findsNothing);
+    expect(find.byType(ColorMixingView), findsNothing);
+    expect(find.byType(ColorBookView), findsOneWidget);
   });
 }
