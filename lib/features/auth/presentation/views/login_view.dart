@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../core/widgets/common_app_bar.dart';
 import '../../../../core/widgets/common_logo.dart';
+import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/auth_greeting_chip.dart';
@@ -20,7 +22,7 @@ import 'sign_up_view.dart';
 /// 각 조각은 `widgets/`에 있고, 여기서는 위에서 아래로 순서와 간격만 잡음.
 /// 간격은 피그마(390 × 844) 기준. 화면이 짧거나 키보드가 올라오면
 /// 내용만 스크롤됨 (배경은 고정)
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
   // 이 화면이 뜨자마자 보이는 이미지 전부
@@ -43,10 +45,10 @@ class LoginView extends StatefulWidget {
   }
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends ConsumerState<LoginView> {
   // 세로 간격 (위 조각의 아래 → 아래 조각의 위)
   static const _gapLogoToChip = 18.0; // 상단 바가 64에서 끝나고 칩 top 82
   static const _gapChipToTitle = 21.0; // 제목·부제 묶음 top 136
@@ -74,10 +76,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   void _onLogin(String id, String password) {
-    // TODO: 자체 로그인 API 연동. 지금은 검사 없이 바로 홈으로 보냄.
-    // API가 붙으면 로그인에 성공했을 때만 이동하게 바꿈
-    // go로 갈아 끼워서 홈에서 뒤로 가도 로그인으로 안 돌아옴
-    context.goNamed('home');
+    ref.read(loginProvider.notifier).login(loginId: id, password: password);
   }
 
   void _onKakaoLogin() {
@@ -95,6 +94,13 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
+    final loginState = ref.watch(loginProvider);
+
+    // 로그인에 성공하면 홈으로. go로 갈아 끼워서 뒤로 가도 로그인으로 안 돌아옴
+    ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
+      if (isLoggedIn) context.goNamed('home');
+    });
+
     final safePadding = MediaQuery.paddingOf(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     // 상단 바(로고)가 시작하는 높이. 상태바가 높은 기기에서는 그만큼 내려감
@@ -136,7 +142,12 @@ class _LoginViewState extends State<LoginView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        LoginForm(onSubmit: _onLogin),
+                        LoginForm(
+                          onSubmit: _onLogin,
+                          onEdited: ref.read(loginProvider.notifier).clearError,
+                          isLoading: loginState.isLoading,
+                          errorMessage: loginState.errorMessage,
+                        ),
                         const SizedBox(height: _gapFormToDivider),
                         const LoginOrDivider(),
                         const SizedBox(height: _gapDividerToKakao),

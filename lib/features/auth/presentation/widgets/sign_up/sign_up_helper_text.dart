@@ -33,9 +33,8 @@ class SignUpHelperText extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = AppTextStyles.captionL.copyWith(color: color);
     // 글자가 두 줄로 넘어가도 점은 첫 줄 가운데에 오게 함 (글자 크기 설정도 반영)
-    final lineHeight = MediaQuery.textScalerOf(
-      context,
-    ).scale(style.fontSize! * style.height!);
+    final lineHeight = MediaQuery.textScalerOf(context)
+        .scale(style.fontSize! * style.height!);
 
     return Row(
       mainAxisSize: MainAxisSize.min,

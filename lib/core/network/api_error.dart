@@ -28,7 +28,7 @@ AppException _fromResponse(Response<dynamic>? response) {
   final statusCode = response?.statusCode;
   final data = response?.data;
 
-  // TODO: 서버 오류 응답 형태를 명세로 확인. 지금은 { code, message }로 가정
+  // 오류 응답: { isSuccess: false, code, message, result: null }
   String? code;
   String? message;
   if (data is Map<String, dynamic>) {
