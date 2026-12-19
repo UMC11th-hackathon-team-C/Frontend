@@ -43,7 +43,8 @@ class MypageView extends ConsumerWidget {
 
   Future<void> _onRefresh(WidgetRef ref) async {
     try {
-      await ref.refresh(mypageSummaryProvider.future);
+      ref.invalidate(mypageSummaryProvider);
+      await ref.read(mypageSummaryProvider.future);
     } catch (_) {
       // 실패 화면은 summary 상태가 그려 줌
     }
