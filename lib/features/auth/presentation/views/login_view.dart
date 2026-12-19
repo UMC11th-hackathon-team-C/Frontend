@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../core/widgets/common_app_bar.dart';
 import '../../../../core/widgets/common_logo.dart';
+import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/auth_greeting_chip.dart';
@@ -20,7 +22,7 @@ import 'sign_up_view.dart';
 /// 각 조각은 `widgets/`에 있고, 여기서는 위에서 아래로 순서와 간격만 잡음.
 /// 간격은 피그마(390 × 844) 기준. 화면이 짧거나 키보드가 올라오면
 /// 내용만 스크롤됨 (배경은 고정)
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
   // 이 화면이 뜨자마자 보이는 이미지 전부
@@ -43,10 +45,10 @@ class LoginView extends StatefulWidget {
   }
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends ConsumerState<LoginView> {
   // 세로 간격 (위 조각의 아래 → 아래 조각의 위)
   static const _gapLogoToChip = 18.0; // 상단 바가 64에서 끝나고 칩 top 82
   static const _gapChipToTitle = 21.0; // 제목·부제 묶음 top 136
@@ -73,11 +75,22 @@ class _LoginViewState extends State<LoginView> {
     precacheImage(const AssetImage(SignUpView.characterImagePath), context);
   }
 
-  void _onLogin(String id, String password) {
-    // TODO: 자체 로그인 API 연동. 지금은 검사 없이 바로 홈으로 보냄.
-    // API가 붙으면 로그인에 성공했을 때만 이동하게 바꿈
-    // go로 갈아 끼워서 홈에서 뒤로 가도 로그인으로 안 돌아옴
-    context.goNamed('home');
+  Future<void> _onLogin(String id, String password) async {
+    // TODO: 자체 로그인 API 연동. API 로그인 성공 후 아래 오늘 추첨 여부를 확인합니다.
+    // 현재는 로그인 화면 확인용이라 입력 후 바로 확인을 진행합니다.
+    var destination = 'todayColorDraw';
+    try {
+      final todayDraw = await ref
+          .read(todayColorDrawRepositoryProvider)
+          .fetchTodayDraw();
+      if (todayDraw != null) destination = 'home';
+    } catch (_) {
+      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 합니다.
+    }
+
+    if (!mounted) return;
+    // 홈에서 뒤로 가도 로그인 화면으로 돌아오지 않도록 교체합니다.
+    context.goNamed(destination);
   }
 
   void _onKakaoLogin() {
