@@ -43,8 +43,9 @@ class TokenStorage {
   /// 로그아웃하거나 토큰이 만료됐을 때 지움
   Future<void> clear() async {
     await _storage.delete(key: _accessTokenKey);
-    await _storage.delete(key: _refreshTokenKey);
+    // 리프레시 토큰 삭제가 실패해도 지운 액세스 토큰이 캐시에 남지 않게 먼저 비움
     _accessToken = null;
     _loaded = true;
+    await _storage.delete(key: _refreshTokenKey);
   }
 }
