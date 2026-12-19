@@ -36,6 +36,9 @@ class TokenStorage {
     await _storage.write(key: _accessTokenKey, value: accessToken);
     if (refreshToken != null) {
       await _storage.write(key: _refreshTokenKey, value: refreshToken);
+    } else {
+      // 이전 로그인의 리프레시 토큰이 새 세션에 섞이지 않게 지움
+      await _storage.delete(key: _refreshTokenKey);
     }
     _accessToken = accessToken;
     _loaded = true;
