@@ -84,9 +84,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<bool> isLoggedIn() => _tokenStorage.hasToken();
-
-  @override
   Future<SessionStatus> checkSession() async {
     if (!await _tokenStorage.hasToken()) return SessionStatus.loggedOut;
 

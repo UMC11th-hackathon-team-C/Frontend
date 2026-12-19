@@ -1,6 +1,4 @@
-/// 가입 입력 조건. 백엔드 검증 기준과 같아야 함.
-// TODO: 아이디를 영문·숫자 4~20자로 바꾸는 안을 백엔드와 협의 중
-// (백엔드 현재 기준은 4~50자, 기호 _ . - 허용)
+/// 가입 입력 조건. 백엔드 검증 기준과 같아야 함
 abstract final class SignUpRules {
   static const idMinLength = 4;
   static const idMaxLength = 20;
