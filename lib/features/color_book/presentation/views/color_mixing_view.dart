@@ -156,6 +156,9 @@ class _MixingFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 조합 기회가 없으면 서버가 거절하므로(COLOR401) 두 칸이 차도 끈다
+    final disabled = !canMix || availableMixCount == 0;
+
     return Column(
       children: [
         DecoratedBox(
@@ -170,16 +173,22 @@ class _MixingFooter extends StatelessWidget {
         ),
         SizedBox(height: 19),
         CommonButton(
-          // 조합 기회가 없으면 서버가 거절하므로(COLOR401) 두 칸이 차도 끈다
-          disabled: !canMix || availableMixCount == 0,
+          disabled: disabled,
           text: '조합하기',
           onPressed: onMix,
           width: double.infinity,
         ),
         SizedBox(height: 8),
-        Text(
-          '두 개의 색을 고르면 버튼이 커져요',
-          style: AppTextStyles.captionM.copyWith(fontWeight: FontWeight.w400),
+        // 버튼이 켜지면 안내를 숨긴다. 자리는 남겨서 위 그리드와 버튼이 움직이지 않게 함
+        Visibility(
+          visible: disabled,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Text(
+            '두 개의 색을 고르면 버튼이 커져요',
+            style: AppTextStyles.captionM.copyWith(fontWeight: FontWeight.w400),
+          ),
         ),
       ],
     );

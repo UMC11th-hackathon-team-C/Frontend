@@ -38,6 +38,16 @@ void main() {
   bool buttonDisabled(WidgetTester tester) =>
       tester.widget<CommonButton>(find.byType(CommonButton)).disabled;
 
+  /// 버튼 아래 '두 개의 색을 고르면…' 안내가 보이는지 (자리는 항상 유지됨)
+  bool hintVisible(WidgetTester tester) => tester
+      .widget<Visibility>(
+        find.ancestor(
+          of: find.text('두 개의 색을 고르면 버튼이 커져요'),
+          matching: find.byType(Visibility),
+        ),
+      )
+      .visible;
+
   Future<void> pumpView(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -57,6 +67,7 @@ void main() {
 
     expect(slots(tester), [null, null]);
     expect(buttonDisabled(tester), isTrue);
+    expect(hintVisible(tester), isTrue);
 
     await tester.tap(grid.at(0));
     await tester.pump();
@@ -67,6 +78,7 @@ void main() {
     await tester.pump();
     expect(slots(tester), [a, b]);
     expect(buttonDisabled(tester), isFalse);
+    expect(hintVisible(tester), isFalse);
 
     // 꽉 찼을 때 세 번째 색은 무시
     await tester.tap(grid.at(2));
