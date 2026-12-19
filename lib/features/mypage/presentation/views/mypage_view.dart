@@ -11,6 +11,7 @@ import '../widgets/mypage_menu_card.dart';
 import '../widgets/mypage_profile_card.dart';
 import '../widgets/mypage_stats.dart';
 import '../widgets/mypage_title.dart';
+import '../widgets/mypage_withdraw_modal.dart';
 
 /// 마이페이지 화면. 조각은 `widgets/`에 있고 여기서는 순서와 간격만 잡음.
 /// 간격은 피그마(390 × 844) 기준
@@ -49,8 +50,11 @@ class MypageView extends ConsumerWidget {
     context.go('/auth/login');
   }
 
-  // TODO: 탈퇴 확인 모달 + 탈퇴 API 연결
-  void _onWithdraw() {}
+  Future<void> _onWithdraw(BuildContext context) async {
+    final confirmed = await showWithdrawModal(context);
+    if (!confirmed) return;
+    // TODO: 탈퇴 API 호출 후 로그인 화면으로 이동
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,7 +94,7 @@ class MypageView extends ConsumerWidget {
                     const SizedBox(height: _gapStatsToMenu),
                     MypageMenuCard(
                       onLogout: () => _onLogout(context, ref),
-                      onWithdraw: _onWithdraw,
+                      onWithdraw: () => _onWithdraw(context),
                     ),
                   ],
                 ),
