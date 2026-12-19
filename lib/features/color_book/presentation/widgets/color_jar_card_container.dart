@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/empty_jar_card.dart';
+import 'package:go_router/go_router.dart';
 
 class ColorJarCardContainer extends StatelessWidget {
   const ColorJarCardContainer({super.key, required this.colors});
@@ -21,9 +22,9 @@ class ColorJarCardContainer extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index == colors.length) return const EmptyJarCard();
         final color = colors[index];
-        return ColorJarCard(
-          colorHex: color.hexCode,
-          type: color.type,
+        return GestureDetector(
+          onTap: () => context.push('/color-book/${color.userColorId}'),
+          child: ColorJarCard(colorHex: color.hexCode, type: color.type),
         );
       },
     );
