@@ -1,4 +1,5 @@
 import '../entities/auth_token_entity.dart';
+import '../entities/session_status.dart';
 
 /// 인증 기능 목록. 구현은 `AuthRepositoryImpl`
 ///
@@ -26,6 +27,9 @@ abstract interface class AuthRepository {
 
   /// 저장된 토큰이 있는지
   Future<bool> isLoggedIn();
+
+  /// 저장된 토큰이 아직 유효한지 서버에 확인함 (자동 로그인)
+  Future<SessionStatus> checkSession();
 
   Future<void> logout();
 }

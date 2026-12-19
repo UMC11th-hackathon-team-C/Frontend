@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/features/auth/domain/entities/session_status.dart';
+import 'package:team_c_app/features/auth/presentation/view_models/splash_view_model.dart';
 import 'package:team_c_app/features/auth/presentation/views/login_view.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
 import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_background.dart';
@@ -11,15 +14,15 @@ import 'package:team_c_app/features/auth/presentation/widgets/splash/splash_char
 ///
 /// 네이티브 스플래시(가운데 로고)와 같은 모습으로 시작해서
 /// 로고가 내려가고 캐릭터 → 색 번짐 → 별 → 문구 순으로 나타남.
-/// 연출이 끝나면 잠깐 머문 뒤 로그인으로 넘어감
-class SplashView extends StatefulWidget {
+/// 연출이 끝나면 잠깐 머문 뒤 로그인 상태에 따라 홈·닉네임 설정·로그인으로 넘어감
+class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
 
   @override
-  State<SplashView> createState() => _SplashViewState();
+  ConsumerState<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView>
+class _SplashViewState extends ConsumerState<SplashView>
     with SingleTickerProviderStateMixin {
   static const _characterAsset = 'assets/images/splash_character.png';
   static const _logoAsset = 'assets/images/logo.png';
@@ -111,14 +114,24 @@ class _SplashViewState extends State<SplashView>
     // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
     final loginImages = LoginView.precacheImages(context);
 
+    // 자동 로그인 확인도 연출과 같이 진행
+    final session = ref.read(splashProvider.notifier).checkSession();
+
     if (!reduceMotion) await _controller.forward();
     await Future<void>.delayed(_holdDuration);
     await loginImages;
+    final status = await session;
     if (!mounted) return;
 
-    // go로 바꿔 끼워서 로그인에서 뒤로 가도 스플래시로 안 돌아옴
-    // TODO: 토큰 확인 결과에 따라 홈/로그인으로 나눔. 지금은 항상 로그인
-    context.goNamed('login');
+    // go로 바꿔 끼워서 뒤로 가도 스플래시로 안 돌아옴
+    switch (status) {
+      case SessionStatus.loggedIn:
+        context.goNamed('home');
+      case SessionStatus.needsNickname:
+        context.goNamed('nickname');
+      case SessionStatus.loggedOut:
+        context.goNamed('login');
+    }
   }
 
   @override

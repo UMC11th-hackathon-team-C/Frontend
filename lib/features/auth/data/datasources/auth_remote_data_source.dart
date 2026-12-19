@@ -7,6 +7,7 @@ import 'package:team_c_app/core/network/auth_interceptor.dart';
 import '../dtos/auth_token_dto.dart';
 import '../dtos/login_request_dto.dart';
 import '../dtos/sign_up_request_dto.dart';
+import '../dtos/user_profile_dto.dart';
 
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
   return AuthRemoteDataSourceImpl(ref.watch(dioProvider));
@@ -18,6 +19,7 @@ abstract interface class AuthRemoteDataSource {
   Future<AuthTokenDto> signUp(SignUpRequestDto request);
   Future<bool> checkLoginId(String loginId);
   Future<bool> checkNickname(String nickname);
+  Future<UserProfileDto> getMe();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -79,6 +81,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         queryParameters: {'nickname': nickname},
       );
       return _result(response)['available'] as bool;
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  @override
+  Future<UserProfileDto> getMe() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/api/users/me');
+      return UserProfileDto.fromJson(_result(response));
     } catch (e) {
       throw toAppException(e);
     }

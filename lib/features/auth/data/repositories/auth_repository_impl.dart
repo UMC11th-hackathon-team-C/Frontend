@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/storage/token_storage.dart';
 
 import '../../domain/entities/auth_token_entity.dart';
+import '../../domain/entities/session_status.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../dtos/auth_token_dto.dart';
@@ -62,6 +64,25 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> isLoggedIn() => _tokenStorage.hasToken();
+
+  @override
+  Future<SessionStatus> checkSession() async {
+    if (!await _tokenStorage.hasToken()) return SessionStatus.loggedOut;
+
+    try {
+      final profile = await _remote.getMe();
+      return profile.needsNickname
+          ? SessionStatus.needsNickname
+          : SessionStatus.loggedIn;
+    } on UnauthorizedException {
+      // 만료됐거나 탈퇴한 계정의 토큰이라 지움
+      await _tokenStorage.clear();
+      return SessionStatus.loggedOut;
+    } on AppException {
+      // 네트워크 오류 등. 토큰은 두고 이번에만 로그인 화면으로 보냄
+      return SessionStatus.loggedOut;
+    }
+  }
 
   @override
   Future<void> logout() => _tokenStorage.clear();

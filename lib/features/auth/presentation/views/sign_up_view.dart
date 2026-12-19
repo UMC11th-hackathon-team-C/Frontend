@@ -58,6 +58,16 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     setState(() => _input = input);
   }
 
+  // 스플래시에서 바로 온 경우(카카오 가입 후 닉네임 미설정)에는
+  // 돌아갈 화면이 없어서 로그인으로 보냄
+  void _onBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.goNamed('login');
+    }
+  }
+
   void _onSubmit(SignUpInput input) {
     FocusScope.of(context).unfocus();
 
@@ -143,7 +153,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
                             children: [
                               // 상단 바 (뒤로 가기). 위 여백 20 + 바 44 = 64
                               const SizedBox(height: CommonAppBar.designTop),
-                              const CommonAppBar(primary: false),
+                              CommonAppBar(primary: false, onBack: _onBack),
                               const SizedBox(
                                 height:
                                     _titleTop -
