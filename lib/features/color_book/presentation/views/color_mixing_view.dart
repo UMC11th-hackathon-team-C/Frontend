@@ -179,7 +179,6 @@ class _MixingFooter extends StatelessWidget {
           width: double.infinity,
         ),
         SizedBox(height: 8),
-        // 버튼이 켜지면 안내를 숨긴다. 자리는 남겨서 위 그리드와 버튼이 움직이지 않게 함
         Visibility(
           visible: disabled,
           maintainSize: true,
@@ -199,8 +198,6 @@ class _SelectColorSection extends StatelessWidget {
   const _SelectColorSection({required this.selected});
 
   final List<String?> selected;
-
-  // i번째 칸에 색이 있으면 그 색 카드, 비었으면 빈 슬롯
   Widget _slot(int i, String label) => selected[i] != null
       ? IngredientColorCard(
           colorHex: selected[i]!,
@@ -247,14 +244,14 @@ class _OwnedColorSection extends StatelessWidget {
         Text('보유한 색', style: AppTextStyles.bodyMStrong),
         const SizedBox(height: 12),
         Expanded(
-          // 카드 폭은 그리드가 정한다: 기기 폭이 390이 아니어도 4열이 꽉 차서 양옆 여백이 같다
           child: GridView.builder(
             padding: EdgeInsets.zero,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 4,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              mainAxisExtent: 73, // 카드 내용 높이: 12 + 병 30 + 4 + 글자 16.8 + 10
+              mainAxisExtent:
+                  56 + MediaQuery.textScalerOf(context).scale(12) * 1.4,
             ),
             itemCount: hexes.length,
             itemBuilder: (context, i) => GestureDetector(
