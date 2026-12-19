@@ -136,6 +136,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  // 서버의 갱신 세션을 폐기함. 리프레시 토큰을 본문으로 보내고 Authorization은 붙이지 않음
   @override
   Future<void> logout(String refreshToken) async {
     try {

@@ -38,6 +38,8 @@ class AuthRepositoryImpl implements AuthRepository {
   final TokenStorage _tokenStorage;
   final LoginMethodStorage _loginMethodStorage;
 
+  static const _logoutTimeout = Duration(seconds: 3);
+
   @override
   Future<AuthTokenEntity> login({
     required String loginId,
@@ -121,9 +123,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
     if (refreshToken != null) {
       try {
-        await _remote.logout(refreshToken);
-      } on AppException {
-        // 서버에 남은 세션은 만료되면 정리됨
+        await _remote.logout(refreshToken).timeout(_logoutTimeout);
+      } catch (_) {
+        // 서버 세션 폐기에 실패해도 앱에서는 이미 로그아웃됨
       }
     }
     await _kakao.logout();
