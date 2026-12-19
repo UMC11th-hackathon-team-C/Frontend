@@ -30,6 +30,7 @@ class ColorMixingAnimation extends StatelessWidget {
     this.onSaveDecision,
     this.onCompleted,
     this.duration = const Duration(seconds: 8),
+    this.resultHold = const Duration(milliseconds: 1500),
   });
 
   final Color firstColor;
@@ -46,6 +47,10 @@ class ColorMixingAnimation extends StatelessWidget {
   final ValueChanged<bool>? onSaveDecision;
   final VoidCallback? onCompleted;
   final Duration duration;
+
+  /// 연출이 끝난 뒤 저장 시트를 띄우기 전까지 결과(색 이름)를 보여주는 시간.
+  /// 시트가 화면 아래쪽을 덮어 색 이름이 가려지기 때문에 둔다.
+  final Duration resultHold;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -85,6 +90,7 @@ class ColorMixingAnimation extends StatelessWidget {
 
   Future<void> _finish(BuildContext context) async {
     onCompleted?.call();
+    await Future<void>.delayed(resultHold);
     if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) return;
     final save = await showModalBottomSheet<bool>(
       context: context,

@@ -110,6 +110,8 @@ void main() {
     expect(find.byType(ColorMixingAnimation), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
     await tester.pumpAndSettle();
     await tester.tap(find.text('저장하지 않을래요'));
     await tester.pumpAndSettle();
@@ -138,6 +140,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
     await tester.pumpAndSettle();
     await tester.tap(find.text('도감에 저장하기'));
     await tester.pumpAndSettle();

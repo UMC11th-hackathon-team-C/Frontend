@@ -32,10 +32,14 @@ void main() {
     expect(completed, 0);
     expect(find.byType(BottomSheet), findsNothing);
     await advance(2200);
-    await tester.pumpAndSettle();
+    await advance(100); // 마지막 프레임에서 onEnd 호출
+    // 연출이 끝나도 결과(색 이름)를 잠시 보여준 뒤에 시트를 띄운다
     expect(find.text('레몬'), findsOneWidget);
     expect(find.text('#FFE680'), findsOneWidget);
     expect(completed, 1);
+    expect(find.byType(BottomSheet), findsNothing);
+    await advance(1500);
+    await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.textContaining('하늘과 레드로 만든 레몬(#FFE680)'), findsOneWidget);
     expect(decisions, isEmpty);
@@ -67,6 +71,8 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 8));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
       await tester.pumpAndSettle();
       expect(find.textContaining('빨강과 하늘로 만든 민트(#9FE3B4)'), findsOneWidget);
       expect(tester.getSize(find.byType(BottomSheet)).width, 390);
