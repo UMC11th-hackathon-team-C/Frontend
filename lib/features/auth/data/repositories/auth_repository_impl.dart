@@ -30,6 +30,8 @@ class AuthRepositoryImpl implements AuthRepository {
   final KakaoAuthDataSource _kakao;
   final TokenStorage _tokenStorage;
 
+  static const _logoutTimeout = Duration(seconds: 3);
+
   @override
   Future<AuthTokenEntity> login({
     required String loginId,
@@ -106,14 +108,32 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    // 우리 토큰부터 지워서 카카오 쪽이 실패해도 로그아웃은 되게 함
+    String? refreshToken;
+    try {
+      refreshToken = await _tokenStorage.readRefreshToken();
+    } on PlatformException {
+      // 못 읽어도 앱의 로그아웃은 그대로 진행
+    }
+
+    // 우리 토큰부터 지워서 서버나 카카오 쪽이 실패해도 로그아웃은 되게 함
     await _tokenStorage.clear();
+
+    if (refreshToken != null) {
+      try {
+        await _remote.logout(refreshToken).timeout(_logoutTimeout);
+      } catch (_) {
+        // 서버 세션 폐기에 실패해도 앱에서는 이미 로그아웃됨
+      }
+    }
     await _kakao.logout();
   }
 
   Future<AuthTokenEntity> _saveAndConvert(AuthTokenDto dto) async {
     try {
-      await _tokenStorage.save(accessToken: dto.accessToken);
+      await _tokenStorage.save(
+        accessToken: dto.accessToken,
+        refreshToken: dto.refreshToken,
+      );
     } on PlatformException {
       // 보안 저장소 오류도 ViewModel이 처리하는 타입으로 바꿈
       throw const UnknownException();

@@ -23,6 +23,7 @@ abstract interface class AuthRemoteDataSource {
   Future<bool> checkNickname(String nickname);
   Future<UserProfileDto> getMe();
   Future<UserProfileDto> setNickname(String nickname);
+  Future<void> logout(String refreshToken);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -122,6 +123,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         data: {'nickname': nickname},
       );
       return UserProfileDto.fromJson(_result(response));
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
+  // 서버의 갱신 세션을 폐기함. 리프레시 토큰을 본문으로 보내고 Authorization은 붙이지 않음
+  @override
+  Future<void> logout(String refreshToken) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/auth/logout',
+        data: {'refreshToken': refreshToken},
+        options: _noAuth,
+      );
     } catch (e) {
       throw toAppException(e);
     }
