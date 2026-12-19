@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../app/theme/app_text_styles.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
 
 /// 입력칸 테두리로 보여 주는 상태
 enum AuthFieldStatus {

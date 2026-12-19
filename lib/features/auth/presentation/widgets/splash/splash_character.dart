@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
-import 'package:team_c_app/features/auth/presentation/widgets/splash/fade_slide.dart';
+
+import 'fade_slide.dart';
 
 /// 캐릭터와 주변 4각 별 4개.
 ///

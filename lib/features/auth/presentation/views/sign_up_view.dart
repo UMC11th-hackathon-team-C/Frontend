@@ -3,17 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/core/widgets/common_app_bar.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../core/widgets/common_app_bar.dart';
+import '../states/sign_up_input.dart';
+import '../states/sign_up_mode.dart';
 import '../states/sign_up_state.dart';
 import '../view_models/sign_up_view_model.dart';
 import '../widgets/auth_gradient_background.dart';
 import '../widgets/sign_up/sign_up_character.dart';
 import '../widgets/sign_up/sign_up_footer.dart';
 import '../widgets/sign_up/sign_up_form.dart';
-import '../widgets/sign_up/sign_up_mode.dart';
 import '../widgets/sign_up/sign_up_title.dart';
 
 /// 회원가입 화면.

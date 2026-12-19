@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_text_styles.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
 
 /// 입력칸 아래 안내 문구 한 개 (색 점 + 글자).
 ///

@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../states/sign_up_mode.dart';
 import '../views/login_view.dart';
 import '../views/sign_up_view.dart';
 import '../views/splash_view.dart';
-import '../widgets/sign_up/sign_up_mode.dart';
 
 /// 로그인 기능의 라우트 목록.
 ///

@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import '../../../../app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
 
 /// 로그인 화면 캐릭터 (캐릭터 + 별 + 손글씨 문구가 한 장으로 합쳐진 이미지).
 ///

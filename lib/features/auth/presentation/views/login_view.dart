@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
+import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_logo.dart';
+import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
-import '../../../../core/widgets/common_app_bar.dart';
-import '../../../../core/widgets/common_logo.dart';
-import '../../../../features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
 import '../widgets/auth_gradient_background.dart';

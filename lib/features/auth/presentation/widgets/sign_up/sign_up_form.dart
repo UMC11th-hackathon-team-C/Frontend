@@ -1,21 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/rules/sign_up_rules.dart';
+import '../../states/sign_up_input.dart';
+import '../../states/sign_up_mode.dart';
 import '../../states/sign_up_state.dart';
 import '../auth_text_field.dart';
 import 'sign_up_check_button.dart';
 import 'sign_up_field.dart';
 import 'sign_up_helper_text.dart';
-import 'sign_up_mode.dart';
-import 'sign_up_rules.dart';
-
-/// 가입에 쓸 입력값. 카카오 가입은 닉네임만 받아서 [id]와 [password]가 null
-class SignUpInput {
-  const SignUpInput({this.id, this.password, required this.nickname});
-
-  final String? id;
-  final String? password;
-  final String nickname;
-}
 
 /// 회원가입 입력칸 모음. 카카오 가입은 닉네임 칸만 보임.
 ///

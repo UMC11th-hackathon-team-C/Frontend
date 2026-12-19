@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_text_styles.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_text_styles.dart';
 
 /// 로그인 화면 제목과 부제 묶음 (피그마 390 × 94, 사이 간격 6)
 class LoginTitle extends StatelessWidget {

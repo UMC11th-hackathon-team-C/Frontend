@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-import '../../../../../core/widgets/common_button.dart';
+import 'package:team_c_app/core/widgets/common_button.dart';
 
 /// "카카오로 시작하기" 버튼 (공통 버튼의 카카오 모양 + 말풍선 아이콘)
 class LoginKakaoButton extends StatelessWidget {
