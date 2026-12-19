@@ -96,6 +96,8 @@ class _SplashViewState extends State<SplashView>
         precacheImage(const AssetImage(_logoAsset), context),
         precacheImage(const AssetImage(_characterAsset), context),
       ]);
+      // 모션 줄이기면 첫 프레임부터 완성 화면이 나가게 미리 끝 상태로 둠
+      if (mounted && reduceMotion) _controller.value = 1;
     } finally {
       WidgetsBinding.instance.allowFirstFrame();
     }
@@ -109,11 +111,7 @@ class _SplashViewState extends State<SplashView>
     // 안 그러면 로그인 화면에서 배경과 캐릭터가 따로따로 늦게 뜸
     final loginImages = LoginView.precacheImages(context);
 
-    if (reduceMotion) {
-      _controller.value = 1;
-    } else {
-      await _controller.forward();
-    }
+    if (!reduceMotion) await _controller.forward();
     await Future<void>.delayed(_holdDuration);
     await loginImages;
     if (!mounted) return;

@@ -114,8 +114,14 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     if (!primary) return bar;
 
+    // 가로 모드에서 노치·카메라 구멍에 좌우 끝이 가려지지 않게 함
+    final safePadding = MediaQuery.paddingOf(context);
     return Padding(
-      padding: EdgeInsets.only(top: topOffsetOf(context)),
+      padding: EdgeInsets.only(
+        top: topOffsetOf(context),
+        left: safePadding.left,
+        right: safePadding.right,
+      ),
       child: bar,
     );
   }

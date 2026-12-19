@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar.dart';
 import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
 
-enum ColorCardType { normal, combined }
-
-class ColorCard extends StatelessWidget {
-  const ColorCard({
+class ColorJarCard extends StatelessWidget {
+  const ColorJarCard({
     super.key,
     required this.colorHex,
-    this.type = ColorCardType.normal,
+    this.type = ColorCardType.verified,
   });
 
   final String colorHex;
@@ -27,7 +26,7 @@ class ColorCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(24),
-          border: type == ColorCardType.combined
+          border: type == ColorCardType.mixed
               ? Border.all(color: AppColors.textStrong, width: 1.5)
               : Border.all(color: AppColors.borderDefault, width: 1),
           boxShadow: const [
@@ -61,6 +60,8 @@ class ColorCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     colorHex,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
@@ -69,7 +70,7 @@ class ColorCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (type == ColorCardType.combined)
+            if (type == ColorCardType.mixed)
               Positioned(
                 top: 12,
                 right: 12,
