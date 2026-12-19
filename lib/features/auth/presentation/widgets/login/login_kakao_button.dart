@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/widgets/common_button.dart';
 
@@ -13,11 +14,10 @@ class LoginKakaoButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isLoading;
 
-  static const iconAsset = 'assets/icons/kakao_icon.png';
+  static const _iconAsset = 'assets/icons/kakao_icon.svg';
 
-  // 피그마 아이콘 칸은 20 × 20, 그 안의 말풍선은 16.75 너비
-  static const _iconBoxSize = 20.0;
-  static const _iconWidth = 16.75;
+  // 피그마 아이콘 칸 20 × 20 (svg에 여백 포함)
+  static const _iconSize = 20.0;
 
   @override
   Widget build(BuildContext context) {
@@ -26,15 +26,11 @@ class LoginKakaoButton extends StatelessWidget {
       variant: CommonButtonVariant.kakaoLogin,
       width: double.infinity,
       isLoading: isLoading,
-      leadingIcon: SizedBox.square(
-        dimension: _iconBoxSize,
-        child: Center(
-          child: Image.asset(
-            iconAsset,
-            width: _iconWidth,
-            excludeFromSemantics: true,
-          ),
-        ),
+      leadingIcon: SvgPicture.asset(
+        _iconAsset,
+        width: _iconSize,
+        height: _iconSize,
+        excludeFromSemantics: true,
       ),
       onPressed: onPressed,
     );

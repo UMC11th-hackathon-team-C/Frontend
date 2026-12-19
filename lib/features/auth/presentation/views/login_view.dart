@@ -34,7 +34,6 @@ class LoginView extends ConsumerStatefulWidget {
     AuthGreetingChip.ballAsset,
     LoginForm.idIconAsset,
     LoginForm.passwordIconAsset,
-    LoginKakaoButton.iconAsset,
   ];
 
   /// 이 화면의 이미지를 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
