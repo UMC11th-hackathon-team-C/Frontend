@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/features/color_book/presentation/views/color_mixing_view.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_slot.dart';
+
+void main() {
+  final grid = find.byWidgetPredicate(
+    (w) => w is IngredientColorCard && w.type == IngredientColorCardType.grid,
+  );
+
+  /// 두 슬롯에 지금 들어 있는 색 (빈 칸은 null)
+  List<String?> slots(WidgetTester tester) {
+    final row = find.byWidgetPredicate(
+      (w) =>
+          w is Row &&
+          w.children.any(
+            (c) =>
+                c is IngredientSlot ||
+                (c is IngredientColorCard &&
+                    c.type == IngredientColorCardType.slot),
+          ),
+    );
+    return tester
+        .widget<Row>(row)
+        .children
+        .where((c) => c is! Text)
+        .map((c) => c is IngredientColorCard ? c.colorHex : null)
+        .toList();
+  }
+
+  bool buttonDisabled(WidgetTester tester) =>
+      tester.widget<CommonButton>(find.byType(CommonButton)).disabled;
+
+  Future<void> pumpView(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: ColorMixingView())),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  String hexAt(WidgetTester tester, int i) =>
+      tester.widget<IngredientColorCard>(grid.at(i)).colorHex;
+
+  testWidgets('두 칸이 차야 버튼이 켜지고, 앞 칸을 빼도 뒤 칸 색은 제자리에 남는다', (tester) async {
+    await pumpView(tester);
+    final a = hexAt(tester, 0), b = hexAt(tester, 1), c = hexAt(tester, 2);
+
+    expect(slots(tester), [null, null]);
+    expect(buttonDisabled(tester), isTrue);
+
+    await tester.tap(grid.at(0));
+    await tester.pump();
+    expect(slots(tester), [a, null]);
+    expect(buttonDisabled(tester), isTrue);
+
+    await tester.tap(grid.at(1));
+    await tester.pump();
+    expect(slots(tester), [a, b]);
+    expect(buttonDisabled(tester), isFalse);
+
+    // 꽉 찼을 때 세 번째 색은 무시
+    await tester.tap(grid.at(2));
+    await tester.pump();
+    expect(slots(tester), [a, b]);
+
+    // 첫 칸을 빼도 두 번째 색이 당겨지지 않음
+    await tester.tap(grid.at(0));
+    await tester.pump();
+    expect(slots(tester), [null, b]);
+    expect(buttonDisabled(tester), isTrue);
+
+    // 새 색은 빈 앞 칸으로
+    await tester.tap(grid.at(2));
+    await tester.pump();
+    expect(slots(tester), [c, b]);
+    expect(buttonDisabled(tester), isFalse);
+  });
+}
