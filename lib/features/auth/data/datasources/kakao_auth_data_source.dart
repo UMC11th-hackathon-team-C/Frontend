@@ -12,9 +12,13 @@ abstract interface class KakaoAuthDataSource {
   /// 카카오 로그인 창을 띄워 카카오 액세스 토큰을 받음.
   /// 사용자가 창을 닫으면 null
   Future<String?> login();
+
+  /// 기기에 남은 카카오 로그인 정보를 지움. 실패해도 오류를 던지지 않음
+  Future<void> logout();
 }
 
 class KakaoAuthDataSourceImpl implements KakaoAuthDataSource {
+  static const _logoutTimeout = Duration(seconds: 3);
   static const _failMessage = '카카오 로그인에 실패했어요. 다시 시도해 주세요.';
 
   @override
@@ -27,6 +31,16 @@ class KakaoAuthDataSourceImpl implements KakaoAuthDataSource {
     } catch (e) {
       if (kDebugMode) debugPrint('[kakao] login failed: $e');
       throw const UnknownException(_failMessage);
+    }
+  }
+
+  @override
+  Future<void> logout() async {
+    try {
+      await UserApi.instance.logout().timeout(_logoutTimeout);
+    } catch (e) {
+      // 자체 로그인 사용자는 카카오 토큰이 없어서 실패함. 무시
+      if (kDebugMode) debugPrint('[kakao] logout skipped: $e');
     }
   }
 

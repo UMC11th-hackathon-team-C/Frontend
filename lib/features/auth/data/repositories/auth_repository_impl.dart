@@ -106,7 +106,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout() => _tokenStorage.clear();
+  Future<void> logout() async {
+    // 우리 토큰부터 지워서 카카오 쪽이 실패해도 로그아웃은 되게 함
+    await _tokenStorage.clear();
+    await _kakao.logout();
+  }
 
   Future<AuthTokenEntity> _saveAndConvert(AuthTokenDto dto) async {
     await _tokenStorage.save(accessToken: dto.accessToken);
