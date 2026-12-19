@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_draw/data/repositories/today_color_draw_repository_impl.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
 
 const _reelHeight = 364.5;
 const _reelViewportHeight = 156.0;
@@ -73,6 +75,7 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
   bool _hasStopped = false;
   bool _isDrawing = false;
   bool _reduceMotion = false;
+  TodayColorDrawEntity? _drawResult;
 
   @override
   void initState() {
@@ -111,7 +114,12 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
         for (var index = 0; index < _reelControllers.length; index++)
           _spinReelToColor(index, resultHex),
       ]);
-      if (mounted) setState(() => _hasStopped = true);
+      if (mounted) {
+        setState(() {
+          _drawResult = result;
+          _hasStopped = true;
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -173,29 +181,52 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final dateLabel = '${now.month}월 ${now.day}일 ${_weekdays[now.weekday - 1]}';
+    final result = _drawResult;
+    final isResultShown = result != null;
+    final resultColor = result == null
+        ? null
+        : _colorFromHex(result.colorHexCode);
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
       body: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          const Positioned(
-            left: -85,
-            top: 0,
-            width: 560,
-            height: 840,
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: Image(
-                  image: AssetImage(
-                    'assets/images/color_draw/draw_background_glows.png',
+          if (isResultShown)
+            Positioned.fill(child: _DrawResultBackground(color: resultColor!))
+          else
+            const Positioned(
+              left: -85,
+              top: 0,
+              width: 560,
+              height: 840,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Image(
+                    image: AssetImage(
+                      'assets/images/color_draw/draw_background_glows.png',
+                    ),
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.high,
                   ),
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.high,
                 ),
               ),
             ),
-          ),
+          if (isResultShown)
+            Positioned(
+              left: -12.58,
+              top: 41.03,
+              width: 401.102,
+              height: 750.551,
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: SvgPicture.asset(
+                    'assets/images/color_draw/result_confetti.svg',
+                    fit: BoxFit.fill,
+                  ),
+                ),
+              ),
+            ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -212,6 +243,8 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
                   child: Column(
                     children: [
                       _DrawHeader(
+                        showSkip: !isResultShown,
+                        resultMode: isResultShown,
                         onSkip: () {
                           if (context.canPop()) {
                             context.pop();
@@ -220,50 +253,81 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
                           }
                         },
                       ),
-                      const SizedBox(height: 30),
-                      Text(
-                        dateLabel,
-                        style: AppTextStyles.bodyM.copyWith(
-                          color: AppColors.textSecondary,
+                      SizedBox(height: isResultShown ? 2 : 30),
+                      if (isResultShown) ...[
+                        Text(
+                          '띠링!',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.display.copyWith(
+                            color: const Color(0xFFB4231A),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '오늘의 색을 뽑아볼까요?',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.titleM.copyWith(
-                          color: AppColors.textPrimary,
+                        const SizedBox(height: 4),
+                        Text(
+                          '오늘의 색이 정해졌어요',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyM.copyWith(
+                            color: const Color(0xFF7A1F18),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '레버를 당기면 오늘 하루의 색이 정해져요',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodyM.copyWith(
-                          color: AppColors.textSecondary,
+                      ] else ...[
+                        Text(
+                          dateLabel,
+                          style: AppTextStyles.bodyM.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 30),
+                        const SizedBox(height: 6),
+                        Text(
+                          '오늘의 색을 뽑아볼까요?',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.titleM.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '레버를 당기면 오늘 하루의 색이 정해져요',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyM.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: isResultShown ? 65 : 30),
                       _DrawMachineWidget(controllers: _reelControllers),
-                      const SizedBox(height: 30),
-                      Text(
-                        '하루에 한 번, 첫 접속 때만 뽑을 수 있어요',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.captionL.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      SizedBox(
-                        width: double.infinity,
-                        child: CommonButton(
-                          text: '레버 당기기',
+                      SizedBox(height: isResultShown ? 22 : 30),
+                      if (isResultShown) ...[
+                        _DrawResultLabel(result: result),
+                        const SizedBox(height: 25),
+                        SizedBox(
                           width: double.infinity,
-                          onPressed: _drawColor,
-                          disabled: _isDrawing || _hasStopped,
-                          isLoading: _isDrawing,
+                          child: CommonButton(
+                            text: '물듦 보러가기',
+                            width: double.infinity,
+                            onPressed: () => context.go('/home'),
+                          ),
                         ),
-                      ),
+                      ] else ...[
+                        Text(
+                          '하루에 한 번, 첫 접속 때만 뽑을 수 있어요',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.captionL.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        SizedBox(
+                          width: double.infinity,
+                          child: CommonButton(
+                            text: '레버 당기기',
+                            width: double.infinity,
+                            onPressed: _drawColor,
+                            disabled: _isDrawing,
+                            isLoading: _isDrawing,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -276,32 +340,132 @@ class _TodayColorDrawViewState extends State<TodayColorDrawView>
   }
 }
 
-class _DrawHeader extends StatelessWidget {
-  const _DrawHeader({required this.onSkip});
+Color _colorFromHex(String value) {
+  final normalized = value.replaceFirst('#', '');
+  return Color(int.parse('FF$normalized', radix: 16));
+}
 
-  final VoidCallback onSkip;
+class _DrawResultBackground extends StatelessWidget {
+  const _DrawResultBackground({required this.color});
+
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Image.asset(
-          'assets/images/logo.png',
-          width: 84,
-          height: 34,
-          fit: BoxFit.contain,
-          semanticLabel: '물듦',
+    final light = Color.lerp(color, Colors.white, 0.84)!;
+    final middle = Color.lerp(color, Colors.white, 0.37)!;
+    final edge = Color.lerp(color, Colors.white, 0.13)!;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(0, 0.382),
+          radius: 1.97,
+          colors: [light, middle, edge],
+          stops: const [0, 0.55, 1],
+          transform: const _ResultGradientTransform(),
         ),
-        TextButton(
-          onPressed: onSkip,
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.textSecondary,
-            textStyle: AppTextStyles.bodyM,
+      ),
+    );
+  }
+}
+
+class _ResultGradientTransform extends GradientTransform {
+  const _ResultGradientTransform();
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final centerX = bounds.left + bounds.width / 2;
+    final centerY = bounds.top + bounds.height * 0.691;
+    return Matrix4.identity()
+      ..translateByDouble(centerX, centerY, 0, 1)
+      ..scaleByDouble(3.15, 1.0, 1.0, 1)
+      ..translateByDouble(-centerX, -centerY, 0, 1);
+  }
+}
+
+class _DrawResultLabel extends StatelessWidget {
+  const _DrawResultLabel({required this.result});
+
+  final TodayColorDrawEntity result;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 9, 18, 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
-          child: const Text('건너뛰기'),
-        ),
-      ],
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ColorMark(colorHex: result.colorHexCode, width: 38, height: 23.318),
+          const SizedBox(width: 10),
+          Text(
+            result.colorName,
+            style: AppTextStyles.heading.copyWith(color: AppColors.textPrimary),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            result.colorHexCode.toUpperCase(),
+            style: AppTextStyles.bodySStrong.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawHeader extends StatelessWidget {
+  const _DrawHeader({
+    required this.onSkip,
+    this.showSkip = true,
+    this.resultMode = false,
+  });
+
+  final VoidCallback onSkip;
+  final bool showSkip;
+  final bool resultMode;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 34,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(left: resultMode ? 5 : 0),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: resultMode ? 70 : 84,
+              height: resultMode ? 23.443 : 34,
+              fit: BoxFit.contain,
+              semanticLabel: '물듦',
+            ),
+          ),
+          if (showSkip)
+            TextButton(
+              onPressed: onSkip,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                textStyle: AppTextStyles.bodyM,
+              ),
+              child: const Text('건너뛰기'),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -310,8 +474,8 @@ class _DrawHeader extends StatelessWidget {
 class _DrawMachineWidget extends StatelessWidget {
   const _DrawMachineWidget({required this.controllers});
 
-  static const _machineWidth = 319.0;
   static const _machineHeight = 400.0;
+  static const _machineWidth = 330.0;
   static const _reelWidth = 72.0;
   static const _reelRenderHeight = 364.5;
 
@@ -319,65 +483,129 @@ class _DrawMachineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: _machineWidth,
-      height: _machineHeight,
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          for (var index = 0; index < _reelAssets.length; index++)
-            AnimatedBuilder(
-              animation: controllers[index],
-              builder: (context, child) => Positioned(
-                left: _reelLeftOffsets[index],
-                top: 90,
-                width: _reelWidth,
-                height: _reelViewportHeight,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: OverflowBox(
-                    alignment: Alignment.topCenter,
-                    minWidth: _reelWidth,
-                    maxWidth: _reelWidth,
-                    minHeight: _reelRenderHeight * 2,
-                    maxHeight: _reelRenderHeight * 2,
-                    child: Transform.translate(
-                      offset: Offset(
-                        0,
-                        _reelBaseTopOffsets[index] -
-                            (controllers[index].value % _reelHeight),
-                      ),
-                      child: child,
+    return Transform.translate(
+      offset: const Offset(6, 0),
+      child: SizedBox(
+        width: _machineWidth,
+        height: _machineHeight,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            for (var index = 0; index < _reelAssets.length; index++)
+              AnimatedBuilder(
+                animation: controllers[index],
+                builder: (context, child) => Positioned(
+                  left: _reelLeftOffsets[index],
+                  top: 90,
+                  width: _reelWidth,
+                  height: _reelViewportHeight,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0xFFC9C9CF),
+                                Colors.white,
+                                Color(0xFFC9C9CF),
+                              ],
+                              stops: [0, 0.5, 1],
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            minWidth: _reelWidth,
+                            maxWidth: _reelWidth,
+                            minHeight: _reelRenderHeight * 2,
+                            maxHeight: _reelRenderHeight * 2,
+                            child: Transform.translate(
+                              offset: Offset(
+                                0,
+                                _reelBaseTopOffsets[index] -
+                                    (controllers[index].value % _reelHeight),
+                              ),
+                              child: child,
+                            ),
+                          ),
+                        ),
+                        const Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: 40,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0x38000000),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 40,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0x38000000),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      _reelAssets[index],
+                      width: _reelWidth,
+                      height: _reelRenderHeight,
+                      fit: BoxFit.fill,
+                    ),
+                    Image.asset(
+                      _reelAssets[index],
+                      width: _reelWidth,
+                      height: _reelRenderHeight,
+                      fit: BoxFit.fill,
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    _reelAssets[index],
-                    width: _reelWidth,
-                    height: _reelRenderHeight,
-                    fit: BoxFit.fill,
-                  ),
-                  Image.asset(
-                    _reelAssets[index],
-                    width: _reelWidth,
-                    height: _reelRenderHeight,
-                    fit: BoxFit.fill,
-                  ),
-                ],
-              ),
+            SvgPicture.asset(
+              'assets/images/color_draw/slot_machine.svg',
+              width: 319,
+              height: _machineHeight,
+              fit: BoxFit.fill,
+              excludeFromSemantics: true,
             ),
-          SvgPicture.asset(
-            'assets/images/color_draw/slot_machine.svg',
-            width: _machineWidth,
-            height: _machineHeight,
-            fit: BoxFit.fill,
-            excludeFromSemantics: true,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
