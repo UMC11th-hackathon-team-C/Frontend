@@ -102,7 +102,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
         state.nicknameCheck == SignUpCheckResult.available &&
         (mode == SignUpMode.kakao ||
             state.idCheck == SignUpCheckResult.available);
-    final canSubmit = input != null && checksPassed && !state.isLoading;
+    final canSubmit = input != null && checksPassed;
     final safePadding = MediaQuery.paddingOf(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
 
