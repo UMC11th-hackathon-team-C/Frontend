@@ -126,11 +126,11 @@ class _SplashViewState extends ConsumerState<SplashView>
     // go로 바꿔 끼워서 뒤로 가도 스플래시로 안 돌아옴
     switch (status) {
       case SessionStatus.loggedIn:
-        context.goNamed('home');
+        context.go('/home');
       case SessionStatus.needsNickname:
-        context.goNamed('nickname');
+        context.go('/auth/nickname');
       case SessionStatus.loggedOut:
-        context.goNamed('login');
+        context.go('/auth/login');
     }
   }
 

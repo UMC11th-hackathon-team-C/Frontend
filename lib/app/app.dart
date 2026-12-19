@@ -17,7 +17,7 @@ class App extends ConsumerWidget {
     ref.listen(sessionExpiredProvider, (_, _) {
       final path = appRouter.routerDelegate.currentConfiguration.uri.path;
       if (_noRedirectPaths.contains(path)) return;
-      appRouter.goNamed('login');
+      appRouter.go('/auth/login');
     });
 
     return MaterialApp.router(

@@ -87,7 +87,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   void _onSignUp() {
     FocusScope.of(context).unfocus();
     // push로 쌓아서 회원가입에서 뒤로 가면 로그인으로 돌아옴
-    context.pushNamed('signup');
+    context.push('/auth/signup');
   }
 
   @override
@@ -99,7 +99,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     ref.listen(loginProvider.select((s) => s.isLoggedIn), (_, isLoggedIn) {
       if (!isLoggedIn) return;
       final needsNickname = ref.read(loginProvider).needsNickname;
-      context.goNamed(needsNickname ? 'nickname' : 'home');
+      context.go(needsNickname ? '/auth/nickname' : '/home');
     });
 
     ref.listen(loginProvider.select((s) => s.kakaoErrorMessage), (_, message) {

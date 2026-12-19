@@ -12,7 +12,7 @@ class MypageView extends ConsumerWidget {
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     await ref.read(authRepositoryProvider).logout();
     if (!context.mounted) return;
-    context.goNamed('login');
+    context.go('/auth/login');
   }
 
   @override

@@ -64,7 +64,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.goNamed('login');
+      context.go('/auth/login');
     }
   }
 
@@ -94,7 +94,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
 
     // 가입에 성공하면 홈으로. go로 갈아 끼워서 뒤로 가도 가입 화면으로 안 돌아옴
     ref.listen(signUpProvider.select((s) => s.isSignedUp), (_, isSignedUp) {
-      if (isSignedUp) context.goNamed('home');
+      if (isSignedUp) context.go('/home');
     });
 
     // 입력 조건을 채우고 중복 확인까지 통과해야 가입할 수 있음
