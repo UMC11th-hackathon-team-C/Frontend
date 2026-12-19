@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/error/app_exception.dart';
 
@@ -18,6 +19,16 @@ class SignUpViewModel extends Notifier<SignUpState> {
 
   @override
   SignUpState build() => const SignUpState();
+
+  // 화면에 보여 줄 문구. 서버 문구는 그대로 쓰지 않고 로그로만 남김
+  String _messageOf(AppException e) {
+    if (kDebugMode) debugPrint('[signup] $e');
+    return switch (e) {
+      NetworkException() => e.message,
+      ServerException(code: 'COMMON400') => '입력한 내용을 다시 확인해 주세요.',
+      _ => AppException.defaultMessage,
+    };
+  }
 
   // 확인 중에 글자를 고치면 늦게 온 결과를 버리려고 번호를 매김
   int _idRequest = 0;
@@ -41,7 +52,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
       );
     } on AppException catch (e) {
       if (request != _idRequest) return;
-      state = state.copyWith(isCheckingId: false, errorMessage: e.message);
+      state = state.copyWith(isCheckingId: false, errorMessage: _messageOf(e));
     }
   }
 
@@ -65,7 +76,7 @@ class SignUpViewModel extends Notifier<SignUpState> {
       if (request != _nicknameRequest) return;
       state = state.copyWith(
         isCheckingNickname: false,
-        errorMessage: e.message,
+        errorMessage: _messageOf(e),
       );
     }
   }
@@ -115,10 +126,10 @@ class SignUpViewModel extends Notifier<SignUpState> {
           nicknameCheck: SignUpCheckResult.taken,
         );
       } else {
-        state = state.copyWith(isLoading: false, errorMessage: e.message);
+        state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
       }
     } on AppException catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
     }
   }
 
@@ -140,10 +151,10 @@ class SignUpViewModel extends Notifier<SignUpState> {
         // 이미 닉네임이 있는 계정이라 그대로 홈으로
         state = state.copyWith(isLoading: false, isSignedUp: true);
       } else {
-        state = state.copyWith(isLoading: false, errorMessage: e.message);
+        state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
       }
     } on AppException catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.message);
+      state = state.copyWith(isLoading: false, errorMessage: _messageOf(e));
     }
   }
 }
