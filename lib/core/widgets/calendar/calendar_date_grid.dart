@@ -102,7 +102,11 @@ class CalendarDateGrid extends StatelessWidget {
               childAspectRatio: 39.74 / 41.28,
             ),
             itemBuilder: (context, index) {
-              final date = firstDate.add(Duration(days: index - leadingDays));
+              final date = DateTime(
+                month.year,
+                month.month,
+                index - leadingDays + 1,
+              );
               final isInMonth = date.month == month.month;
 
               return _CalendarDayCell(

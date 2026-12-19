@@ -14,6 +14,7 @@ class MonthlyColorCalendar extends StatelessWidget {
     required this.selectedDay,
     required this.selectedDate,
     required this.onDateSelected,
+    this.selectedDayPreviewKey,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class MonthlyColorCalendar extends StatelessWidget {
   final HomeDayEntity selectedDay;
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateSelected;
+  final GlobalKey? selectedDayPreviewKey;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +94,12 @@ class MonthlyColorCalendar extends StatelessWidget {
           const SizedBox(height: 13),
           const CalendarLegend(),
           const SizedBox(height: 13),
-          SelectedDayPreviewCard(day: selectedDay, today: today, onTap: () {}),
+          SelectedDayPreviewCard(
+            key: selectedDayPreviewKey,
+            day: selectedDay,
+            today: today,
+            onTap: () {},
+          ),
         ],
       ),
     );

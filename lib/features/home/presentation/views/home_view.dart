@@ -9,13 +9,19 @@ import '../widgets/monthly_color_calendar.dart';
 import '../widgets/today_color_card.dart';
 import '../view_models/home_view_model.dart';
 
-class HomeView extends ConsumerWidget {
+class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
+  @override
+  ConsumerState<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends ConsumerState<HomeView> {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
+  final _selectedDayPreviewKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final homeAsync = ref.watch(homeViewModelProvider);
 
     return Scaffold(
@@ -95,7 +101,7 @@ class HomeView extends ConsumerWidget {
                     saturation: 0.83,
                     lightness: 0.77,
                   ),
-              opacity: 0.3 * 0.3,
+                  opacity: 0.3 * 0.3,
                 ),
               ),
               Positioned(
@@ -110,7 +116,7 @@ class HomeView extends ConsumerWidget {
                     saturation: 1,
                     lightness: 0.933,
                   ),
-              opacity: 0.3 * 0.5,
+                  opacity: 0.3 * 0.5,
                 ),
               ),
               SafeArea(
@@ -151,9 +157,23 @@ class HomeView extends ConsumerWidget {
                         home: home,
                         selectedDate: state.selectedDate,
                         selectedDay: state.selectedDay,
-                        onDateSelected: (date) => ref
-                            .read(homeViewModelProvider.notifier)
-                            .selectDate(date),
+                        selectedDayPreviewKey: _selectedDayPreviewKey,
+                        onDateSelected: (date) {
+                          ref
+                              .read(homeViewModelProvider.notifier)
+                              .selectDate(date);
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            final previewContext =
+                                _selectedDayPreviewKey.currentContext;
+                            if (previewContext == null) return;
+                            Scrollable.ensureVisible(
+                              previewContext,
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                              alignment: 0.85,
+                            );
+                          });
+                        },
                       ),
                     ],
                   ),
