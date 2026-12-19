@@ -8,15 +8,21 @@ enum ColorCardType {
 }
 
 class CollectedColor {
-  const CollectedColor({required this.hexCode, required this.type});
+  const CollectedColor({
+    required this.hexCode,
+    required this.type,
+    required this.userColorId,
+  });
 
   factory CollectedColor.fromJson(Map<String, dynamic> json) => CollectedColor(
+    userColorId: json['userColorId'] as int,
     hexCode: json['hexCode'] as String,
     type: ColorCardType.fromServer(json['acquireType']),
   );
 
   final String hexCode;
   final ColorCardType type;
+  final int userColorId;
 }
 
 class ColorCollection {
