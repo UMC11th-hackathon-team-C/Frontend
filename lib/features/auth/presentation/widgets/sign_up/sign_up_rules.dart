@@ -1,0 +1,50 @@
+/// 가입 입력 조건. 백엔드 검증 기준과 같아야 함.
+// TODO: 아이디를 영문·숫자 4~20자로 바꾸는 안을 백엔드와 협의 중
+// (백엔드 현재 기준은 4~50자, 기호 _ . - 허용)
+abstract final class SignUpRules {
+  static const idMinLength = 4;
+  static const idMaxLength = 20;
+  static const passwordMinLength = 8;
+  static const passwordMaxLength = 64;
+  static const nicknameMinLength = 2;
+  static const nicknameMaxLength = 10;
+
+  // 아이디: 영문, 숫자
+  static final _idAllowed = RegExp(r'^[A-Za-z0-9]*$');
+  // 비밀번호: 공백을 뺀 ASCII 문자 (영문, 숫자, 특수문자)
+  static final _passwordAllowed = RegExp(r'^[\x21-\x7E]*$');
+  static final _letter = RegExp('[A-Za-z]');
+  static final _digit = RegExp('[0-9]');
+
+  // 안내 문구에 넣는 범위 표기. 숫자를 바꾸면 문구도 같이 바뀜
+  static const idRange = '$idMinLength~$idMaxLength자';
+  static const passwordRange = '$passwordMinLength~$passwordMaxLength자';
+  static const nicknameRange = '$nicknameMinLength~$nicknameMaxLength자';
+
+  static bool idCharsOk(String id) => _idAllowed.hasMatch(id);
+  static bool idTooLong(String id) => id.length > idMaxLength;
+  static bool idLengthOk(String id) =>
+      id.length >= idMinLength && id.length <= idMaxLength;
+  static bool idOk(String id) => idCharsOk(id) && idLengthOk(id);
+
+  static bool passwordCharsOk(String pw) => _passwordAllowed.hasMatch(pw);
+  static bool passwordTooLong(String pw) => pw.length > passwordMaxLength;
+  static bool passwordLongEnough(String pw) => pw.length >= passwordMinLength;
+  static bool passwordHasLetter(String pw) => _letter.hasMatch(pw);
+  static bool passwordHasDigit(String pw) => _digit.hasMatch(pw);
+  static bool passwordOk(String pw) =>
+      passwordCharsOk(pw) &&
+      passwordLongEnough(pw) &&
+      !passwordTooLong(pw) &&
+      passwordHasLetter(pw) &&
+      passwordHasDigit(pw);
+
+  // 닉네임은 앞뒤 공백을 빼고, 한글도 한 글자로 셈
+  static int _nicknameLength(String nickname) => nickname.trim().runes.length;
+  static bool nicknameTooLong(String nickname) =>
+      _nicknameLength(nickname) > nicknameMaxLength;
+  static bool nicknameLengthOk(String nickname) {
+    final length = _nicknameLength(nickname);
+    return length >= nicknameMinLength && length <= nicknameMaxLength;
+  }
+}
