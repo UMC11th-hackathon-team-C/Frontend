@@ -143,6 +143,15 @@ class AuthRepositoryImpl implements AuthRepository {
     await _loginMethodStorage.clear();
   }
 
+  // 저장 실패 뒤 정리용. 지우는 것까지 실패해도 원래 오류를 그대로 알림
+  Future<void> _discardTokens() async {
+    try {
+      await _tokenStorage.clear();
+    } on PlatformException {
+      // 더 할 수 있는 게 없음
+    }
+  }
+
   Future<String?> _readRefreshToken() async {
     try {
       return await _tokenStorage.readRefreshToken();
@@ -161,6 +170,8 @@ class AuthRepositoryImpl implements AuthRepository {
         refreshToken: dto.refreshToken,
       );
     } on PlatformException {
+      // 한쪽 토큰만 저장된 채 남으면 다음 실행 때 로그인된 걸로 보임
+      await _discardTokens();
       // 보안 저장소 오류도 ViewModel이 처리하는 타입으로 바꿈
       throw const UnknownException();
     }
