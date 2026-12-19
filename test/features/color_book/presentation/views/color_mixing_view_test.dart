@@ -42,7 +42,7 @@ void main() {
   bool hintVisible(WidgetTester tester) => tester
       .widget<Visibility>(
         find.ancestor(
-          of: find.text('두 개의 색을 고르면 버튼이 커져요'),
+          of: find.text('두 개의 색을 고르면 버튼이 켜져요'),
           matching: find.byType(Visibility),
         ),
       )
