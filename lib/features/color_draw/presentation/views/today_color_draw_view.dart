@@ -20,77 +20,99 @@ class TodayColorDrawView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppLayout.screenPadding,
-              12,
-              AppLayout.screenPadding,
-              24,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight - 36,
-              ),
-              child: Column(
-                children: [
-                  _DrawHeader(
-                    onSkip: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/home');
-                      }
-                    },
+      body: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          const Positioned(
+            left: -85,
+            top: 0,
+            width: 560,
+            height: 840,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: Image(
+                  image: AssetImage(
+                    'assets/images/color_draw/draw_background_glows.png',
                   ),
-                  const SizedBox(height: 30),
-                  Text(
-                    dateLabel,
-                    style: AppTextStyles.bodyM.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '오늘의 색을 뽑아볼까요?',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.titleM.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '레버를 당기면 오늘 하루의 색이 정해져요',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyM.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  const _DrawMachineWidget(),
-                  const SizedBox(height: 30),
-                  Text(
-                    '하루에 한 번, 첫 접속 때만 뽑을 수 있어요',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.captionL.copyWith(
-                      color: AppColors.textTertiary,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  SizedBox(
-                    width: double.infinity,
-                    child: CommonButton(
-                      text: '레버 당기기',
-                      width: double.infinity,
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
           ),
-        ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppLayout.screenPadding,
+                  12,
+                  AppLayout.screenPadding,
+                  24,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 36,
+                  ),
+                  child: Column(
+                    children: [
+                      _DrawHeader(
+                        onSkip: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/home');
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 30),
+                      Text(
+                        dateLabel,
+                        style: AppTextStyles.bodyM.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '오늘의 색을 뽑아볼까요?',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.titleM.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '레버를 당기면 오늘 하루의 색이 정해져요',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyM.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 30),
+                      const _DrawMachineWidget(),
+                      const SizedBox(height: 30),
+                      Text(
+                        '하루에 한 번, 첫 접속 때만 뽑을 수 있어요',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.captionL.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        child: CommonButton(
+                          text: '레버 당기기',
+                          width: double.infinity,
+                          onPressed: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
