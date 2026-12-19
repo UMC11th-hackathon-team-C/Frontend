@@ -68,11 +68,5 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
-		<!-- 개발 서버가 http라서 암호화되지 않은 통신을 허용함. https로 바뀌면 지움 -->
-		<key>NSAppTransportSecurity</key>
-		<dict>
-			<key>NSAllowsArbitraryLoads</key>
-			<true/>
-		</dict>
 	</dict>
 </plist>

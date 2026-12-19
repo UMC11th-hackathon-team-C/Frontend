@@ -1,10 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- 개발 서버가 http라서 암호화되지 않은 통신을 허용함. https로 바뀌면 usesCleartextTraffic을 지움 -->
     <application
         android:label="물듦"
-        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
