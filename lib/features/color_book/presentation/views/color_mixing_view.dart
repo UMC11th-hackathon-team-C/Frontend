@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
-import 'package:team_c_app/features/collection/domain/jar_color_names.dart';
+import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_slot.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
 
-class ColorMixingView extends StatelessWidget {
+class ColorMixingView extends ConsumerWidget {
   const ColorMixingView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 도감에서 이미 불러왔다면 저장된 값을 그대로 쓴다 (다시 조회하지 않음)
+    final colorBook = ref.watch(colorBookProvider);
+
     return Scaffold(
       appBar: CommonAppBar(title: '색 조합하기'),
       body: Stack(
@@ -42,23 +46,35 @@ class ColorMixingView extends StatelessWidget {
                 spacing: 26,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    child: Column(
-                      children: [
-                        Text("섞을 두 색을 골라주세요", style: AppTextStyles.titleM),
-                        SizedBox(height: 4),
-                        Text(
-                          '서로 다른 두 색을 섞으면 새로운 색이 나와요',
-                          style: AppTextStyles.bodyS.copyWith(
-                            color: AppColors.textTertiary,
-                          ),
+                  Column(
+                    children: [
+                      Text("섞을 두 색을 골라주세요", style: AppTextStyles.titleM),
+                      SizedBox(height: 4),
+                      Text(
+                        '서로 다른 두 색을 섞으면 새로운 색이 나와요',
+                        style: AppTextStyles.bodyS.copyWith(
+                          color: AppColors.textTertiary,
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+
+                  _SelectColorSection(),
+                  Expanded(
+                    child: colorBook.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) =>
+                          const Center(child: Text('정보를 불러오지 못했어요.')),
+                      data: (book) => _OwnedColorSection(
+                        hexes: book.colors.map((c) => c.hexCode).toList(),
+                      ),
                     ),
                   ),
-                  _SelectColorSection(),
-                  const Expanded(child: _OwnedColorSection()),
-                  _MixingFooter(),
+                  // 불러오는 중이거나 실패하면 0회로 보여준다
+                  _MixingFooter(
+                    availableMixCount: colorBook.value?.availableMixCount ?? 0,
+                  ),
                 ],
               ),
             ),
@@ -70,7 +86,10 @@ class ColorMixingView extends StatelessWidget {
 }
 
 class _MixingFooter extends StatelessWidget {
-  const _MixingFooter();
+  const _MixingFooter({required this.availableMixCount});
+
+  final int availableMixCount;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -82,7 +101,7 @@ class _MixingFooter extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsetsGeometry.symmetric(horizontal: 14, vertical: 10),
-            child: Text('✦  조합 기회 1회 · 하루에 한 번만 쓸 수 있어요'),
+            child: Text('✦  조합 기회 $availableMixCount회 · 하루에 한 번만 쓸 수 있어요'),
           ),
         ),
         SizedBox(height: 19),
@@ -126,10 +145,9 @@ class _SelectColorSection extends StatelessWidget {
 }
 
 class _OwnedColorSection extends StatelessWidget {
-  const _OwnedColorSection();
+  const _OwnedColorSection({required this.hexes});
 
-  // shortcut: 도감 색을 임시로 보여줌, 보유 색 API/뷰모델 연결 시 교체
-  static final List<String> _hexes = jarColorNames.keys.take(9).toList();
+  final List<String> hexes;
 
   @override
   Widget build(BuildContext context) {
@@ -148,9 +166,9 @@ class _OwnedColorSection extends StatelessWidget {
               mainAxisSpacing: 8,
               mainAxisExtent: 73, // 카드 내용 높이: 12 + 병 30 + 4 + 글자 16.8 + 10
             ),
-            itemCount: _hexes.length,
+            itemCount: hexes.length,
             itemBuilder: (context, i) =>
-                IngredientColorCard(colorHex: _hexes[i]),
+                IngredientColorCard(colorHex: hexes[i]),
           ),
         ),
       ],
