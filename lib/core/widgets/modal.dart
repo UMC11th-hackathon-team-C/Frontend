@@ -29,13 +29,14 @@ class Modal extends StatelessWidget {
       insetPadding: _screenInsets,
       child: Container(
         width: double.infinity,
-        padding: padding,
+        clipBehavior: Clip.antiAlias,
         decoration: const BoxDecoration(
           color: AppColors.bgScreen,
           borderRadius: AppRadius.modal,
           boxShadow: AppShadows.modal,
         ),
-        child: child,
+        // 가로 화면이나 큰 글자로 내용이 화면보다 길어지면 스크롤됨
+        child: SingleChildScrollView(padding: padding, child: child),
       ),
     );
   }
