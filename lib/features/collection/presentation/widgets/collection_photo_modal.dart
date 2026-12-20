@@ -139,6 +139,7 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
           onPageChanged: (page) => setState(() => _page = page),
           itemBuilder: (_, i) => Image.network(
             _imageUrls[i],
+            cacheWidth: 810,
             fit: BoxFit.cover,
             // URL은 받았지만 이미지가 안 받아진 경우 (만료 등)
             errorBuilder: (_, _, _) => _PhotoError(onRetry: _retry),
