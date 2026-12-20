@@ -28,6 +28,20 @@ void main() {
       expect(fetched.colorHexCode, drawn.colorHexCode);
     });
 
+    test('API 연결 이전 데모 기록은 오늘 API 확인 기록으로 취급하지 않는다', () async {
+      final storage = _MemoryTodayColorDrawStorage()
+        ..seed(
+          'today_color_draw.latest_result',
+          '{"drawDate":"2026-12-19","colorName":"빨강","colorHexCode":"#FFA8A0"}',
+        );
+      final repository = TodayColorDrawRepositoryImpl(
+        storage: storage,
+        now: () => DateTime(2026, 12, 19),
+      );
+
+      expect(await repository.fetchTodayDraw(), isNull);
+    });
+
     test('같은 날 다시 뽑아도 저장된 결과를 반환한다', () async {
       final storage = _MemoryTodayColorDrawStorage();
       final today = DateTime(2026, 12, 19);
@@ -84,6 +98,8 @@ void main() {
 class _MemoryTodayColorDrawStorage implements TodayColorDrawStorage {
   final Map<String, String> _values = {};
   Completer<void>? writeGate;
+
+  void seed(String key, String value) => _values[key] = value;
 
   @override
   Future<String?> read(String key) async => _values[key];

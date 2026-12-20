@@ -66,4 +66,7 @@ class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
 
   @override
   Future<TodayColorDrawEntity> drawTodayColor() async => draw;
+
+  @override
+  Future<void> saveTodayDraw(TodayColorDrawEntity result) async {}
 }

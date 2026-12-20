@@ -66,7 +66,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
 
   // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
   Future<void> _goAfterSignUp() async {
-    final location = await resolveEntryLocation(ref);
+    final location = await resolveEntryLocation();
     if (!mounted) return;
     context.go(location);
   }

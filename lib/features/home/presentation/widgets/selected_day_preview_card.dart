@@ -111,6 +111,7 @@ class SelectedDayPreviewCard extends StatelessWidget {
               const SizedBox(width: 12.564),
               SvgPicture.asset(
                 'assets/icons/chevron_right.svg',
+                key: const ValueKey('selected-day-preview-chevron'),
                 width: 9,
                 height: 15,
               ),

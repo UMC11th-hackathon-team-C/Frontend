@@ -11,13 +11,16 @@ import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import 'package:team_c_app/features/color_draw/presentation/view_models/today_mission_view_model.dart';
 import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 
-const _reelHeight = 364.5;
+const _reelSymbolCount = 12;
+const _reelSymbolHeight = 45.5625;
+const _reelAssetHeight = _reelSymbolHeight * 8;
+const _reelHeight = _reelSymbolHeight * _reelSymbolCount;
 const _reelViewportHeight = 156.0;
-const _reelSymbolCount = 8;
-const _reelSymbolHeight = _reelHeight / _reelSymbolCount;
 const _reelBaseTopOffsets = [-81.0, -40.5, -40.5];
 const _reelSpinDurations = [
   Duration(milliseconds: 2200),
@@ -34,6 +37,10 @@ const _reelColorHexCodes = [
     '#B8A1E3',
     '#FFB4D5',
     '#FFA8A0',
+    '#CEDA9D',
+    '#DCC2FA',
+    '#8E8E96',
+    '#E4E4E7',
   ],
   [
     '#9EDCF2',
@@ -44,6 +51,10 @@ const _reelColorHexCodes = [
     '#FFC48A',
     '#FFE680',
     '#9FE3B4',
+    '#CEDA9D',
+    '#DCC2FA',
+    '#8E8E96',
+    '#E4E4E7',
   ],
   [
     '#FFB4D5',
@@ -54,6 +65,10 @@ const _reelColorHexCodes = [
     '#9EDCF2',
     '#A9B9FF',
     '#B8A1E3',
+    '#CEDA9D',
+    '#DCC2FA',
+    '#8E8E96',
+    '#E4E4E7',
   ],
 ];
 const _reelLeftOffsets = [34.0, 110.0, 186.0];
@@ -75,7 +90,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
 
-  late final _repository = ref.read(todayColorDrawRepositoryProvider);
+  late final _localDrawRepository = ref.read(todayColorDrawRepositoryProvider);
   late final List<AnimationController> _reelControllers;
   late DateTime _activeDate;
   Timer? _midnightTimer;
@@ -83,6 +98,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
   bool _hasStopped = false;
   bool _isDrawing = false;
   bool _reduceMotion = false;
+  TodayMissionEntity? _todayMission;
   TodayColorDrawEntity? _drawResult;
 
   @override
@@ -97,7 +113,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
         duration: _reelSpinDurations[index],
       ),
     );
-    _loadTodayDraw();
+    _loadTodayMission();
     _scheduleNextDayCheck();
   }
 
@@ -129,10 +145,12 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     if (mounted) {
       setState(() {
         _drawResult = null;
+        _todayMission = null;
         _hasStopped = false;
         _isCheckingTodayDraw = true;
       });
-      _loadTodayDraw();
+      ref.invalidate(todayMissionViewModelProvider);
+      _loadTodayMission();
     }
     _scheduleNextDayCheck();
   }
@@ -147,18 +165,49 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
 
   bool _isToday(DateTime date) => _isSameDate(date, DateTime.now());
 
-  Future<void> _loadTodayDraw() async {
+  Future<void> _loadTodayMission() async {
     try {
-      final existingDraw = await _repository.fetchTodayDraw();
+      // Provider는 로그인 세션을 넘겨 살아 있을 수 있으므로 화면 진입 때
+      // 서버의 오늘 미션을 새로 받아 계정·날짜가 바뀐 캐시를 사용하지 않습니다.
+      ref.invalidate(todayMissionViewModelProvider);
+      var state = await ref.read(todayMissionViewModelProvider.future);
       if (!mounted) return;
+      if (!_isToday(state.mission.missionDate)) {
+        await ref.read(todayMissionViewModelProvider.notifier).refresh();
+        state = await ref.read(todayMissionViewModelProvider.future);
+        if (!_isToday(state.mission.missionDate)) {
+          throw StateError('오늘 날짜의 미션이 아닙니다.');
+        }
+      }
+      _todayMission = state.mission;
 
-      if (existingDraw != null) {
+      TodayColorDrawEntity? previouslyViewed;
+      try {
+        previouslyViewed = await _localDrawRepository.fetchTodayDraw();
+      } catch (_) {
+        // 로컬 기록 확인에 실패해도 서버 미션 조회 결과는 사용할 수 있습니다.
+      }
+      if (!mounted) return;
+      if (previouslyViewed?.missionId == state.mission.missionId &&
+          _isToday(previouslyViewed!.drawDate)) {
         ref.invalidate(homeViewModelProvider);
         context.go('/home');
         return;
       }
+
+      if (state.mission.isMixed) {
+        await _saveMissionAndGoHome(state.mission);
+        return;
+      }
     } catch (_) {
-      // 임시 저장소에 문제가 있어도 뽑기 화면을 열어 재시도할 수 있게 합니다.
+      // GET 실패 시 화면을 열어 두고 레버를 눌러 재시도할 수 있게 합니다.
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('오늘의 색을 불러오지 못했어요. 다시 시도해주세요.')),
+          );
+      }
     }
 
     if (mounted) setState(() => _isCheckingTodayDraw = false);
@@ -183,27 +232,48 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     setState(() => _isDrawing = true);
 
     try {
-      final result = await _repository.drawTodayColor();
+      var mission = _todayMission;
+      if (mission == null) {
+        await ref.read(todayMissionViewModelProvider.notifier).refresh();
+        mission = (await ref.read(todayMissionViewModelProvider.future))
+            .mission;
+        _todayMission = mission;
+      }
       if (!mounted) return;
-      ref.invalidate(homeViewModelProvider);
-      if (!_isToday(result.drawDate)) {
+      if (!_isToday(mission.missionDate)) {
         _refreshForDateChange();
         return;
       }
-      final resultHex = result.colorHexCode.toUpperCase();
+
+      if (mission.isMixed) {
+        await _saveMissionAndGoHome(mission);
+        return;
+      }
+
+      final resultHex = _normalizeHexCode(mission.hexCode);
+      if (_reelColorHexCodes.any((colors) => !colors.contains(resultHex))) {
+        throw _UnsupportedReelColor(resultHex);
+      }
       await Future.wait([
         for (var index = 0; index < _reelControllers.length; index++)
           _spinReelToColor(index, resultHex),
       ]);
-      if (mounted && _isToday(result.drawDate)) {
-        setState(() {
-          _drawResult = result;
-          _hasStopped = true;
-        });
+      if (mounted && _isToday(mission.missionDate)) {
+        await _showMissionResult(mission);
       } else if (mounted) {
         _refreshForDateChange();
       }
-    } catch (_) {
+    } on _UnsupportedReelColor catch (error) {
+      debugPrint(
+        '[today-color-draw] unsupported API hexCode: ${error.hexCode}',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('서버 색상이 슬롯 색상 목록에 없어 룰렛을 돌릴 수 없어요.')),
+        );
+      }
+    } catch (error) {
+      debugPrint('[today-color-draw] mission/animation failed: $error');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('오늘의 색을 불러오지 못했어요. 다시 시도해주세요.')),
@@ -214,10 +284,55 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     }
   }
 
+  Future<void> _showMissionResult(TodayMissionEntity mission) async {
+    final result = TodayColorDrawEntity(
+      drawDate: mission.missionDate,
+      colorName: mission.colorName,
+      colorHexCode: _normalizeHexCode(mission.hexCode),
+      missionId: mission.missionId,
+    );
+    try {
+      await _localDrawRepository.saveTodayDraw(result);
+    } catch (_) {
+      // 서버 결과는 보여 주되 로컬 재진입 기록 실패가 화면을 막지 않게 합니다.
+    }
+    if (!mounted || !_isToday(mission.missionDate)) return;
+
+    ref.invalidate(homeViewModelProvider);
+    setState(() {
+      _isCheckingTodayDraw = false;
+      _drawResult = result;
+      _hasStopped = true;
+    });
+  }
+
+  Future<void> _saveMissionAndGoHome(TodayMissionEntity mission) async {
+    if (!_isToday(mission.missionDate)) {
+      _refreshForDateChange();
+      return;
+    }
+
+    final result = TodayColorDrawEntity(
+      drawDate: mission.missionDate,
+      colorName: mission.colorName,
+      colorHexCode: _normalizeHexCode(mission.hexCode),
+      missionId: mission.missionId,
+    );
+    try {
+      await _localDrawRepository.saveTodayDraw(result);
+    } catch (_) {
+      // 서버 미션은 표시하되 화면 이동을 로컬 기록 성공에 묶지 않습니다.
+    }
+    if (!mounted || !_isToday(mission.missionDate)) return;
+
+    ref.invalidate(homeViewModelProvider);
+    context.go('/home');
+  }
+
   Future<void> _spinReelToColor(int reelIndex, String colorHex) async {
     final controller = _reelControllers[reelIndex];
     final symbolIndex = _reelColorHexCodes[reelIndex].indexOf(colorHex);
-    if (symbolIndex < 0) return;
+    if (symbolIndex < 0) throw _UnsupportedReelColor(colorHex);
 
     await Future<void>.delayed(Duration(milliseconds: reelIndex * 180));
 
@@ -288,6 +403,12 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     final resultColor = result == null
         ? null
         : _colorFromHex(result.colorHexCode);
+    final resultTitleColor = resultColor == null
+        ? null
+        : _resultTextColor(resultColor, lightnessScale: 0.48);
+    final resultSubtitleColor = resultColor == null
+        ? null
+        : _resultTextColor(resultColor, lightnessScale: 0.36);
 
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
@@ -354,7 +475,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
                           '띠링!',
                           textAlign: TextAlign.center,
                           style: AppTextStyles.display.copyWith(
-                            color: const Color(0xFFB4231A),
+                            color: resultTitleColor,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -362,7 +483,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
                           '오늘의 색이 정해졌어요',
                           textAlign: TextAlign.center,
                           style: AppTextStyles.bodyM.copyWith(
-                            color: const Color(0xFF7A1F18),
+                            color: resultSubtitleColor,
                           ),
                         ),
                       ] else ...[
@@ -433,6 +554,24 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
       ),
     );
   }
+}
+
+String _normalizeHexCode(String value) {
+  final trimmed = value.trim();
+  final hex = trimmed.startsWith('#') ? trimmed.substring(1) : trimmed;
+  return '#${hex.toUpperCase()}';
+}
+
+Color _resultTextColor(Color source, {required double lightnessScale}) {
+  final hsl = HSLColor.fromColor(source);
+  final lightness = (hsl.lightness * lightnessScale).clamp(0.25, 0.43);
+  return hsl.withLightness(lightness.toDouble()).toColor();
+}
+
+class _UnsupportedReelColor implements Exception {
+  const _UnsupportedReelColor(this.hexCode);
+
+  final String hexCode;
 }
 
 Color _colorFromHex(String value) {
@@ -747,7 +886,7 @@ class _DrawMachineWidget extends StatelessWidget {
   static const _machineHeight = 400.0;
   static const _machineWidth = 330.0;
   static const _reelWidth = 72.0;
-  static const _reelRenderHeight = 364.5;
+  static const _reelRenderHeight = _reelAssetHeight;
 
   final List<AnimationController> controllers;
 
@@ -796,7 +935,7 @@ class _DrawMachineWidget extends StatelessWidget {
                               minWidth: _reelWidth,
                               maxWidth: _reelWidth,
                               minHeight: _reelRenderHeight * 2,
-                              maxHeight: _reelRenderHeight * 2,
+                              maxHeight: _reelHeight * 2,
                               child: Transform.translate(
                                 offset: Offset(
                                   0,
@@ -854,18 +993,34 @@ class _DrawMachineWidget extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset(
-                        _reelAssets[index],
-                        width: _reelWidth,
-                        height: _reelRenderHeight,
-                        fit: BoxFit.fill,
-                      ),
-                      Image.asset(
-                        _reelAssets[index],
-                        width: _reelWidth,
-                        height: _reelRenderHeight,
-                        fit: BoxFit.fill,
-                      ),
+                      for (var cycle = 0; cycle < 2; cycle++) ...[
+                        Image.asset(
+                          _reelAssets[index],
+                          width: _reelWidth,
+                          height: _reelRenderHeight,
+                          fit: BoxFit.fill,
+                        ),
+                        const ColorMark(
+                          colorHex: '#CEDA9D',
+                          width: _reelWidth,
+                          height: _reelSymbolHeight,
+                        ),
+                        const ColorMark(
+                          colorHex: '#DCC2FA',
+                          width: _reelWidth,
+                          height: _reelSymbolHeight,
+                        ),
+                        const ColorMark(
+                          colorHex: '#8E8E96',
+                          width: _reelWidth,
+                          height: _reelSymbolHeight,
+                        ),
+                        const ColorMark(
+                          colorHex: '#E4E4E7',
+                          width: _reelWidth,
+                          height: _reelSymbolHeight,
+                        ),
+                      ],
                     ],
                   ),
                 ),

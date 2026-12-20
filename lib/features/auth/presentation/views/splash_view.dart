@@ -131,7 +131,7 @@ class _SplashViewState extends ConsumerState<SplashView>
 
     final location = switch (status) {
       // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
-      SessionStatus.loggedIn => await resolveEntryLocation(ref),
+      SessionStatus.loggedIn => await resolveEntryLocation(),
       SessionStatus.needsNickname => '/auth/nickname',
       SessionStatus.loggedOut => '/auth/login',
     };
