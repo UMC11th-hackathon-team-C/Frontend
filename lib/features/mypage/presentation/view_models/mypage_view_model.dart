@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/error/app_exception.dart';
+import 'package:team_c_app/core/utils/account_scoped_data.dart';
 import 'package:team_c_app/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:team_c_app/features/color_draw/presentation/view_models/today_mission_view_model.dart';
-import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 
 import '../../data/repositories/mypage_repository_impl.dart';
 import '../../domain/entities/mypage_summary_entity.dart';
@@ -35,8 +34,7 @@ class MypageViewModel extends Notifier<MypageState> {
 
     try {
       await ref.read(authRepositoryProvider).logout();
-      ref.invalidate(homeViewModelProvider);
-      ref.invalidate(todayMissionViewModelProvider);
+      invalidateAccountScopedData(ref);
       if (ref.mounted) state = state.copyWith(isLoggingOut: false);
       return true;
     } catch (e) {
@@ -59,8 +57,7 @@ class MypageViewModel extends Notifier<MypageState> {
 
     try {
       await ref.read(authRepositoryProvider).withdraw();
-      ref.invalidate(homeViewModelProvider);
-      ref.invalidate(todayMissionViewModelProvider);
+      invalidateAccountScopedData(ref);
       if (ref.mounted) state = state.copyWith(isWithdrawing: false);
       return true;
     } on UnauthorizedException {
