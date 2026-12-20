@@ -11,6 +11,7 @@ import 'package:team_c_app/core/widgets/calendar/calendar_date_grid.dart';
 import 'package:team_c_app/core/widgets/calendar/calendar_legend.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_error_view.dart';
 import 'package:team_c_app/core/widgets/common_refresh.dart';
 import 'package:team_c_app/features/collection/data/repositories/collection_repository.dart';
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
@@ -74,6 +75,17 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     // 다시 받는 중에는 이전 달력을 그대로 보여 줌
     final calendar = calendarAsync.value;
 
+    // 보여 줄 달력이 아예 없을 때만 오류 화면
+    if (calendar == null &&
+        calendarAsync.hasError &&
+        !calendarAsync.isLoading) {
+      return CommonErrorView.fromError(
+        calendarAsync.error,
+        onRetry: () => ref.invalidate(collectionCalendarProvider(_month)),
+        onHome: () => context.go('/home'),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -94,7 +106,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                 ref.invalidate(collectionCalendarProvider(_month));
                 await ref.read(collectionCalendarProvider(_month).future);
               } catch (_) {
-                // 실패 안내는 달력 아래 _CalendarStatus가 그림
+                // 실패하면 build에서 오류 화면을 그림
               }
             },
             child: SingleChildScrollView(
@@ -241,12 +253,13 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                                 alignment: Alignment.centerLeft,
                                 child: CalendarLegend(showReserved: false),
                               ),
+                              // 처음 받는 중
                               if (calendar == null) ...[
                                 const SizedBox(height: 16),
-                                _CalendarStatus(
-                                  isLoading: calendarAsync.isLoading,
-                                  onRetry: () => ref.invalidate(
-                                    collectionCalendarProvider(_month),
+                                const SizedBox.square(
+                                  dimension: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
                                   ),
                                 ),
                               ],
@@ -359,38 +372,6 @@ class _DayMark extends StatelessWidget {
             right: 5,
             child: Icon(Icons.auto_awesome, size: 10, color: AppColors.gray700),
           ),
-      ],
-    );
-  }
-}
-
-// 달력을 처음 받는 중이거나 실패했을 때 달력 아래에 띄움
-class _CalendarStatus extends StatelessWidget {
-  const _CalendarStatus({required this.isLoading, required this.onRetry});
-
-  final bool isLoading;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
-      return const SizedBox.square(
-        dimension: 24,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    return Column(
-      children: [
-        Text(
-          '달력을 불러오지 못했어요.',
-          style: AppTextStyles.bodyM.copyWith(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          onPressed: onRetry,
-          icon: const Icon(Icons.refresh),
-          label: const Text('다시 시도'),
-        ),
       ],
     );
   }
