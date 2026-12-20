@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -31,6 +32,7 @@ class MonthlyColorCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = home.today.date;
+    final isCompact = MediaQuery.sizeOf(context).width < 360;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16.154, 20, 16, 19.744),
@@ -58,7 +60,7 @@ class MonthlyColorCalendar extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '이번 주',
+                '이번 달',
                 style: AppTextStyles.bodyS.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 10,
@@ -66,8 +68,8 @@ class MonthlyColorCalendar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              if (home.weeklyProgressPercent case final progressPercent?)
-                _WeeklyProgressBar(progressPercent: progressPercent)
+              if (home.monthlyProgressPercent case final progressPercent?)
+                _MonthlyProgressBar(progressPercent: progressPercent)
               else
                 SizedBox(
                   width: 116.667,
@@ -153,25 +155,32 @@ class MonthlyColorCalendar extends StatelessWidget {
                     ),
                     if (day.isMixedColor &&
                         day.status == HomeDayStatus.verified)
-                      const Positioned(
+                      Positioned(
                         top: 4,
                         right: 4,
-                        child: Icon(
-                          Icons.auto_awesome,
-                          size: 10,
-                          color: AppColors.gray700,
+                        child: SvgPicture.asset(
+                          'assets/icons/star.svg',
+                          key: const ValueKey(
+                            'monthly-calendar-mixed-color-icon',
+                          ),
+                          width: 8,
+                          height: 8,
                         ),
                       ),
                     if (day.status == HomeDayStatus.reserved && isTomorrow)
                       Positioned(
-                        left: 24,
-                        top: 7,
+                        top: isCompact ? 0 : 5.385,
+                        right: isCompact ? 1 : 5.385,
                         child: Text(
                           '내일',
+                          key: const ValueKey(
+                            'monthly-calendar-tomorrow-label',
+                          ),
                           style: AppTextStyles.captionS.copyWith(
-                            fontSize: 8,
+                            fontSize: isCompact ? 5.5 : 8,
+                            height: isCompact ? 0.9 : null,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF5FCFA6),
+                            color: _colorFromHex(day.color?.hexCode),
                           ),
                         ),
                       ),
@@ -199,6 +208,20 @@ class MonthlyColorCalendar extends StatelessWidget {
       first.year == second.year &&
       first.month == second.month &&
       first.day == second.day;
+
+  Color _colorFromHex(String? hexCode) {
+    if (hexCode == null) return const Color(0xFF5FCFA6);
+    final normalized = hexCode.trim().replaceFirst('#', '');
+    final value = int.tryParse(normalized, radix: 16);
+    if (normalized.length != 6 || value == null) {
+      return const Color(0xFF5FCFA6);
+    }
+    final reservedColor = Color(0xFF000000 | value);
+    final hslColor = HSLColor.fromColor(reservedColor);
+    return hslColor.lightness > 0.55
+        ? hslColor.withLightness(0.55).toColor()
+        : reservedColor;
+  }
 
   HomeDayEntity? _dayForDate(DateTime date) {
     for (final day in home.monthRecords) {
@@ -266,8 +289,8 @@ class _CalendarLoadError extends StatelessWidget {
   }
 }
 
-class _WeeklyProgressBar extends StatelessWidget {
-  const _WeeklyProgressBar({required this.progressPercent});
+class _MonthlyProgressBar extends StatelessWidget {
+  const _MonthlyProgressBar({required this.progressPercent});
 
   final int progressPercent;
 

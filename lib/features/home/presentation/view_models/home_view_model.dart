@@ -56,7 +56,7 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
         nickname: home.nickname,
         today: today,
         tomorrowColor: home.tomorrowColor,
-        weeklyProgressPercent: home.weeklyProgressPercent,
+        monthlyProgressPercent: home.monthlyProgressPercent,
         calendarLoadFailed: home.calendarLoadFailed,
         missionLoadFailed: home.missionLoadFailed,
         monthRecords: records,

@@ -38,11 +38,24 @@ class TomorrowColorChipState extends State<TomorrowColorChip> {
   }
 
   @override
+  void didUpdateWidget(covariant TomorrowColorChip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.color == null && widget.color != null) {
+      _isOpen = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tooltipOverlayController.hide();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorName = widget.color?.name;
+    final canShowTooltip = widget.color == null;
     return Semantics(
-      button: true,
-      toggled: _isOpen,
+      key: const ValueKey('tomorrow-color-chip-semantics'),
+      button: canShowTooltip,
+      toggled: canShowTooltip ? _isOpen : null,
       label: colorName == null ? '내일의 물듦, 색 미정' : '내일의 물듦, $colorName',
       child: OverlayPortal(
         controller: _tooltipOverlayController,
@@ -64,7 +77,7 @@ class TomorrowColorChipState extends State<TomorrowColorChip> {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: _toggleBubble,
+              onTap: canShowTooltip ? _toggleBubble : null,
               borderRadius: BorderRadius.circular(20),
               child: Container(
                 key: const ValueKey('tomorrow-color-chip'),

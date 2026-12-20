@@ -48,8 +48,8 @@ class CalendarDateGrid extends StatelessWidget {
   final FontWeight dateFontWeight;
   final double dateLineHeight;
 
-  /// Optional Figma sizing for compact date labels. Larger calendar typography
-  /// can leave this unset so two-digit dates keep their natural line height.
+  /// Optional minimum Figma sizing for compact date labels. The label can grow
+  /// beyond this size so platform font metrics do not clip the date.
   final double? dateNumberBoxSize;
   final double cellRadius;
   final Color sundayColor;
@@ -214,9 +214,13 @@ class _CalendarDayCell extends StatelessWidget {
               Positioned(
                 left: 5.385,
                 top: 5.385,
-                child: SizedBox(
-                  width: dateNumberBoxSize,
-                  height: dateNumberBoxSize,
+                child: ConstrainedBox(
+                  constraints: dateNumberBoxSize == null
+                      ? const BoxConstraints()
+                      : BoxConstraints(
+                          minWidth: dateNumberBoxSize!,
+                          minHeight: dateNumberBoxSize!,
+                        ),
                   child: Text(
                     '${date.day}',
                     style: AppTextStyles.bodyS.copyWith(

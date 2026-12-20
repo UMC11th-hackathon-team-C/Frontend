@@ -4,7 +4,7 @@ class HomeEntity {
   HomeEntity({
     required this.nickname,
     required this.today,
-    required this.weeklyProgressPercent,
+    required this.monthlyProgressPercent,
     required List<HomeDayEntity> monthRecords,
     this.tomorrowColor,
     this.calendarLoadFailed = false,
@@ -17,8 +17,8 @@ class HomeEntity {
   /// 색 조합으로 미리 정해 둔 내일의 색상.
   final HomeColorEntity? tomorrowColor;
 
-  /// 0~100 사이의 이번 주 인증률. 예: 29는 29%.
-  final int? weeklyProgressPercent;
+  /// 0~100 사이의 이번 달 인증률.
+  final int? monthlyProgressPercent;
 
   /// 달력 API가 실패했을 때 임시 기록을 표시하지 않고 오류 상태를 보여준다.
   final bool calendarLoadFailed;
