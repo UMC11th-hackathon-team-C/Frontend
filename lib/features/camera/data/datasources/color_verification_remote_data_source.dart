@@ -6,7 +6,6 @@ import 'package:team_c_app/core/network/api_client.dart';
 import 'package:team_c_app/core/network/api_error.dart';
 
 import '../dtos/color_verification_dto.dart';
-import '../dtos/today_mission_dto.dart';
 
 final colorVerificationRemoteDataSourceProvider =
     Provider<ColorVerificationRemoteDataSource>((ref) {
@@ -16,8 +15,6 @@ final colorVerificationRemoteDataSourceProvider =
 /// 서버 호출. 실패 시 AppException으로 변환
 abstract interface class ColorVerificationRemoteDataSource {
   Future<ColorVerificationDto> verify(String imagePath);
-
-  Future<TodayMissionDto> fetchTodayMission();
 }
 
 class ColorVerificationRemoteDataSourceImpl
@@ -50,20 +47,6 @@ class ColorVerificationRemoteDataSourceImpl
         options: Options(sendTimeout: _timeout, receiveTimeout: _timeout),
       );
       return ColorVerificationDto.fromJson(
-        response.data!['result'] as Map<String, dynamic>,
-      );
-    } catch (e) {
-      throw toAppException(e);
-    }
-  }
-
-  @override
-  Future<TodayMissionDto> fetchTodayMission() async {
-    try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '/api/missions/today',
-      );
-      return TodayMissionDto.fromJson(
         response.data!['result'] as Map<String, dynamic>,
       );
     } catch (e) {

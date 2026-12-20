@@ -5,12 +5,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
 import 'package:team_c_app/features/camera/domain/repositories/color_verification_repository.dart';
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
-import 'package:team_c_app/features/camera/presentation/providers/today_mission_color_provider.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_failure_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_pending_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_success_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
+import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
+import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 
 /// 사진을 인증하는 동안 진행 화면을 보여주고 결과에 따라 성공·실패 화면으로 전환합니다.
 class ColorVerificationView extends ConsumerStatefulWidget {
@@ -40,14 +41,16 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
     _verifyPhoto();
   }
 
-  // 오늘의 색 API. 인증 요청과 동시에 보냄
+  // 오늘의 색 API (홈·색 뽑기와 같은 저장소). 인증 요청과 동시에 보냄
   Future<void> _loadTodayColor() async {
     try {
-      final color = await ref.read(todayMissionColorProvider.future);
+      final mission = await ref
+          .read(todayMissionRepositoryProvider)
+          .fetchTodayMission();
       if (!mounted) return;
       setState(() {
-        _todayColorName = color.name;
-        _todayColorHex = color.hexCode;
+        _todayColorName = mission.colorName;
+        _todayColorHex = mission.hexCode;
       });
     } catch (_) {
       // 못 받아도 분석 화면은 그대로 보여 줌 (제목 "오늘의 색", 회색 사진 자리)
@@ -66,8 +69,13 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
           .read(colorVerificationRepositoryProvider)
           .verifyPhoto(widget.image.path);
       if (!mounted) return;
-      // 성공하면 서버에 저장됐으니 컬렉션 달력을 다시 받게 함 (모든 달)
-      if (result.isSuccess) ref.invalidate(collectionCalendarProvider);
+      // 성공하면 서버에 저장됐으니 홈·컬렉션 달력을 다시 받게 함
+      // ("홈으로"는 탭 이동이 아니라 탭의 새로고침을 안 거침)
+      if (result.isSuccess) {
+        ref
+          ..invalidate(homeViewModelProvider)
+          ..invalidate(collectionCalendarProvider);
+      }
       setState(() {
         _result = result;
         _isVerifying = false;

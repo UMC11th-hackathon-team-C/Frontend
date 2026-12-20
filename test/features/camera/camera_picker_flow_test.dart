@@ -10,12 +10,13 @@ import 'package:team_c_app/app/navigation/main_navigation.dart';
 import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/camera/data/datasources/camera_image_picker_data_source.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
-import 'package:team_c_app/features/camera/domain/entities/today_mission_color.dart';
 import 'package:team_c_app/features/camera/domain/repositories/color_verification_repository.dart';
 import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
-import 'package:team_c_app/features/camera/presentation/providers/today_mission_color_provider.dart';
 import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
+import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
+import 'package:team_c_app/features/color_draw/domain/repositories/today_mission_repository.dart';
 
 void main() {
   testWidgets('앨범과 카메라에서 선택한 사진으로 인증 성공 화면을 연다', (tester) async {
@@ -29,7 +30,9 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(
             _DelayedSuccessRepository(),
           ),
@@ -79,7 +82,9 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: const App(),
@@ -139,7 +144,9 @@ void main() {
           cameraTargetPlatformProvider.overrideWithValue(
             TargetPlatform.android,
           ),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -265,4 +272,17 @@ class _RetryVerificationRepository implements ColorVerificationRepository {
   }
 }
 
-const _todayRed = TodayMissionColor(name: '빨강', hexCode: '#FFA8A0');
+// 테스트가 실제 서버를 부르지 않게 오늘의 색을 빨강으로 고정
+class _TodayRedMissionRepository implements TodayMissionRepository {
+  @override
+  Future<TodayMissionEntity> fetchTodayMission() async => TodayMissionEntity(
+    missionId: 1,
+    missionDate: DateTime(2026, 12, 20),
+    colorId: 1,
+    colorName: '빨강',
+    hexCode: '#FFA8A0',
+    isVerified: false,
+    sourceType: 'RANDOM',
+    tomorrowColor: null,
+  );
+}
