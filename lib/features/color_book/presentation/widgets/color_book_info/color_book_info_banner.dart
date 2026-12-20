@@ -10,6 +10,7 @@ class ColorBookInfoBanner extends StatelessWidget {
   const ColorBookInfoBanner({
     super.key,
     required this.ownedColorCount,
+    required this.canMixNow,
     this.reservationColor,
   });
 
@@ -22,13 +23,18 @@ class ColorBookInfoBanner extends StatelessWidget {
   }
 
   final int ownedColorCount;
+
+  /// 지금 조합할 수 있는지 (기회가 남았고 오늘 아직 안 함). true면 조합 버튼을 보여준다
+  final bool canMixNow;
   final String? reservationColor;
 
   @override
   Widget build(BuildContext context) {
     final color = reservationColor;
     final progress = progressOf(ownedColorCount);
-    final remaining = colorsPerCombination - progress;
+    // 7의 배수인데 기회를 이미 썼다면 다음 기회까지 7개가 남은 것
+    final remaining =
+        colorsPerCombination - ownedColorCount % colorsPerCombination;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -108,9 +114,9 @@ class ColorBookInfoBanner extends StatelessWidget {
               ),
             ],
           ),
-          remaining == 0
+          canMixNow
               ? CommonButton(
-                  text: '✦ 색 조합하기',
+                  text: '✦  색 조합하기',
                   onPressed: () => context.pushNamed('colorMixing'),
                   height: 48,
                   width: double.infinity,
