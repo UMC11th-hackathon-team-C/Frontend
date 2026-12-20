@@ -12,7 +12,7 @@ class VerificationPaletteCard extends StatelessWidget {
     super.key,
     required this.representativeColorHexCodes,
     required this.message,
-    this.label,
+    this.label = '사진 속 대표색',
     this.selectedColorHexCode,
     this.selectedIndex,
     this.isGrayscale = false,
@@ -24,8 +24,8 @@ class VerificationPaletteCard extends StatelessWidget {
 
   final List<String> representativeColorHexCodes;
   final String message;
-  /// 없으면 "사진 속 대표색 N개" (서버가 준 개수. 5개보다 적을 수 있음)
-  final String? label;
+  /// 대표색 개수는 사진마다 1~5개라 문구에 숫자를 넣지 않음
+  final String label;
   final String? selectedColorHexCode;
 
   /// 검은 테두리를 칠할 대표색 위치. 없으면 칠하지 않음
@@ -94,7 +94,7 @@ class VerificationPaletteCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            label ?? '사진 속 대표색 ${representativeColorHexCodes.length}개',
+            label,
             style: AppTextStyles.captionLStrong.copyWith(
               color: AppColors.textSecondary,
             ),
