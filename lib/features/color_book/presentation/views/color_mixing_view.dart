@@ -9,7 +9,7 @@ import 'package:team_c_app/features/color_book/presentation/view_models/color_bo
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing_animation.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_slot.dart';
-import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
+import 'package:team_c_app/core/widgets/gradation_glow.dart';
 
 class ColorMixingView extends ConsumerStatefulWidget {
   const ColorMixingView({super.key});
@@ -76,7 +76,7 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
         children: [
           Positioned(
             child: GradationGlow(
-              color: AppColors.coral,
+              color: AppColors.gradationPink,
               width: 260,
               height: 260,
             ),
@@ -84,7 +84,7 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
             right: -90,
           ),
           Positioned(
-            child: GradationGlow(color: AppColors.blueLight),
+            child: GradationGlow(color: AppColors.gradationBlue),
             bottom: 164,
             left: -120,
           ),
@@ -250,8 +250,9 @@ class _OwnedColorSection extends StatelessWidget {
               crossAxisCount: 4,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
+              // 카드 위아래 여백 22 + 병 30 + 간격 4 = 56, 글자 높이는 기기마다 소수점이 달라 2px 여유
               mainAxisExtent:
-                  56 + MediaQuery.textScalerOf(context).scale(12) * 1.4,
+                  58 + MediaQuery.textScalerOf(context).scale(12) * 1.4,
             ),
             itemCount: hexes.length,
             itemBuilder: (context, i) => GestureDetector(

@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
 import 'package:team_c_app/features/color_book/domain/entities/color_detail.dart';
 import 'package:team_c_app/features/color_book/presentation/view_models/color_detail_view_model.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_detail/color_detail_poster.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar.dart';
-import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
+import 'package:team_c_app/core/widgets/gradation_glow.dart';
 
 /// '#B8A1E3' -> Color(0xFFB8A1E3). 형식이 틀리면 테두리 색으로 대신한다.
 Color _hexColor(String hex) {
@@ -26,6 +27,8 @@ class ColorDetailView extends ConsumerWidget {
     final detail = ref.watch(colorDetailProvider);
 
     return Scaffold(
+      appBar: const CommonAppBar(title: '색 상세'),
+      extendBodyBehindAppBar: true,
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => const Center(child: Text('불러오지 못했어요.')),
