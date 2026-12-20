@@ -4,6 +4,7 @@ import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_refresh.dart';
 import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_book_info/color_book_info_banner.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card_container.dart';
@@ -41,7 +42,7 @@ class ColorBookView extends ConsumerWidget {
               height: 240,
             ),
           ),
-          RefreshIndicator(
+          CommonRefresh(
             onRefresh: () async {
               try {
                 ref.invalidate(colorBookProvider);
