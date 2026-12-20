@@ -129,9 +129,8 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
+                  // 키보드가 떠 있어도 스크롤되게 함 (키보드는 빈 곳을 탭하면 닫힘)
                   child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.only(
                       top: topShift,
                       bottom: _contentBottomPadding,
@@ -201,6 +200,8 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
                         : () => _onSubmit(input),
                     isLoading: state.isLoading,
                     errorMessage: state.errorMessage,
+                    // 키보드가 떠 있으면 입력칸 보일 자리를 넓히려고 안내 문구를 숨김
+                    showNote: keyboardHeight == 0,
                   ),
                 ),
               ],
