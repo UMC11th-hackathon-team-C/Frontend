@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 class ColorJarCardContainer extends StatelessWidget {
   const ColorJarCardContainer({super.key, required this.colors});
 
+  /// 비어 있으면 빈 병 12칸을 아래로 갈수록 흐리게 그림 (스크롤 없이 당겨서 새로고침만)
   final List<CollectedColor> colors;
 
   // 모은 색이 없을 때 채우는 빈 병 수 (3 × 4)
@@ -14,6 +15,11 @@ class ColorJarCardContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grid = _buildGrid(context);
+    return colors.isEmpty ? _FadeOut(child: grid) : grid;
+  }
+
+  Widget _buildGrid(BuildContext context) {
     return GridView.builder(
       // 모은 색이 없으면 빈 병은 장식이라 움직이지 않고, 당겨서 새로고침만 됨
       physics: colors.isEmpty ? const _PullToRefreshOnlyPhysics() : null,
@@ -38,6 +44,27 @@ class ColorJarCardContainer extends StatelessWidget {
           child: ColorJarCard(colorHex: color.hexCode, type: color.type),
         );
       },
+    );
+  }
+}
+
+/// 빈 병 격자를 아래로 갈수록 흐리게 함
+class _FadeOut extends StatelessWidget {
+  const _FadeOut({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0, 0.5, 1],
+      ).createShader(bounds),
+      child: child,
     );
   }
 }

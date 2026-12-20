@@ -19,10 +19,11 @@ class ColorBookView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorBook = ref.watch(colorBookProvider);
+    // 빈 병 격자는 ColorJarCardContainer가 그리고, 여기서는 안내 카드만 띄움
     final isEmptyBook = colorBook.value?.colors.isEmpty ?? false;
 
-    // 보여 줄 도감이 아예 없을 때만 오류 화면
-    if (colorBook.hasError && !colorBook.hasValue && !colorBook.isLoading) {
+    // 마지막으로 받은 결과가 실패면 오류 화면 (새로고침 실패 포함)
+    if (colorBook.hasError && !colorBook.isLoading) {
       return CommonErrorView.fromError(
         colorBook.error,
         onRetry: () => ref.invalidate(colorBookProvider),
@@ -81,8 +82,6 @@ class ColorBookView extends ConsumerWidget {
                           Text('컬러 도감', style: AppTextStyles.titleL),
                           Expanded(
                             child: colorBook.when(
-                              // 다시 받다 실패해도 이전 도감은 그대로 보여 줌
-                              skipError: true,
                               loading: () => const Center(
                                 child: CircularProgressIndicator(),
                               ),
@@ -101,15 +100,9 @@ class ColorBookView extends ConsumerWidget {
                                       reservationColor: book.tomorrowColor,
                                     ),
                                     Expanded(
-                                      child: isEmptyBook
-                                          ? _FadeOut(
-                                              child: ColorJarCardContainer(
-                                                colors: book.colors,
-                                              ),
-                                            )
-                                          : ColorJarCardContainer(
-                                              colors: book.colors,
-                                            ),
+                                      child: ColorJarCardContainer(
+                                        colors: book.colors,
+                                      ),
                                     ),
                                   ],
                                 );
@@ -141,25 +134,4 @@ class ColorBookView extends ConsumerWidget {
   }
 
   static const _emptyNoticeTop = 418.0;
-}
-
-// 빈 병 격자를 아래로 갈수록 흐리게 함
-class _FadeOut extends StatelessWidget {
-  const _FadeOut({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white, Colors.white, Colors.transparent],
-        stops: [0, 0.5, 1],
-      ).createShader(bounds),
-      child: child,
-    );
-  }
 }
