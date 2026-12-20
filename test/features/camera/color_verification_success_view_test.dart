@@ -12,6 +12,7 @@ import 'package:team_c_app/features/camera/presentation/views/color_verification
 void main() {
   group('ColorVerificationSuccessView', () {
     testWidgets('인증 성공 정보와 대표색 5개를 보여준다', (tester) async {
+      _reduceMotion(tester);
       tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -97,6 +98,7 @@ void main() {
     });
 
     testWidgets('사진 없이 성공 화면에 접근하면 안내 문구를 보여준다', (tester) async {
+      _reduceMotion(tester);
       final router = GoRouter(
         initialLocation: '/camera/verification',
         routes: cameraRoutes,
@@ -109,6 +111,7 @@ void main() {
     });
 
     testWidgets('인증 실패 화면은 무채색 카드와 시안 문구를 보여준다', (tester) async {
+      _reduceMotion(tester);
       tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -163,6 +166,7 @@ void main() {
     });
 
     testWidgets('업로드 실패 시 사진을 유지하고 같은 사진으로 다시 시도한다', (tester) async {
+      _reduceMotion(tester);
       tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -275,4 +279,11 @@ class _UploadThenSuccessRepository implements ColorVerificationRepository {
       ],
     );
   }
+}
+
+// 성공 화면 색종이가 계속 반복돼서 pumpAndSettle이 안 끝남. 애니메이션을 멈춰 둠
+void _reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }

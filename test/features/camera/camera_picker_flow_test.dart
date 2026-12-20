@@ -20,6 +20,7 @@ import 'package:team_c_app/features/color_draw/domain/repositories/today_mission
 
 void main() {
   testWidgets('앨범과 카메라에서 선택한 사진으로 인증 성공 화면을 연다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -71,6 +72,7 @@ void main() {
   });
 
   testWidgets('실패 화면에서 다시 찍기를 누르면 카메라를 다시 열어 인증한다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -108,6 +110,7 @@ void main() {
   });
 
   testWidgets('Android 앱 진입 시 복구된 사진으로 인증 화면을 연다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -153,12 +156,16 @@ void main() {
       ),
     );
     expect(picker.lostPhotoRequests, 1);
+    // 애니메이션을 꺼 둬서 pumpAndSettle이 인증 응답(0.9초)을 기다리지 않음. 시간을 직접 보냄
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     // 화면에는 사진 대신 그라데이션이라, 복구된 사진이 서버로 갔는지 확인
     expect(repository.imagePaths, ['/recovered-camera-flow-test-image.jpg']);
   });
 
   testWidgets('앨범 선택 권한 오류와 일반 오류에 다른 안내를 표시한다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -285,4 +292,11 @@ class _TodayRedMissionRepository implements TodayMissionRepository {
     sourceType: 'RANDOM',
     tomorrowColor: null,
   );
+}
+
+// 성공 화면 색종이가 계속 반복돼서 pumpAndSettle이 안 끝남. 애니메이션을 멈춰 둠
+void _reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }

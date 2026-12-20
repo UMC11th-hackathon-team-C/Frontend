@@ -66,10 +66,7 @@ class _ConfettiParticle {
 
 /// 화면 전체에 떨어지는 색종이 (색 뽑기 결과, 사진 인증 성공)
 class FallingConfetti extends StatefulWidget {
-  const FallingConfetti({super.key, this.repeat = true});
-
-  /// false면 한 번만 떨어지고 멈춤
-  final bool repeat;
+  const FallingConfetti({super.key});
 
   @override
   State<FallingConfetti> createState() => _FallingConfettiState();
@@ -86,11 +83,8 @@ class _FallingConfettiState extends State<FallingConfetti>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 8),
-    );
-    _play();
+    )..repeat();
   }
-
-  void _play() => widget.repeat ? _controller.repeat() : _controller.forward();
 
   @override
   void didChangeDependencies() {
@@ -102,7 +96,7 @@ class _FallingConfettiState extends State<FallingConfetti>
     if (reduceMotion) {
       _controller.stop();
     } else {
-      _play();
+      _controller.repeat();
     }
   }
 

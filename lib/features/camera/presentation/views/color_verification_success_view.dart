@@ -39,7 +39,7 @@ class ColorVerificationSuccessView extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned.fill(child: FallingConfetti(repeat: false)),
+          const Positioned.fill(child: FallingConfetti()),
           VerificationResultLayout(
             scrollKey: const ValueKey('verification-success-scroll'),
             header: VerificationHeader(

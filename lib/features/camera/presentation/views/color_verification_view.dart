@@ -10,6 +10,7 @@ import 'package:team_c_app/features/camera/presentation/views/color_verification
 import 'package:team_c_app/features/camera/presentation/views/color_verification_success_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
+import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
 import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 
@@ -69,12 +70,13 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
           .read(colorVerificationRepositoryProvider)
           .verifyPhoto(widget.image.path);
       if (!mounted) return;
-      // 성공하면 서버에 저장됐으니 홈·컬렉션 달력을 다시 받게 함
+      // 성공하면 서버에 저장됐으니 홈·컬렉션 달력·컬러 도감을 다시 받게 함
       // ("홈으로"는 탭 이동이 아니라 탭의 새로고침을 안 거침)
       if (result.isSuccess) {
         ref
           ..invalidate(homeViewModelProvider)
-          ..invalidate(collectionCalendarProvider);
+          ..invalidate(collectionCalendarProvider)
+          ..invalidate(colorBookProvider);
       }
       setState(() {
         _result = result;
