@@ -12,14 +12,29 @@ class TomorrowColorChip extends StatefulWidget {
   final HomeColorEntity? color;
 
   @override
-  State<TomorrowColorChip> createState() => _TomorrowColorChipState();
+  TomorrowColorChipState createState() => TomorrowColorChipState();
 }
 
-class _TomorrowColorChipState extends State<TomorrowColorChip> {
+class TomorrowColorChipState extends State<TomorrowColorChip> {
+  final LayerLink _tooltipLayerLink = LayerLink();
+  final OverlayPortalController _tooltipOverlayController =
+      OverlayPortalController();
   bool _isOpen = false;
 
   void _toggleBubble() {
-    setState(() => _isOpen = !_isOpen);
+    final shouldOpen = !_isOpen;
+    setState(() => _isOpen = shouldOpen);
+    if (shouldOpen) {
+      _tooltipOverlayController.show();
+    } else {
+      _tooltipOverlayController.hide();
+    }
+  }
+
+  void closeTooltip() {
+    if (!_isOpen) return;
+    _tooltipOverlayController.hide();
+    setState(() => _isOpen = false);
   }
 
   @override
@@ -29,10 +44,24 @@ class _TomorrowColorChipState extends State<TomorrowColorChip> {
       button: true,
       toggled: _isOpen,
       label: colorName == null ? '내일의 물듦, 색 미정' : '내일의 물듦, $colorName',
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Material(
+      child: OverlayPortal(
+        controller: _tooltipOverlayController,
+        overlayChildBuilder: (context) {
+          return UnconstrainedBox(
+            alignment: Alignment.topLeft,
+            child: CompositedTransformFollower(
+              link: _tooltipLayerLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.bottomRight,
+              followerAnchor: Alignment.topRight,
+              offset: const Offset(-10, 4.5),
+              child: const _TomorrowColorTooltip(),
+            ),
+          );
+        },
+        child: CompositedTransformTarget(
+          link: _tooltipLayerLink,
+          child: Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: _toggleBubble,
@@ -91,13 +120,7 @@ class _TomorrowColorChipState extends State<TomorrowColorChip> {
               ),
             ),
           ),
-          if (_isOpen)
-            const Positioned(
-              right: 10,
-              top: 36.5,
-              child: _TomorrowColorTooltip(),
-            ),
-        ],
+        ),
       ),
     );
   }

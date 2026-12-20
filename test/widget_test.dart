@@ -1,6 +1,6 @@
 import 'dart:ui' show Size;
 
-import 'package:flutter/widgets.dart' show ValueKey;
+import 'package:flutter/widgets.dart' show SingleChildScrollView, ValueKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,6 +73,16 @@ void main() {
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
     expect(find.text('내일의 물듦'), findsOneWidget);
     expect(find.text('?'), findsNothing);
+
+    await tester.tap(find.text('내일의 물듦'));
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsOneWidget);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -120),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsNothing);
 
     await tester.ensureVisible(find.text('이달의 물듦'));
     await tester.pumpAndSettle();

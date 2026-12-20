@@ -41,6 +41,10 @@ void main() {
     final chipFrame = find.byKey(const ValueKey('tomorrow-color-chip'));
     expect(tester.getSize(chipFrame).width, greaterThan(118));
     final tooltip = find.byKey(const ValueKey('tomorrow-color-tooltip-shape'));
+    expect(
+      find.ancestor(of: tooltip, matching: find.byType(Overlay)),
+      findsOneWidget,
+    );
     expect(tester.getSize(tooltip).width, greaterThanOrEqualTo(126));
     expect(tester.getSize(tooltip).height, 35.5);
     final chipRect = tester.getRect(
