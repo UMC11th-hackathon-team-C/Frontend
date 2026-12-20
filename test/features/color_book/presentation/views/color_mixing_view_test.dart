@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_book/presentation/routes/color_book_routes.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_book_view.dart';
@@ -125,6 +126,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
       initialLocation: '/color-book/mixing',
       routes: colorBookRoutes,
     );

@@ -5,7 +5,6 @@ import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/core/widgets/common_logo.dart';
-import 'package:team_c_app/features/color_draw/presentation/routes/color_draw_entry.dart';
 
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
@@ -74,13 +73,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
     ref.read(loginProvider.notifier).login(loginId: id, password: password);
   }
 
-  // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
-  Future<void> _goAfterLogin() async {
-    final location = await resolveEntryLocation(ref);
-    if (!mounted) return;
-    context.go(location);
-  }
-
   void _onKakaoLogin() {
     FocusScope.of(context).unfocus();
     ref.read(loginProvider.notifier).loginWithKakao();
@@ -104,7 +96,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
       if (ref.read(loginProvider).needsNickname) {
         context.go('/auth/nickname');
       } else {
-        _goAfterLogin();
+        // 화면이 서버 미션 ID와 로컬 기록을 대조해 계정이 바뀐 경우
+        // 이전 사용자의 추첨 기록으로 홈에 잘못 넘기지 않도록 합니다.
+        context.go('/color-draw/today');
       }
     });
 

@@ -17,15 +17,18 @@ class TodayColorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _colorFromHex(today.color?.hexCode) ?? AppColors.red;
+    final color = _colorFromHex(today.color?.hexCode) ?? AppColors.gray300;
 
     return Container(
+      key: const ValueKey('today-color-card'),
       width: double.infinity,
       height: 84,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.gray0, Color(0xFFFFF0EE)],
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Colors.white, Color.lerp(color, Colors.white, 0.88)!],
         ),
         borderRadius: BorderRadius.circular(AppRadius.r16),
         border: Border.all(color: Color(0xFFECECEF)),

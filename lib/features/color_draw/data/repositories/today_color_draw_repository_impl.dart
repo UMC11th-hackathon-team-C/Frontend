@@ -16,7 +16,9 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
   }) : _storage = storage ?? _SharedPreferencesTodayColorDrawStorage(),
        _now = now ?? DateTime.now;
 
-  static const _resultStorageKey = 'today_color_draw.latest_result';
+  // API 연동 이전 데모 저장값이 API 결과 확인을 건너뛰게 하지 않도록
+  // 새 키를 사용합니다.
+  static const _resultStorageKey = 'today_color_draw.api_result.v1';
 
   final TodayColorDrawStorage _storage;
   final DateTime Function() _now;
@@ -33,6 +35,7 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
         drawDate: DateTime.parse(json['drawDate'] as String),
         colorName: json['colorName'] as String,
         colorHexCode: json['colorHexCode'] as String,
+        missionId: json['missionId'] as int?,
       );
 
       return _isToday(result.drawDate) ? result : null;
@@ -76,17 +79,21 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
       colorHexCode: '#FFA8A0',
     );
 
-    await _storage.write(
-      _resultStorageKey,
-      jsonEncode({
-        'drawDate': _dateKey(result.drawDate),
-        'colorName': result.colorName,
-        'colorHexCode': result.colorHexCode,
-      }),
-    );
+    await saveTodayDraw(result);
 
     return result;
   }
+
+  @override
+  Future<void> saveTodayDraw(TodayColorDrawEntity result) => _storage.write(
+    _resultStorageKey,
+    jsonEncode({
+      'drawDate': _dateKey(result.drawDate),
+      'colorName': result.colorName,
+      'colorHexCode': result.colorHexCode,
+      'missionId': result.missionId,
+    }),
+  );
 
   bool _isToday(DateTime date) {
     final now = _now();

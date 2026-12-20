@@ -48,7 +48,7 @@ void main() {
 
     await tester.tap(find.text('홈으로'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(appRouter.routeInformationProvider.value.uri.path, '/home');
 
     await _openPickerMenu(tester);
     await tester.tap(find.byKey(CameraButton.shootKey));

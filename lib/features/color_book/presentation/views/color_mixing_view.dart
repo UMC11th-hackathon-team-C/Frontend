@@ -75,18 +75,18 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
         fit: StackFit.expand,
         children: [
           Positioned(
+            top: -80,
+            right: -90,
             child: GradationGlow(
               color: AppColors.gradationPink,
               width: 260,
               height: 260,
             ),
-            top: -80,
-            right: -90,
           ),
           Positioned(
-            child: GradationGlow(color: AppColors.gradationBlue),
             bottom: 164,
             left: -120,
+            child: GradationGlow(color: AppColors.gradationBlue),
           ),
           SafeArea(
             child: Padding(

@@ -8,6 +8,7 @@ import 'package:team_c_app/features/camera/presentation/providers/camera_image_p
 import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
 
 import '../theme/app_dimens.dart';
+import '../../features/home/presentation/view_models/home_view_model.dart';
 import 'camera_button.dart';
 import 'floating_nav_bar.dart';
 
@@ -56,6 +57,7 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
   }
 
   void _onTabSelected(int index) {
+    if (index == 0) ref.invalidate(homeViewModelProvider);
     navigationShell.goBranch(
       index,
       // 현재 탭 다시 누르면 그 탭의 첫 화면으로 돌아감

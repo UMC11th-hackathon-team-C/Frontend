@@ -24,16 +24,7 @@ class ColorMark extends StatelessWidget {
     return switch (type) {
       ColorMarkType.filled => _filled(colorHex!),
       ColorMarkType.missed => _asset('assets/icons/color-mark-dot.svg'),
-      ColorMarkType.reserved => Stack(
-        alignment: Alignment.center,
-        children: [
-          _asset(
-            'assets/icons/color-mark.svg',
-            tint: AppColors.mintLight.withValues(alpha: 0.4),
-          ),
-          _asset('assets/icons/color-mark-dot.svg', tint: AppColors.mint),
-        ],
-      ),
+      ColorMarkType.reserved => _reserved(),
     };
   }
 
@@ -52,7 +43,7 @@ class ColorMark extends StatelessWidget {
     return ShaderMask(
       blendMode: BlendMode.srcIn,
       shaderCallback: (bounds) => LinearGradient(
-        colors: brushColorsFromHex(colorHex),
+        colors: _colorsForHex(colorHex),
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
       ).createShader(bounds),
@@ -62,5 +53,31 @@ class ColorMark extends StatelessWidget {
         height: height,
       ),
     );
+  }
+
+  Widget _reserved() {
+    final reservedColor = colorHex == null
+        ? AppColors.mint
+        : _colorsForHex(colorHex!).last;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _asset(
+          'assets/icons/color-mark.svg',
+          tint: reservedColor.withValues(alpha: 0.28),
+        ),
+        _asset('assets/icons/color-mark-dot.svg', tint: reservedColor),
+      ],
+    );
+  }
+
+  List<Color> _colorsForHex(String hex) {
+    final normalized = hex.trim().replaceFirst('#', '');
+    if (normalized.length != 6 || int.tryParse(normalized, radix: 16) == null) {
+      return brushColorsFromHex(hex);
+    }
+    final known = brushStartByEnd['#${normalized.toUpperCase()}'];
+    final end = Color(0xFF000000 | int.parse(normalized, radix: 16));
+    return [known ?? Color.lerp(end, Colors.white, 0.38)!, end];
   }
 }
