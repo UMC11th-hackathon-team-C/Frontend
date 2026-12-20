@@ -103,5 +103,44 @@ void main() {
       ),
       findsOneWidget,
     );
+    final semantics = tester.widget<Semantics>(
+      find.byKey(const ValueKey('tomorrow-color-chip-semantics')),
+    );
+    expect(semantics.properties.toggled, isNull);
+    await tester.tap(find.text('내일의 물듦'));
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsNothing);
+  });
+
+  testWidgets('말풍선이 열린 상태에서 예약 색이 들어오면 말풍선을 닫는다', (tester) async {
+    HomeColorEntity? color;
+    late StateSetter updateColor;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              updateColor = setState;
+              return TomorrowColorChip(color: color);
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('내일의 물듦'));
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsOneWidget);
+
+    updateColor(() {
+      color = const HomeColorEntity(name: '민트', hexCode: '#9FE3B4');
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsNothing);
+
+    await tester.tap(find.text('내일의 물듦'));
+    await tester.pumpAndSettle();
+    expect(find.text('도감에서 조합해봐요!'), findsNothing);
   });
 }

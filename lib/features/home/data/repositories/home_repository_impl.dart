@@ -22,17 +22,7 @@ class HomeRepositoryImpl implements HomeRepository {
       currentTime.month,
       currentTime.day,
     );
-    final weekStart = DateTime(
-      todayDate.year,
-      todayDate.month,
-      todayDate.day - (todayDate.weekday - DateTime.monday),
-    );
-    final months = <DateTime>[
-      DateTime(todayDate.year, todayDate.month),
-      if (weekStart.year != todayDate.year ||
-          weekStart.month != todayDate.month)
-        DateTime(weekStart.year, weekStart.month),
-    ];
+    final months = <DateTime>[DateTime(todayDate.year, todayDate.month)];
     // 하나만 실패하면 나머지로 홈을 그리고, 전부 실패하면 오류 화면을 띄움
     final errors = <Object>[];
     Object? failed(Object error) {
@@ -127,9 +117,9 @@ class HomeRepositoryImpl implements HomeRepository {
       nickname: nickname,
       today: today,
       tomorrowColor: tomorrowColor,
-      weeklyProgressPercent: calendars == null
+      monthlyProgressPercent: calendars == null
           ? null
-          : _weeklyProgressPercent(apiRecords, weekStart, todayDate),
+          : _monthlyProgressPercent(records, todayDate),
       calendarLoadFailed: calendars == null,
       missionLoadFailed: mission == null,
       monthRecords: records,
@@ -171,18 +161,18 @@ class HomeRepositoryImpl implements HomeRepository {
     );
   }
 
-  int _weeklyProgressPercent(
-    List<HomeDayEntity> records,
-    DateTime weekStart,
-    DateTime today,
-  ) {
-    final verifiedDays = records.where(
-      (day) =>
-          day.status == HomeDayStatus.verified &&
-          !day.date.isBefore(weekStart) &&
-          !day.date.isAfter(today),
-    );
-    return ((verifiedDays.length / DateTime.daysPerWeek) * 100).round();
+  int _monthlyProgressPercent(List<HomeDayEntity> records, DateTime today) {
+    final daysInMonth = DateTime(today.year, today.month + 1, 0).day;
+    final verifiedDates = records
+        .where(
+          (day) =>
+              day.status == HomeDayStatus.verified &&
+              day.date.year == today.year &&
+              day.date.month == today.month,
+        )
+        .map((day) => day.date.day)
+        .toSet();
+    return ((verifiedDates.length / daysInMonth) * 100).round();
   }
 
   bool _isSameDate(DateTime first, DateTime second) =>
