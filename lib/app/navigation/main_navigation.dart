@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
+import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
 
 import '../theme/app_dimens.dart';
 import 'camera_button.dart';
@@ -8,7 +12,7 @@ import 'floating_nav_bar.dart';
 /// 하단 플로팅 네비게이션을 가진 메인 화면 틀.
 ///
 /// 탭 순서는 `app_router.dart`의 branches 순서와 같아야 함
-class MainNavigation extends StatelessWidget {
+class MainNavigation extends ConsumerWidget {
   const MainNavigation({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -31,8 +35,48 @@ class MainNavigation extends StatelessWidget {
     );
   }
 
+  Future<void> _openPhotoPicker(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool useCamera,
+  }) async {
+    final picker = ref.read(cameraImagePickerDataSourceProvider);
+
+    try {
+      final image = useCamera
+          ? await picker.capturePhoto()
+          : await picker.pickPhotoFromGallery();
+      if (!context.mounted || image == null) return;
+
+      await context.pushNamed<void>(
+        'colorVerification',
+        extra: CameraVerificationRouteArgs(
+          image: image,
+          onRetry: () async {
+            if (context.canPop()) context.pop();
+            await _openPhotoPicker(context, ref, useCamera: true);
+          },
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              useCamera
+                  ? '카메라를 열지 못했어요. 권한 설정을 확인해주세요.'
+                  : '사진을 가져오지 못했어요. 권한 설정을 확인해주세요.',
+            ),
+            backgroundColor: AppColors.gray800,
+          ),
+        );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       // 본문이 네비게이션 뒤까지 깔리게 해서 바가 떠 보이게 함
       extendBody: true,
@@ -50,9 +94,9 @@ class MainNavigation extends StatelessWidget {
           onTabSelected: _onTabSelected,
           trailing: CameraButton(
             size: FloatingNavBar.height,
-            // TODO: 촬영·갤러리 라우트 정해지면 연결
-            onShoot: () {},
-            onPickFromGallery: () {},
+            onShoot: () => _openPhotoPicker(context, ref, useCamera: true),
+            onPickFromGallery: () =>
+                _openPhotoPicker(context, ref, useCamera: false),
           ),
         ),
       ),
