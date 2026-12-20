@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/navigation/main_navigation.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/features/color_draw/presentation/routes/color_draw_entry.dart';
 
 import '../../domain/entities/session_status.dart';
 import '../view_models/splash_view_model.dart';
@@ -16,7 +17,7 @@ import 'login_view.dart';
 ///
 /// 네이티브 스플래시(가운데 로고)와 같은 모습으로 시작해서
 /// 로고가 내려가고 캐릭터 → 색 번짐 → 별 → 문구 순으로 나타남.
-/// 연출이 끝나면 잠깐 머문 뒤 로그인 상태에 따라 홈·닉네임 설정·로그인으로 넘어감
+/// 연출이 끝나면 잠깐 머문 뒤 로그인 상태에 따라 색 뽑기·홈·닉네임 설정·로그인으로 넘어감
 class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
 
@@ -128,15 +129,16 @@ class _SplashViewState extends ConsumerState<SplashView>
     final status = await session;
     if (!mounted) return;
 
+    final location = switch (status) {
+      // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
+      SessionStatus.loggedIn => await resolveEntryLocation(),
+      SessionStatus.needsNickname => '/auth/nickname',
+      SessionStatus.loggedOut => '/auth/login',
+    };
+    if (!mounted) return;
+
     // go로 바꿔 끼워서 뒤로 가도 스플래시로 안 돌아옴
-    switch (status) {
-      case SessionStatus.loggedIn:
-        context.go('/home');
-      case SessionStatus.needsNickname:
-        context.go('/auth/nickname');
-      case SessionStatus.loggedOut:
-        context.go('/auth/login');
-    }
+    context.go(location);
   }
 
   @override

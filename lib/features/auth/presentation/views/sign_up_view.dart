@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/features/color_draw/presentation/routes/color_draw_entry.dart';
 
 import '../states/sign_up_input.dart';
 import '../states/sign_up_mode.dart';
@@ -63,6 +64,13 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     }
   }
 
+  // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
+  Future<void> _goAfterSignUp() async {
+    final location = await resolveEntryLocation();
+    if (!mounted) return;
+    context.go(location);
+  }
+
   void _onSubmit(SignUpInput input) {
     FocusScope.of(context).unfocus();
 
@@ -87,9 +95,9 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     final state = ref.watch(signUpProvider);
     final notifier = ref.read(signUpProvider.notifier);
 
-    // 가입 성공 → 홈
+    // 가입 성공 → 색 뽑기나 홈
     ref.listen(signUpProvider.select((s) => s.isSignedUp), (_, isSignedUp) {
-      if (isSignedUp) context.go('/home');
+      if (isSignedUp) _goAfterSignUp();
     });
 
     // 입력 조건을 채우고 중복 확인까지 통과해야 가입할 수 있음
