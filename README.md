@@ -101,7 +101,9 @@ lib/
     ├── color_draw/               # 오늘의 색 뽑기
     ├── collection/               # 컬렉션 (차밍)
     ├── color_book/               # 컬러 도감, 색 조합 (차밍)
-    └── home/                     # 홈 (리야) — 아래는 기능 하나의 구조
+    └── home/                     # 홈 (리야)
+
+features/{기능명}/                 # 기능 하나의 기본 구조 (필요한 폴더만 만듦)
         ├── data/                 # 서버·저장소와 직접 닿는 영역
         │   ├── datasources/      # API, 로컬 저장소 호출
         │   ├── dtos/             # 서버 JSON 구조 모델, JSON 변환
@@ -109,8 +111,7 @@ lib/
         │   └── repositories/     # Repository 인터페이스 구현체
         ├── domain/               # 앱의 핵심 모델과 규칙
         │   ├── entities/         # 앱 내부에서 쓰는 순수 모델
-        │   ├── repositories/     # 필요한 동작만 정의한 인터페이스
-        │   └── usecases/         # 규칙이 생기면 추가할 자리 (현재는 비어 있음)
+        │   └── repositories/     # 필요한 동작만 정의한 인터페이스
         └── presentation/         # 화면과 화면 상태
             ├── routes/           # 이 기능의 라우트 목록
             ├── states/           # 화면 상태를 담는 불변 클래스
@@ -130,7 +131,7 @@ assets/
 
 ### 데이터 흐름
 
-기본 흐름은 아래와 같습니다. UseCase는 아직 쓰지 않고, ViewModel이 Repository를 바로 호출합니다. 여러 Repository를 묶거나 별도 규칙이 생기면 그때 `domain/usecases/`에 추가합니다.
+기본 흐름은 아래와 같습니다. UseCase는 아직 쓰지 않고, ViewModel이 Repository를 바로 호출합니다. 여러 Repository를 묶거나 별도 규칙이 생기면 그때 `domain/usecases/` 폴더를 만들어 추가합니다.
 
 ```text
 사용자 입력 → View → ViewModel → Repository → DataSource → API
