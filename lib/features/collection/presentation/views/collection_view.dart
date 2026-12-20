@@ -212,7 +212,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                         const SizedBox(height: 12.56),
                         const Align(
                           alignment: Alignment.centerLeft,
-                          child: CalendarLegend(),
+                          child: CalendarLegend(showReserved: false),
                         ),
                       ],
                     ),

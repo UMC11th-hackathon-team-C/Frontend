@@ -6,7 +6,9 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 
 class CalendarLegend extends StatelessWidget {
-  const CalendarLegend({super.key});
+  const CalendarLegend({super.key, this.showReserved = true});
+
+  final bool showReserved;
 
   @override
   Widget build(BuildContext context) {
@@ -14,11 +16,15 @@ class CalendarLegend extends StatelessWidget {
       spacing: 10.769,
       runSpacing: 5.385,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: const [
-        _CalendarLegendItem(label: '인증한 날', mark: _LegendMark.verified),
-        _CalendarLegendItem(label: '놓친 날', mark: _LegendMark.missed),
-        _CalendarLegendItem(label: '조합으로 얻은 색', mark: _LegendMark.mixed),
-        _CalendarLegendItem(label: '내일의 색 예약', mark: _LegendMark.reserved),
+      children: [
+        const _CalendarLegendItem(label: '인증한 날', mark: _LegendMark.verified),
+        const _CalendarLegendItem(label: '놓친 날', mark: _LegendMark.missed),
+        const _CalendarLegendItem(label: '조합으로 얻은 색', mark: _LegendMark.mixed),
+        if (showReserved)
+          const _CalendarLegendItem(
+            label: '내일의 색 예약',
+            mark: _LegendMark.reserved,
+          ),
       ],
     );
   }
