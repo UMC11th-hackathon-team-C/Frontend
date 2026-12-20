@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -128,6 +129,10 @@ class MonthlyColorCalendar extends StatelessWidget {
                 };
                 if (markType == null) return null;
 
+                final isTomorrow = _sameDate(
+                  date,
+                  DateTime(today.year, today.month, today.day + 1),
+                );
                 return Stack(
                   children: [
                     Positioned(
@@ -149,13 +154,32 @@ class MonthlyColorCalendar extends StatelessWidget {
                     ),
                     if (day.isMixedColor &&
                         day.status == HomeDayStatus.verified)
-                      const Positioned(
+                      Positioned(
                         top: 4,
                         right: 4,
-                        child: Icon(
-                          Icons.auto_awesome,
-                          size: 10,
-                          color: AppColors.gray700,
+                        child: SvgPicture.asset(
+                          'assets/icons/star.svg',
+                          key: const ValueKey(
+                            'monthly-calendar-mixed-color-icon',
+                          ),
+                          width: 8,
+                          height: 8,
+                        ),
+                      ),
+                    if (day.status == HomeDayStatus.reserved && isTomorrow)
+                      Positioned(
+                        top: 5.385,
+                        right: 5.385,
+                        child: Text(
+                          '내일',
+                          key: const ValueKey(
+                            'monthly-calendar-tomorrow-label',
+                          ),
+                          style: AppTextStyles.captionS.copyWith(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                            color: _colorFromHex(day.color?.hexCode),
+                          ),
                         ),
                       ),
                   ],
@@ -182,6 +206,20 @@ class MonthlyColorCalendar extends StatelessWidget {
       first.year == second.year &&
       first.month == second.month &&
       first.day == second.day;
+
+  Color _colorFromHex(String? hexCode) {
+    if (hexCode == null) return const Color(0xFF5FCFA6);
+    final normalized = hexCode.trim().replaceFirst('#', '');
+    final value = int.tryParse(normalized, radix: 16);
+    if (normalized.length != 6 || value == null) {
+      return const Color(0xFF5FCFA6);
+    }
+    final reservedColor = Color(0xFF000000 | value);
+    final hslColor = HSLColor.fromColor(reservedColor);
+    return hslColor.lightness > 0.55
+        ? hslColor.withLightness(0.55).toColor()
+        : reservedColor;
+  }
 
   HomeDayEntity? _dayForDate(DateTime date) {
     for (final day in home.monthRecords) {

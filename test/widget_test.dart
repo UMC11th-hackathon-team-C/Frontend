@@ -1,6 +1,6 @@
-import 'dart:ui' show Size;
+import 'dart:ui' show Color, Size;
 
-import 'package:flutter/widgets.dart' show ValueKey;
+import 'package:flutter/widgets.dart' show Text, ValueKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,8 +41,8 @@ void main() {
                   sourceType: 'RANDOM',
                   tomorrowColor: const TomorrowColorEntity(
                     colorId: 5,
-                    name: '민트',
-                    hexCode: '#9FE3B4',
+                    name: '보라',
+                    hexCode: '#DCC2FA',
                   ),
                 ),
                 calendar: CollectionCalendar(
@@ -92,6 +92,11 @@ void main() {
     expect(find.textContaining('12월 11일 금요일'), findsOneWidget);
     expect(find.text('퍼플'), findsOneWidget);
     expect(find.text('조합으로 얻은 색'), findsWidgets);
+    final mixedColorIcon = find.byKey(
+      const ValueKey('monthly-calendar-mixed-color-icon'),
+    );
+    expect(mixedColorIcon, findsOneWidget);
+    expect(tester.getSize(mixedColorIcon), const Size(8, 8));
     expect(find.byType(ColorMark), findsAtLeastNWidgets(1));
 
     await tester.tap(find.text('14'));
@@ -115,15 +120,26 @@ void main() {
     if (tomorrow.month == today.month) {
       await tester.tap(find.text('${tomorrow.day}'));
       await tester.pumpAndSettle();
-      expect(find.text('내일'), findsNothing);
-      expect(find.text('민트'), findsWidgets);
+      final tomorrowLabel = find.byKey(
+        const ValueKey('monthly-calendar-tomorrow-label'),
+      );
+      expect(tomorrowLabel, findsOneWidget);
+      expect(
+        tester.widget<Text>(tomorrowLabel).style?.color,
+        isNot(const Color(0xFFDCC2FA)),
+      );
+      expect(
+        tester.widget<Text>(tomorrowLabel).style!.color!.computeLuminance(),
+        lessThan(const Color(0xFFDCC2FA).computeLuminance()),
+      );
+      expect(find.text('보라'), findsWidgets);
       expect(find.text('내일의 색 예약'), findsWidgets);
       expect(
         find.byWidgetPredicate(
           (widget) =>
               widget is ColorMark &&
               widget.type == ColorMarkType.reserved &&
-              widget.colorHex == '#9FE3B4',
+              widget.colorHex == '#DCC2FA',
         ),
         findsAtLeastNWidgets(1),
       );

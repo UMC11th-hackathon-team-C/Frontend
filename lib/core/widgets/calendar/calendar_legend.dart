@@ -1,6 +1,7 @@
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -80,10 +81,10 @@ class _LegendMarkIcon extends StatelessWidget {
         ),
       ),
       _LegendMark.missed => const _DashedOval(color: AppColors.gray400),
-      _LegendMark.mixed => const Icon(
-        Icons.auto_awesome,
-        size: 9,
-        color: AppColors.gray600,
+      _LegendMark.mixed => SvgPicture.asset(
+        'assets/icons/star.svg',
+        width: 10,
+        height: 10,
       ),
       _LegendMark.reserved => const _DashedOval(
         color: Color(0xFF5FCFA6),
