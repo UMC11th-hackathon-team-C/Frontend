@@ -27,15 +27,15 @@
 <table>
   <tr>
     <td align="center">
-      <a href="https://github.com/chaemin58"><img src="https://github.com/.png" width="100"><br><b>차밍</b></a><br>
+      <a href="https://github.com/chaemin58"><img src="https://github.com/.png" width="100"><br><b>차밍 / 유채민</b></a><br>
       Front-End<br>컬렉션, 컬러 도감
     </td>
     <td align="center">
-      <a href="https://github.com/choiyunseok0"><img src="https://github.com/.png" width="100"><br><b>리야</b></a><br>
+      <a href="https://github.com/choiyunseok0"><img src="https://github.com/.png" width="100"><br><b>리야 / 최윤석</b></a><br>
       Front-End<br>홈, 카메라
     </td>
     <td align="center">
-      <a href="https://github.com/rkdalsrna"><img src="https://github.com/.png" width="100"><br><b>구민</b></a><br>
+      <a href="https://github.com/rkdalsrna"><img src="https://github.com/.png" width="100"><br><b>구민 / 강민구</b></a><br>
       Front-End<br>로그인, 토큰 관리, 마이페이지
     </td>
   </tr>
