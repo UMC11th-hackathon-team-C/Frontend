@@ -50,6 +50,7 @@ class _FakeColorBookRepository implements ColorBookRepository {
     calls++;
     return ColorCollection(
       collectedCount: 0,
+      remainingToNextMix: 7,
       availableMixCount: 1,
       canMixToday: canMixToday,
       colors: const [],

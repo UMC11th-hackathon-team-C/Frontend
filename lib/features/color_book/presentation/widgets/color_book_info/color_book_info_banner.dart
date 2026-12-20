@@ -10,6 +10,7 @@ class ColorBookInfoBanner extends StatelessWidget {
   const ColorBookInfoBanner({
     super.key,
     required this.ownedColorCount,
+    required this.remainingToNextMix,
     required this.canMixNow,
     this.hasMixChance = false,
     this.reservationColor,
@@ -17,13 +18,10 @@ class ColorBookInfoBanner extends StatelessWidget {
 
   static const int colorsPerCombination = 7;
 
-  static int progressOf(int ownedColorCount) {
-    final remainder = ownedColorCount % colorsPerCombination;
-    if (remainder == 0 && ownedColorCount > 0) return colorsPerCombination;
-    return remainder;
-  }
-
   final int ownedColorCount;
+
+  /// 다음 조합 기회까지 남은 색 수. 서버가 준 값을 그대로 씀
+  final int remainingToNextMix;
 
   /// 지금 조합할 수 있는지 (기회가 남았고 오늘 아직 안 함). true면 조합 버튼을 보여준다
   final bool canMixNow;
@@ -35,13 +33,12 @@ class ColorBookInfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = reservationColor;
-    // 7의 배수인데 기회를 이미 썼다면 다음 기회까지 7개가 남은 것
-    final remaining =
-        colorsPerCombination - ownedColorCount % colorsPerCombination;
-    // 기회가 있으면 가득 찬 바(7/7), 이미 썼으면 다음 주기 기준이라 remaining과 일치시킨다
-    final progress = canMixNow
-        ? progressOf(ownedColorCount)
-        : colorsPerCombination - remaining;
+    final remaining = remainingToNextMix;
+    // 서버 값이 범위를 벗어나도 진행 바가 깨지지 않게 0~7로 자름
+    final progress = (colorsPerCombination - remaining).clamp(
+      0,
+      colorsPerCombination,
+    );
 
     return Container(
       padding: const EdgeInsets.all(18),

@@ -31,6 +31,7 @@ class CollectedColor {
 class ColorCollection {
   const ColorCollection({
     required this.collectedCount,
+    required this.remainingToNextMix,
     required this.availableMixCount,
     required this.canMixToday,
     required this.colors,
@@ -40,16 +41,29 @@ class ColorCollection {
   factory ColorCollection.fromJson(Map<String, dynamic> json) =>
       ColorCollection(
         collectedCount: json['collectedCount'] as int,
+        remainingToNextMix: json['remainingToNextMix'] as int,
         availableMixCount: json['availableMixCount'] as int,
         // 값이 없으면 막지 않음 (최종 판단은 서버가 COLOR401로 함)
         canMixToday: json['canMixToday'] as bool? ?? true,
         colors: (json['colors'] as List)
             .map((e) => CollectedColor.fromJson(e as Map<String, dynamic>))
             .toList(),
-        tomorrowColor: json['tomorrowColor'] as String?,
+        tomorrowColor: _tomorrowColorName(json['tomorrowColor']),
       );
 
+  // 조합해 저장하면 서버가 색 이름 문자열이 아니라 색 객체를 보냄.
+  // 모르는 모양이면 예약 색 표시만 빼고 도감은 그대로 보여준다
+  static String? _tomorrowColorName(Object? value) => switch (value) {
+    String name => name,
+    {'name': String name} => name,
+    {'colorName': String name} => name,
+    _ => null,
+  };
+
   final int collectedCount;
+
+  /// 다음 조합 기회까지 더 모아야 하는 색 수 (서버 계산)
+  final int remainingToNextMix;
 
   /// 지금 쓸 수 있는 조합 기회 수 (색 7개 모을 때마다 1회)
   final int availableMixCount;
