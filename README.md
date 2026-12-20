@@ -1,6 +1,20 @@
-## **물듦, 한 줄 소개를 여기에 적어 주세요**
+## **물듦, 무채색의 일상을 물들이다**
 
 > UMC 11th 해커톤 Team C
+
+매일 뽑은 '오늘의 색'을 일상 속에서 찾아 사진으로 인증하고, 모은 색을 달력과 컬러 도감에 쌓아 가는 앱입니다.
+
+<!-- TODO: 스크린샷 -->
+
+## ✨ 주요 기능
+
+- **로그인·회원가입**: 아이디·비밀번호 또는 카카오 계정으로 로그인하고, 닉네임을 정해 시작합니다.
+- **오늘의 색 뽑기**: 하루를 시작할 때 룰렛을 돌려 오늘 찾을 색을 뽑습니다.
+- **홈**: 오늘의 색과 내일 예약된 색, 이번 달에 모은 색을 달력으로 확인합니다.
+- **카메라 인증**: 사진을 찍거나 앨범에서 골라 올리면, 오늘의 색과 맞는지 분석해 성공·실패를 알려 줍니다.
+- **컬렉션**: 날짜별로 얻은 색을 달력에서 한 눈에 모아 보고, 날짜를 클릭하면 인증한 사진도 확인할 수 있습니다. 마음에 들지 않는 사진은 지울 수 있습니다.
+- **컬러 도감**: 모은 색을 병에 담아 보관하고, 색마다 획득 방법·날짜·인증 횟수를 확인하며, 조합권으로 두 색을 섞어 새 색을 만듭니다.
+- **마이페이지**: 프로필과 기록 통계를 확인하고, 로그아웃이나 회원 탈퇴를 할 수 있습니다.
 
 ## 📱 앱 정보
 
@@ -10,40 +24,85 @@
 
 ## 👥 팀원 소개
 
-| 이름 | 역할 | 담당 기능 |
-| --- | --- | --- |
-| 차밍 | Front-End | 컬렉션, 컬러 도감 |
-| 리야 | Front-End | 홈, 카메라 |
+| 이름 | 역할      | 담당 기능                     |
+| ---- | --------- | ----------------------------- |
+| 차밍 | Front-End | 컬렉션, 컬러 도감             |
+| 리야 | Front-End | 홈, 카메라                    |
 | 구민 | Front-End | 로그인, 토큰 관리, 마이페이지 |
+
+## 🚀 시작하기
+
+### 1. 실행 환경
+
+- Flutter 3.47.0 이상 (stable), Dart 3.13.0 이상 (`pubspec.lock`의 `sdks` 기준)
+- Android Studio 또는 VS Code
+- Android 에뮬레이터 / iOS 시뮬레이터 또는 실제 기기
+
+<!-- TODO: 팀이 맞춰 쓰는 정확한 Flutter 버전 명시 (.fvmrc 등 버전 고정 파일은 현재 없음) -->
+
+### 2. 환경 설정 파일 (`.env`)
+
+프로젝트 루트의 `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
+
+```text
+BASE_URL=서버 주소
+KAKAO_NATIVE_APP_KEY=카카오 네이티브 앱 키
+```
+
+| 키                     | 사용하는 곳                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `BASE_URL`             | API 요청 주소 (`lib/core/network/api_client.dart`)                                                                                    |
+| `KAKAO_NATIVE_APP_KEY` | 카카오 SDK 초기화 (`lib/main.dart`), 카카오 로그인 후 앱으로 돌아오는 주소 (Android `build.gradle.kts`, iOS `Debug/Release.xcconfig`) |
+
+- `.env`는 `pubspec.yaml`의 assets에 등록되어 있어서, 파일이 없으면 빌드가 실패합니다.
+- `KAKAO_NATIVE_APP_KEY`가 비어 있으면 빌드는 되지만 카카오 로그인 후 앱으로 돌아오지 못합니다.
+- 필요한 값은 팀원에게 별도로 전달받습니다. `.env`는 Git에 커밋하지 않습니다.
+
+<!-- TODO: iOS 실제 기기 실행 시 필요한 서명(Signing) 설정 확인 -->
+
+### 3. 실행
+
+```bash
+flutter pub get
+flutter run
+```
 
 ## 🛠 기술 스택
 
-- **Framework**: Flutter 3.47.1
-- **Language**: Dart 3.13.1
+버전은 `pubspec.lock` 기준입니다.
+
+- **Framework / Language**: Flutter 3.47.0+ / Dart 3.13.0+
 - **Platform**: Android / iOS
 - **Architecture**: Feature-first Clean Architecture + MVVM
-- **State Management / DI**: Riverpod
-- **Network**: Dio
+- **State Management / DI**: Riverpod (`flutter_riverpod` 3.5.0)
+- **Routing**: go_router 18.2.1
+- **Network**: Dio 5.11.1
+- **Login**: Kakao SDK (`kakao_flutter_sdk_user`)
 
 ## 📂 프로젝트 구조
 
 ```text
 lib/
-├── main.dart
-├── app/                          # 앱 진입점, 라우팅, 전역 테마
+├── main.dart                     # 앱 진입점 (.env 로드, 카카오 SDK 초기화)
+├── main_mixing_preview.dart      # 색 조합 연출 단독 미리보기용 진입점
+├── app/                          # 앱 전역 설정
+│   ├── app.dart                  # MaterialApp 설정
+│   ├── navigation/               # 하단 플로팅 네비게이션, 카메라 버튼
 │   ├── router/                   # 기능별 라우트를 하나로 합치는 메인 라우터
-│   └── theme/                    # AppColors, AppTextStyles, AppTheme
+│   └── theme/                    # AppColors, AppTextStyles, AppTheme 등 디자인 값
 ├── core/                         # 기능에 종속되지 않는 공통 코드
 │   ├── error/                    # 공통 오류 타입 (AppException)
-│   ├── network/                  # API Client, Interceptor
-│   ├── storage/                  # SecureStorage, SharedPreferences
-│   └── widgets/                  # 공통 버튼, 다이얼로그
+│   ├── network/                  # API Client, 인증 Interceptor, 토큰 갱신
+│   ├── storage/                  # 토큰, 로그인 방식 저장
+│   ├── utils/                    # 공통 유틸
+│   └── widgets/                  # 공통 버튼, 모달, 앱바, 달력
 └── features/                     # 기능별 코드
-    ├── auth/                     # 로그인, 토큰 관리 (구민)
+    ├── auth/                     # 스플래시, 로그인, 회원가입, 토큰 관리 (구민)
     ├── mypage/                   # 마이페이지 (구민)
-    ├── camera/                   # 카메라 (리야)
+    ├── camera/                   # 카메라, 색 인증 (리야)
+    ├── color_draw/               # 오늘의 색 뽑기
     ├── collection/               # 컬렉션 (차밍)
-    ├── color_book/               # 컬러 도감 (차밍)
+    ├── color_book/               # 컬러 도감, 색 조합 (차밍)
     └── home/                     # 홈 (리야) — 아래는 기능 하나의 구조
         ├── data/                 # 서버·저장소와 직접 닿는 영역
         │   ├── datasources/      # API, 로컬 저장소 호출
@@ -53,7 +112,7 @@ lib/
         ├── domain/               # 앱의 핵심 모델과 규칙
         │   ├── entities/         # 앱 내부에서 쓰는 순수 모델
         │   ├── repositories/     # 필요한 동작만 정의한 인터페이스
-        │   └── usecases/         # 사용자 행동 하나를 표현 (필요할 때만)
+        │   └── usecases/         # 규칙이 생기면 추가할 자리 (현재는 비어 있음)
         └── presentation/         # 화면과 화면 상태
             ├── routes/           # 이 기능의 라우트 목록
             ├── states/           # 화면 상태를 담는 불변 클래스
@@ -64,29 +123,40 @@ lib/
 
 ```text
 assets/
-├── images/                       # 이미지
+├── app_icon/                     # 앱 아이콘 원본
+├── fonts/                        # 폰트 파일 (pubspec.yaml의 fonts에 등록)
 ├── icons/                        # 아이콘
-└── fonts/                        # 폰트 파일 (pubspec.yaml의 fonts에 등록)
+├── images/                       # 이미지
+└── splash/                       # 네이티브 스플래시 로고
 ```
 
 ### 데이터 흐름
 
+기본 흐름은 아래와 같습니다. UseCase는 아직 쓰지 않고, ViewModel이 Repository를 바로 호출합니다. 여러 Repository를 묶거나 별도 규칙이 생기면 그때 `domain/usecases/`에 추가합니다.
+
 ```text
-사용자 입력 → View → ViewModel → UseCase → Repository → DataSource → API
-API 응답   → DTO → Mapper → Entity → State → View
+사용자 입력 → View → ViewModel → Repository → DataSource → API
+API 응답   → DTO → Entity (Mapper 또는 DTO의 toEntity) → State → View
 ```
 
-### 레이어 규칙
+Repository는 `domain/repositories/`에 인터페이스, `data/repositories/`에 구현체(`~RepositoryImpl`)를 둡니다. 기능마다 실제 구현은 조금씩 다릅니다.
 
-- View는 API를 직접 호출하지 않고 ViewModel에만 요청합니다.
-- DTO는 `data` 안에서만 사용하고, 화면에는 Entity나 State만 전달합니다.
-- 의존 방향은 `presentation → domain ← data`입니다. `domain`은 다른 두 레이어를 알지 못합니다.
-- 새 기능은 `features/` 아래에 `home`과 같은 구조로 추가합니다.
+| 기능 | 실제 흐름 | 기본 흐름과 다른 점 |
+| --- | --- | --- |
+| auth | ViewModel → Repository → DataSource → DTO → Mapper → Entity | 없음. 카카오 SDK도 DataSource로 감쌈 |
+| mypage | ViewModel → Repository → DataSource → DTO → Entity | DTO → Entity 변환을 Repository에서 함 |
+| home | ViewModel → Repository → DataSource → 다른 기능의 Repository·DataSource | 자체 API 없이 DataSource가 auth의 DataSource(닉네임), color_draw·collection의 Repository(오늘 미션, 달력)를 모아 씀 |
+| camera | View → Repository → DataSource → DTO → Mapper → Entity | ViewModel 없이 View가 Repository를 호출함 |
+| color_draw | ViewModel → Repository → API(Dio) → DTO → Entity | 미션 조회는 DataSource 없이 Repository가 API를 호출함. 하루 1회 뽑기 기록은 View가 로컬 저장소(SharedPreferences) Repository로 직접 처리함 |
+| collection | ViewModel → Repository → API(Dio) → Entity | 인터페이스·DataSource·DTO 없이 Repository가 API를 호출하고 `Entity.fromJson`으로 변환함. 사진 삭제는 View가 Repository를 호출함 |
+| color_book | ViewModel → Repository → API(Dio) → Entity | collection과 같음. Repository 파일이 `domain/repositories/`에 있음 |
 
-### 디자인
+<!-- TODO: camera·collection·color_book·color_draw를 기본 흐름에 맞출지 팀에서 결정 -->
 
-- 색상은 `AppColors`, 글자 스타일은 `AppTextStyles`에 정의된 이름을 사용합니다.
-- 화면에서 `Color(0xFF...)`나 글자 크기를 직접 적지 않습니다.
+<!-- TODO: home·camera는 다른 기능의 ViewModel·Repository를 직접 import함 (인증 성공 후 홈·컬렉션·도감 갱신 등) -->
+
+
+레이어 규칙과 디자인 값 사용 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md#4-코딩-컨벤션), 레이어별 책임과 코드 예시는 [docs/architecture.md](docs/architecture.md)를 참고하세요.
 
 ### 라우팅
 
@@ -95,7 +165,7 @@ API 응답   → DTO → Mapper → Entity → State → View
 - 기능 라우트: `features/{기능명}/presentation/routes/{기능명}_routes.dart`
 - 메인 라우터: `app/router/app_router.dart`
 - 경로는 `/{기능명}/...` 형태로 시작해 기능끼리 겹치지 않게 합니다.
-- 하단 탭 틀: `app/router/main_navigation.dart`. 탭 순서는 메인 라우터의 `branches` 순서와 같아야 합니다.
+- 하단 탭 틀: `app/navigation/main_navigation.dart`. 탭 순서는 메인 라우터의 `branches` 순서와 같아야 합니다.
 - 탭 바 없이 전체 화면으로 띄울 화면은 메인 라우터의 최상위 `routes`에 추가합니다.
 
 ```dart
@@ -110,7 +180,8 @@ final homeRoutes = <RouteBase>[
 
 // app/router/app_router.dart
 final appRouter = GoRouter(
-  initialLocation: '/home',
+  navigatorKey: rootNavigatorKey,
+  initialLocation: '/auth/splash',
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
@@ -126,150 +197,53 @@ final appRouter = GoRouter(
     // 탭 바 없이 전체 화면으로 띄우는 화면
     ...authRoutes, // 로그인
     ...cameraRoutes, // 카메라
+    ...colorDrawRoutes, // 오늘의 색 뽑기
   ],
 );
 ```
 
 #### 화면 이동
 
-| 메서드 | 동작 | 사용하는 경우 |
-| --- | --- | --- |
-| `context.go('/경로')` | 해당 경로로 이동하면서 화면 스택을 새로 구성 | 탭 전환, 로그인 후 홈으로 이동처럼 뒤로 돌아갈 필요가 없을 때 |
-| `context.push('/경로')` | 현재 화면 위에 새 화면을 쌓음 | 목록에서 상세로 이동처럼 뒤로 돌아와야 할 때 |
-| `context.pop()` | 현재 화면을 닫고 이전 화면으로 돌아감 | 뒤로 가기, 닫기 버튼 |
-
-```dart
-// 뒤로 돌아갈 필요 없이 이동
-context.go('/home');
-
-// 상세 화면을 위에 쌓기
-context.push('/collection/detail');
-
-// 이전 화면으로 돌아가기
-context.pop();
-
-// 결과를 돌려주며 닫기
-context.pop(true);
-final result = await context.push<bool>('/camera');
-```
+| 메서드                  | 동작                                         | 사용하는 경우                                                 |
+| ----------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| `context.go('/경로')`   | 해당 경로로 이동하면서 화면 스택을 새로 구성 | 탭 전환, 로그인 후 홈으로 이동처럼 뒤로 돌아갈 필요가 없을 때 |
+| `context.push('/경로')` | 현재 화면 위에 새 화면을 쌓음                | 목록에서 상세로 이동처럼 뒤로 돌아와야 할 때                  |
+| `context.pop()`         | 현재 화면을 닫고 이전 화면으로 돌아감        | 뒤로 가기, 닫기 버튼                                          |
 
 - `go`로 이동한 화면에서는 이전 화면이 스택에 남지 않으므로 `pop`으로 돌아갈 수 없습니다.
 - 돌아갈 화면이 없을 때 `pop`을 호출하면 오류가 나므로, 필요하면 `context.canPop()`으로 먼저 확인합니다.
 - 화면 이동은 View에서 처리하고, ViewModel에서는 호출하지 않습니다.
 
-상세한 레이어 책임과 코드 예시는 [docs/architecture.md](docs/architecture.md)를 참고하세요.
-
-## 🚀 빌드 및 실행 방법
-
-### 1. 프로젝트 실행 환경
-
-- Flutter 3.47.1 (stable)
-- Android Studio 또는 VS Code
-- Android 에뮬레이터 / iOS 시뮬레이터 또는 실제 기기
-
-Flutter 버전은 `.fvmrc`에 고정합니다. FVM을 사용하지 않는 경우에도 동일한 Flutter 버전을 설치해 주세요.
-
-### 2. 환경 설정 파일
-
-프로젝트 실행에 필요한 다음 설정 파일을 준비합니다.
-
-- `.env`
-
-프로젝트 루트의 `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다. `.env`가 없으면 빌드가 실패합니다.
-
-```text
-BASE_URL=서버 주소
-```
-
-필요한 값은 팀원에게 별도로 전달받습니다.
-
-> 환경 설정 파일에는 민감한 정보가 포함될 수 있으므로 Git에 커밋하지 않습니다.
-
-### 3. 실행
-
-```bash
-flutter --version
-flutter pub get
-flutter run
-```
-
-## 📖 Convention
-
-### 🌱 Git Branch
-
-- `main` : 제출 브랜치
-- `develop` : 개발 브랜치
-- `feat/{기능명}` : 새로운 기능 개발을 위한 브랜치
-- `fix/{기능명}` : 버그 수정을 위한 브랜치
-
-### 💬 Commit Message
-
-| Type | Description |
-| --- | --- |
-| `feat` | 새로운 기능 추가 |
-| `fix` | 버그 수정 |
-| `refactor` | 코드 리팩토링 |
-| `style` | 코드 스타일 변경 (기능 변경 없음) |
-| `design` | UI 디자인 변경 |
-| `docs` | 문서 수정 |
-| `chore` | 빌드 및 설정 변경 |
-| `test` | 테스트 코드 작성 |
-
-- 형식: `타입: 작업 내용 (#이슈번호)`
-- 커밋 메시지 끝에 관련 이슈 번호를 붙입니다. 작업 전에 이슈를 먼저 만들고 그 번호를 사용합니다.
-
-```text
-feat: 컬렉션 목록 화면 구현 (#12)
-fix: 컬러 도감 색상 표시 오류 수정 (#15)
-```
-
-### 🔀 Pull Request
-
-- PR 생성 전 `develop` 브랜치의 최신 내용을 반영합니다.
-- PR 제목은 작업 내용을 명확하게 작성합니다.
-- PR 본문에는 작업 내용 및 변경 사항을 작성합니다.
-- 모든 PR은 최소 1명 이상의 팀원에게 확인받은 후 Merge합니다.
-- 충돌(Conflict)이 없는 상태에서 Merge를 진행합니다.
-
-PR을 올리기 전에 아래 명령을 통과시킵니다.
-
-```bash
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-```
-
-### 📝 Code Naming
-
-| 대상 | 규칙 | 예시 |
-| --- | --- | --- |
-| File | snake_case | `login_view_model.dart` |
-| Class / Widget | PascalCase | `LoginViewModel`, `HomeView` |
-| Function | camelCase | `loadUserInfo()` |
-| Variable | camelCase | `userName` |
-| Constant | camelCase | `maxRetryCount` |
-| Provider | camelCase + Provider | `loginProvider` |
-
 ## 📱 화면 목록
 
-| 화면 이름 | View | 담당자 |
-| --- | --- | --- |
-| 로그인 | LoginView | 구민 |
-| 마이페이지 | MypageView | 구민 |
-| 홈 | HomeView | 리야 |
-| 카메라 | CameraView | 리야 |
-| 컬렉션 | CollectionView | 차밍 |
-| 컬러 도감 | ColorBookView | 차밍 |
+| 화면 이름              | View                  | 담당자                |
+| ---------------------- | --------------------- | --------------------- |
+| 스플래시               | SplashView            | 구민                  |
+| 로그인                 | LoginView             | 구민                  |
+| 회원가입 / 닉네임 설정 | SignUpView            | 구민                  |
+| 마이페이지             | MypageView            | 구민                  |
+| 오늘의 색 뽑기         | TodayColorDrawView    | 리야                  |
+| 홈                     | HomeView              | 리야                  |
+| 카메라 인증            | ColorVerificationView | 리야                  |
+| 컬렉션                 | CollectionView        | 차밍                  |
+| 컬러 도감              | ColorBookView         | 차밍                  |
+| 색 상세                | ColorDetailView       | 차밍                  |
+| 색 조합                | ColorMixingView       | 차밍                  |
 
 ## 🔄 화면 플로우
 
 ```text
-시작
-├── 로그인
+스플래시
+├── 로그인 ── 회원가입 / 닉네임 설정
+├── 오늘의 색 뽑기
 └── 메인 (플로팅 네비게이션)
     ├── 홈
     ├── 컬렉션
-    ├── 도감
+    ├── 도감 ── 색 상세, 색 조합
     ├── 마이페이지
-    └── 카메라 (네비게이션 옆 버튼, 전체 화면)
+    └── 카메라 (네비게이션 옆 버튼, 전체 화면) ── 색 인증 결과
 ```
+
+## 🤝 협업 규칙
+
+브랜치 전략, 커밋 메시지·네이밍 규칙, PR 규칙, PR 전 확인할 명령은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
