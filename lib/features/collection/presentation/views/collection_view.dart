@@ -70,8 +70,9 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
 
   @override
   Widget build(BuildContext context) {
-    // 불러오는 중·실패면 표시 없이 빈 달력만 보여줌
-    final calendar = ref.watch(collectionCalendarProvider(_month)).value;
+    final calendarAsync = ref.watch(collectionCalendarProvider(_month));
+    // 다시 받는 중에는 이전 달력을 그대로 보여 줌
+    final calendar = calendarAsync.value;
 
     return Scaffold(
       body: Stack(
@@ -93,7 +94,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                 ref.invalidate(collectionCalendarProvider(_month));
                 await ref.read(collectionCalendarProvider(_month).future);
               } catch (_) {
-                //실패화면은 collection_calendar이 그려줌
+                // 실패 안내는 달력 아래 _CalendarStatus가 그림
               }
             },
             child: SingleChildScrollView(
@@ -240,6 +241,15 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                                 alignment: Alignment.centerLeft,
                                 child: CalendarLegend(showReserved: false),
                               ),
+                              if (calendar == null) ...[
+                                const SizedBox(height: 16),
+                                _CalendarStatus(
+                                  isLoading: calendarAsync.isLoading,
+                                  onRetry: () => ref.invalidate(
+                                    collectionCalendarProvider(_month),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -349,6 +359,38 @@ class _DayMark extends StatelessWidget {
             right: 5,
             child: Icon(Icons.auto_awesome, size: 10, color: AppColors.gray700),
           ),
+      ],
+    );
+  }
+}
+
+// 달력을 처음 받는 중이거나 실패했을 때 달력 아래에 띄움
+class _CalendarStatus extends StatelessWidget {
+  const _CalendarStatus({required this.isLoading, required this.onRetry});
+
+  final bool isLoading;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const SizedBox.square(
+        dimension: 24,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
+    }
+    return Column(
+      children: [
+        Text(
+          '달력을 불러오지 못했어요.',
+          style: AppTextStyles.bodyM.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh),
+          label: const Text('다시 시도'),
+        ),
       ],
     );
   }
