@@ -1,7 +1,6 @@
-import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
@@ -11,28 +10,54 @@ import 'package:team_c_app/core/widgets/color_mark.dart';
 class VerificationPaletteCard extends StatelessWidget {
   const VerificationPaletteCard({
     super.key,
-    required this.image,
     required this.representativeColorHexCodes,
     required this.message,
+    this.label = '사진 속 대표색 5개',
     this.selectedColorHexCode,
+    this.selectedIndex,
     this.isGrayscale = false,
+    this.isAnalyzing = false,
     this.photoOverlay,
+    this.messageLeading,
+    this.placeholderColorHex,
   });
 
-  final XFile image;
   final List<String> representativeColorHexCodes;
   final String message;
+  final String label;
   final String? selectedColorHexCode;
+
+  /// 검은 테두리를 칠할 대표색 위치. 없으면 칠하지 않음
+  final int? selectedIndex;
   final bool isGrayscale;
+
+  /// 분석 중. 대표색 자리를 빈 원으로 채움
+  final bool isAnalyzing;
   final Widget? photoOverlay;
+
+  /// 안내 문구 앞에 붙는 표시. 없으면 [selectedColorHexCode]의 색 마크
+  final Widget? messageLeading;
+
+  /// 오늘의 색. 사진 자리 그라데이션을 이 색으로 만듦
+  final String? placeholderColorHex;
+
+  static const _swatchCount = 5;
 
   @override
   Widget build(BuildContext context) {
-    final selectedColorIndex = selectedColorHexCode == null
-        ? -1
-        : representativeColorHexCodes.indexWhere(
-            (hex) => hex.toUpperCase() == selectedColorHexCode!.toUpperCase(),
-          );
+    final swatchCount = isAnalyzing
+        ? _swatchCount
+        : representativeColorHexCodes.length;
+    final leading =
+        messageLeading ??
+        (selectedColorHexCode == null
+            ? null
+            : ColorMark(
+                colorHex: selectedColorHexCode!,
+                width: 24,
+                height: 14.73,
+              ));
+    final mutedMessage = isGrayscale || isAnalyzing;
 
     return Container(
       key: const ValueKey('verification-palette-card'),
@@ -60,22 +85,13 @@ class VerificationPaletteCard extends StatelessWidget {
               height: 250,
               child: Stack(
                 fit: StackFit.expand,
-                children: [
-                  if (isGrayscale)
-                    ColorFiltered(
-                      colorFilter: const ColorFilter.matrix(_grayMatrix),
-                      child: _photo(),
-                    )
-                  else
-                    _photo(),
-                  ?photoOverlay,
-                ],
+                children: [_photo(), ?photoOverlay],
               ),
             ),
           ),
           const SizedBox(height: 14),
           Text(
-            '사진 속 대표색 5개',
+            label,
             style: AppTextStyles.captionLStrong.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -88,17 +104,17 @@ class VerificationPaletteCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (
-                  var index = 0;
-                  index < representativeColorHexCodes.length;
-                  index++
-                ) ...[
-                  if (index > 0) const SizedBox(width: 12),
-                  _RepresentativeColorSwatch(
-                    key: ValueKey('verification-palette-swatch-$index'),
-                    hexCode: representativeColorHexCodes[index],
-                    selected: index == selectedColorIndex,
-                  ),
+                for (var index = 0; index < swatchCount; index++) ...[
+                  if (index > 0) SizedBox(width: isAnalyzing ? 8 : 12),
+                  if (isAnalyzing)
+                    const _EmptySwatch()
+                  else
+                    _RepresentativeColorSwatch(
+                      key: ValueKey('verification-palette-swatch-$index'),
+                      hexCode: representativeColorHexCodes[index],
+                      selected: index == selectedIndex,
+                      grayscale: isGrayscale,
+                    ),
                 ],
               ],
             ),
@@ -107,23 +123,21 @@ class VerificationPaletteCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (selectedColorHexCode != null) ...[
-                ColorMark(
-                  colorHex: selectedColorHexCode!,
-                  width: 22,
-                  height: 14,
-                ),
-                const SizedBox(width: 6),
+              if (leading != null) ...[
+                leading,
+                SizedBox(width: messageLeading != null ? 8 : 6),
               ],
               Expanded(
                 child: Text(
                   message,
                   style: AppTextStyles.captionS.copyWith(
-                    color: isGrayscale
+                    color: mutedMessage
                         ? AppColors.textSecondary
                         : AppColors.textPrimary,
                     fontSize: 12,
-                    fontWeight: isGrayscale ? FontWeight.w500 : FontWeight.w600,
+                    fontWeight: mutedMessage
+                        ? FontWeight.w500
+                        : FontWeight.w600,
                   ),
                 ),
               ),
@@ -134,21 +148,16 @@ class VerificationPaletteCard extends StatelessWidget {
     );
   }
 
+  // 시안: 찍은 사진 대신 그라데이션. 오늘의 색으로 계산, 실패 화면이거나 색을 모르면 회색
   Widget _photo() {
-    return Image.file(
-      File(image.path),
+    final color = parseHexColor(placeholderColorHex);
+    final gradient = !isGrayscale && color != null
+        ? todayColorGradient(color)
+        : photoGradient(AppColors.gray200, AppColors.gray400);
+
+    return DecoratedBox(
       key: const ValueKey('verification-photo'),
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => ColoredBox(
-        color: isGrayscale ? AppColors.gray200 : AppColors.redLight,
-        child: Center(
-          child: Icon(
-            Icons.image_outlined,
-            color: isGrayscale ? AppColors.gray400 : AppColors.red,
-            size: 40,
-          ),
-        ),
-      ),
+      decoration: BoxDecoration(gradient: gradient),
     );
   }
 }
@@ -158,17 +167,22 @@ class _RepresentativeColorSwatch extends StatelessWidget {
     super.key,
     required this.hexCode,
     required this.selected,
+    this.grayscale = false,
   });
 
   final String hexCode;
   final bool selected;
 
+  /// 실패 화면처럼 무채색으로 보여 줄 때
+  final bool grayscale;
+
   @override
   Widget build(BuildContext context) {
     final colorValue = int.tryParse(hexCode.replaceFirst('#', ''), radix: 16);
-    final color = colorValue == null
+    final parsed = colorValue == null
         ? AppColors.gray300
         : Color(0xFF000000 | colorValue);
+    final color = grayscale ? _toGray(parsed) : parsed;
 
     return Container(
       width: 34,
@@ -176,35 +190,74 @@ class _RepresentativeColorSwatch extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: selected ? AppColors.gray900 : AppColors.gray100,
-          width: selected ? 2 : 1,
-        ),
-        boxShadow: AppShadows.s1,
+        // 시안: 기본 흰 테두리 3, 오늘의 색과 일치하면 검은 테두리 2.5
+        border: selected
+            ? Border.all(color: AppColors.borderSelected, width: 2.5)
+            : Border.all(color: AppColors.gray0, width: 3),
+        // 시안 y2 blur4 12%. 맞는 토큰이 없어 따로 둠
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F17171C),
+            offset: Offset(0, 2),
+            blurRadius: 4,
+          ),
+        ],
       ),
     );
   }
 }
 
-const _grayMatrix = <double>[
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-];
+/// '#RRGGBB' → Color. 못 읽으면 null
+Color? parseHexColor(String? hex) {
+  if (hex == null) return null;
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  return value == null ? null : Color(0xFF000000 | value);
+}
+
+/// 사진 자리 그라데이션. 두 색만 넣으면 됨 (135deg, 14.29% → 85.71%)
+LinearGradient photoGradient(Color light, Color dark) {
+  return LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: const [0.1429, 0.8571],
+    colors: [light, dark],
+  );
+}
+
+/// 오늘의 색으로 두 색을 계산 (시안: 빨강 #FFC9C3 → #F0544A)
+LinearGradient todayColorGradient(Color base) {
+  final hsl = HSLColor.fromColor(base);
+  final light = Color.lerp(base, AppColors.gray0, 0.37)!;
+  final dark = hsl
+      .withLightness(0.62)
+      .withSaturation(math.min(hsl.saturation, 0.85))
+      .toColor();
+  return photoGradient(light, dark);
+}
+
+Color _toGray(Color color) {
+  final luminance = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+  return Color.from(
+    alpha: 1,
+    red: luminance,
+    green: luminance,
+    blue: luminance,
+  );
+}
+
+/// 분석 중일 때 대표색 자리를 채우는 빈 원 (38, 간격 8 → 줄 너비 222)
+class _EmptySwatch extends StatelessWidget {
+  const _EmptySwatch();
+
+  // 토큰에 없는 색이라 따로 둠
+  static const _color = Color(0xFFEDEDF0);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(color: _color, shape: BoxShape.circle),
+    );
+  }
+}

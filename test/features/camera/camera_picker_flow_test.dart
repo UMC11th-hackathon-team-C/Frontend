@@ -10,9 +10,11 @@ import 'package:team_c_app/app/navigation/main_navigation.dart';
 import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/camera/data/datasources/camera_image_picker_data_source.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
+import 'package:team_c_app/features/camera/domain/entities/today_mission_color.dart';
 import 'package:team_c_app/features/camera/domain/repositories/color_verification_repository.dart';
 import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
+import 'package:team_c_app/features/camera/presentation/providers/today_mission_color_provider.dart';
 import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
 
 void main() {
@@ -27,6 +29,10 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
+          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          colorVerificationRepositoryProvider.overrideWithValue(
+            _DelayedSuccessRepository(),
+          ),
         ],
         child: const App(),
       ),
@@ -73,6 +79,7 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
+          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
           colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: const App(),
@@ -124,6 +131,7 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
+    final repository = _DelayedSuccessRepository();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -131,19 +139,16 @@ void main() {
           cameraTargetPlatformProvider.overrideWithValue(
             TargetPlatform.android,
           ),
+          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
     expect(picker.lostPhotoRequests, 1);
     await tester.pumpAndSettle();
-    final recoveredPhoto = tester.widget<Image>(
-      find.byKey(const ValueKey('verification-photo')),
-    );
-    expect(
-      (recoveredPhoto.image as FileImage).file.path,
-      '/recovered-camera-flow-test-image.jpg',
-    );
+    // 화면에는 사진 대신 그라데이션이라, 복구된 사진이 서버로 갔는지 확인
+    expect(repository.imagePaths, ['/recovered-camera-flow-test-image.jpg']);
   });
 
   testWidgets('앨범 선택 권한 오류와 일반 오류에 다른 안내를 표시한다', (tester) async {
@@ -216,6 +221,29 @@ class _FakeCameraImagePickerDataSource extends CameraImagePickerDataSource {
   }
 }
 
+/// 실제 서버 대신 쓰는 성공 결과. 분석 중 화면이 보이도록 잠깐 기다림
+class _DelayedSuccessRepository implements ColorVerificationRepository {
+  final imagePaths = <String>[];
+
+  @override
+  Future<ColorVerificationResult> verifyPhoto(String imagePath) async {
+    imagePaths.add(imagePath);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    return const ColorVerificationResult(
+      isSuccess: true,
+      colorName: '빨강',
+      colorHexCode: '#FFA8A0',
+      representativeColorHexCodes: [
+        '#8E7C70',
+        '#FFA8A0',
+        '#EDE3D8',
+        '#525B64',
+        '#C9B59B',
+      ],
+    );
+  }
+}
+
 class _RetryVerificationRepository implements ColorVerificationRepository {
   int verificationCount = 0;
 
@@ -236,3 +264,5 @@ class _RetryVerificationRepository implements ColorVerificationRepository {
     );
   }
 }
+
+const _todayRed = TodayMissionColor(name: '빨강', hexCode: '#FFA8A0');
