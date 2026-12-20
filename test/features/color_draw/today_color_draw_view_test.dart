@@ -320,6 +320,47 @@ void main() {
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
   });
 
+  testWidgets('내일 색이 예약되면 오늘 미션 유형과 관계없이 슬롯 화면을 생략한다', (
+    WidgetTester tester,
+  ) async {
+    final reservedMission = TodayMissionEntity(
+      missionId: 103,
+      missionDate: DateTime.now(),
+      colorId: 1,
+      colorName: '빨강',
+      hexCode: '#FFA8A0',
+      isVerified: false,
+      sourceType: 'RANDOM',
+      tomorrowColor: const TomorrowColorEntity(
+        colorId: 5,
+        name: '민트',
+        hexCode: '#9FE3B4',
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: reservedMission),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(mission: reservedMission),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(find.text('레버 당기기'), findsNothing);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+  });
+
   testWidgets('API hexCode에 #이 없어도 올리브 색에 슬롯이 멈춘다', (
     WidgetTester tester,
   ) async {
