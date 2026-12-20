@@ -1,6 +1,7 @@
 import 'dart:ui' show Color, Size;
 
-import 'package:flutter/widgets.dart' show Text, ValueKey;
+import 'package:flutter/widgets.dart'
+    show SingleChildScrollView, Text, ValueKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +14,7 @@ import 'package:team_c_app/features/home/data/repositories/home_repository_impl.
 import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 import 'package:team_c_app/features/home/presentation/widgets/selected_day_preview_card.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
+import 'package:team_c_app/core/widgets/common_refresh.dart';
 
 void main() {
   testWidgets('홈 탭이 뜨고 탭 이동이 된다', (WidgetTester tester) async {
@@ -25,42 +27,40 @@ void main() {
     // with the day the widget suite happens to run.
     final now = DateTime(2026, 12, 20);
     final today = DateTime(now.year, now.month, now.day);
+    final dataSource = _FakeHomeRemoteDataSource(
+      mission: TodayMissionEntity(
+        missionId: 1,
+        missionDate: today,
+        colorId: 1,
+        colorName: '빨강',
+        hexCode: '#FFA8A0',
+        isVerified: false,
+        sourceType: 'RANDOM',
+        tomorrowColor: const TomorrowColorEntity(
+          colorId: 5,
+          name: '보라',
+          hexCode: '#DCC2FA',
+        ),
+      ),
+      calendar: CollectionCalendar(
+        days: [
+          CollectionDay(
+            missionId: 11,
+            date: DateTime(today.year, today.month, 11),
+            colorName: '퍼플',
+            hexCode: '#C77DFF',
+            hasPhoto: true,
+            isVerified: true,
+            isMixed: true,
+          ),
+        ],
+      ),
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           homeRepositoryProvider.overrideWithValue(
-            HomeRepositoryImpl(
-              _FakeHomeRemoteDataSource(
-                mission: TodayMissionEntity(
-                  missionId: 1,
-                  missionDate: today,
-                  colorId: 1,
-                  colorName: '빨강',
-                  hexCode: '#FFA8A0',
-                  isVerified: false,
-                  sourceType: 'RANDOM',
-                  tomorrowColor: const TomorrowColorEntity(
-                    colorId: 5,
-                    name: '보라',
-                    hexCode: '#DCC2FA',
-                  ),
-                ),
-                calendar: CollectionCalendar(
-                  days: [
-                    CollectionDay(
-                      missionId: 11,
-                      date: DateTime(today.year, today.month, 11),
-                      colorName: '퍼플',
-                      hexCode: '#C77DFF',
-                      hasPhoto: true,
-                      isVerified: true,
-                      isMixed: true,
-                    ),
-                  ],
-                ),
-              ),
-              now: () => now,
-            ),
+            HomeRepositoryImpl(dataSource, now: () => now),
           ),
         ],
         child: const App(),
@@ -69,6 +69,18 @@ void main() {
     // 스플래시 연출은 기다리지 않고 바로 홈으로 보냄
     appRouter.go('/home');
     await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<CommonRefresh>(find.byType(CommonRefresh)).topOffset,
+      0,
+    );
+    expect(dataSource.todayMissionFetchCount, 1);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 320),
+    );
+    await tester.pumpAndSettle();
+    expect(dataSource.todayMissionFetchCount, 2);
 
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
     expect(find.text('내일의 물듦'), findsOneWidget);
@@ -157,19 +169,20 @@ void main() {
 }
 
 class _FakeHomeRemoteDataSource implements HomeRemoteDataSource {
-  const _FakeHomeRemoteDataSource({
-    required this.mission,
-    required this.calendar,
-  });
+  _FakeHomeRemoteDataSource({required this.mission, required this.calendar});
 
   final TodayMissionEntity mission;
   final CollectionCalendar calendar;
+  int todayMissionFetchCount = 0;
 
   @override
   Future<String?> fetchNickname() async => '유니';
 
   @override
-  Future<TodayMissionEntity> fetchTodayMission() async => mission;
+  Future<TodayMissionEntity> fetchTodayMission() async {
+    todayMissionFetchCount++;
+    return mission;
+  }
 
   @override
   Future<CollectionCalendar> fetchCalendar(DateTime month) async => calendar;
