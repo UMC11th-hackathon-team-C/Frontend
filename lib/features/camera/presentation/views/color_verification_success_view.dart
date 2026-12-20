@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/core/widgets/falling_confetti.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
 import 'package:team_c_app/features/camera/presentation/widgets/verification_header.dart';
@@ -38,7 +39,7 @@ class ColorVerificationSuccessView extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned.fill(child: _SuccessConfetti()),
+          const Positioned.fill(child: FallingConfetti(repeat: false)),
           VerificationResultLayout(
             scrollKey: const ValueKey('verification-success-scroll'),
             header: VerificationHeader(
@@ -87,111 +88,6 @@ String _matchedColorMessage(ColorVerificationResult result) {
   final index = result.matchedIndex;
   if (index == null) return '사진에서 오늘의 색을 찾았어요';
   return '${index + 1}번째 색이 오늘의 색과 일치해요';
-}
-
-/// 배경 색종이 자리
-// TODO: core에 공통 색종이가 올라오면 이 위젯과 _ConfettiPainter를 지우고
-// 위 Positioned.fill의 child만 공통 위젯으로 바꾸면 됨
-class _SuccessConfetti extends StatefulWidget {
-  const _SuccessConfetti();
-
-  @override
-  State<_SuccessConfetti> createState() => _SuccessConfettiState();
-}
-
-class _SuccessConfettiState extends State<_SuccessConfetti>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  )..forward();
-
-  bool _reduceMotion = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion == _reduceMotion) return;
-
-    _reduceMotion = reduceMotion;
-    if (reduceMotion) {
-      _controller
-        ..stop()
-        ..value = 1;
-    } else {
-      _controller.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) => CustomPaint(
-            painter: _ConfettiPainter(
-              progress: _reduceMotion ? 1 : _controller.value,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ConfettiPainter extends CustomPainter {
-  const _ConfettiPainter({required this.progress});
-
-  final double progress;
-
-  static const _pieces = <(double, double, double, double, Color, double)>[
-    (0.08, 0.12, 11, 7, Color(0xFFFFD36A), -0.8),
-    (0.44, 0.09, 13, 7, Color(0xFFB9C8FF), 0.7),
-    (0.72, 0.08, 10, 7, Color(0xFFB9C8FF), 0.6),
-    (0.91, 0.18, 8, 8, Color(0xFFFFE680), 0),
-    (0.15, 0.34, 13, 7, Color(0xFFFF8A80), 0.8),
-    (0.36, 0.28, 10, 7, Color(0xFFFFE680), 0),
-    (0.82, 0.31, 14, 8, Color(0xFF9FE3B4), -0.5),
-    (0.24, 0.48, 8, 8, Color(0xFFB9C8FF), 0),
-    (0.68, 0.45, 10, 7, Color(0xFFFF8A80), 0),
-    (0.08, 0.65, 12, 8, Color(0xFFFFE680), 0.5),
-    (0.91, 0.72, 9, 9, Color(0xFFB9C8FF), 0),
-    (0.28, 0.88, 12, 7, Color(0xFF9FE3B4), -0.9),
-    (0.77, 0.91, 9, 8, Color(0xFFFF8A80), 0.7),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (var index = 0; index < _pieces.length; index++) {
-      final (x, initialY, width, height, color, initialAngle) = _pieces[index];
-      final y = (initialY + progress * (0.75 + index % 3 * 0.16)) % 1;
-      final center = Offset(size.width * x, size.height * y);
-      final rotation = initialAngle + progress * (index.isEven ? 5 : -4);
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(rotation);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: width, height: height),
-          const Radius.circular(2),
-        ),
-        Paint()..color = color,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) =>
-      oldDelegate.progress != progress;
 }
 
 Color _colorFromHex(String value) {
