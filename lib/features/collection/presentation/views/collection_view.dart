@@ -17,7 +17,6 @@ import 'package:team_c_app/features/collection/presentation/view_models/collecti
 import 'package:team_c_app/core/widgets/gradation_glow.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_delete_sheet.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_photo_modal.dart';
-import 'package:team_c_app/features/color_book/presentation/widgets/gradation_glow.dart';
 
 class CollectionView extends ConsumerStatefulWidget {
   const CollectionView({super.key});
