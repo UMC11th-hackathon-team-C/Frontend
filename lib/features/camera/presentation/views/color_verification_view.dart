@@ -65,19 +65,23 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
       _result = null;
     });
 
+    // 취소로 화면이 먼저 닫혀도 갱신은 해야 해서 컨테이너를 미리 잡아 둠
+    // (닫힌 뒤엔 ref를 못 씀)
+    final container = ProviderScope.containerOf(context, listen: false);
+
     try {
       final result = await ref
           .read(colorVerificationRepositoryProvider)
           .verifyPhoto(widget.image.path);
-      if (!mounted) return;
       // 성공하면 서버에 저장됐으니 홈·컬렉션 달력·컬러 도감을 다시 받게 함
       // ("홈으로"는 탭 이동이 아니라 탭의 새로고침을 안 거침)
       if (result.isSuccess) {
-        ref
+        container
           ..invalidate(homeViewModelProvider)
           ..invalidate(collectionCalendarProvider)
           ..invalidate(colorBookProvider);
       }
+      if (!mounted) return;
       setState(() {
         _result = result;
         _isVerifying = false;
