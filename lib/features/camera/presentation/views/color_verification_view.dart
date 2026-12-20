@@ -13,6 +13,7 @@ import 'package:team_c_app/features/collection/presentation/view_models/collecti
 import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
 import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
+import 'package:team_c_app/features/mypage/presentation/view_models/mypage_view_model.dart';
 
 /// 사진을 인증하는 동안 진행 화면을 보여주고 결과에 따라 성공·실패 화면으로 전환합니다.
 class ColorVerificationView extends ConsumerStatefulWidget {
@@ -73,13 +74,15 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
       final result = await ref
           .read(colorVerificationRepositoryProvider)
           .verifyPhoto(widget.image.path);
-      // 성공하면 서버에 저장됐으니 홈·컬렉션 달력·컬러 도감을 다시 받게 함
+      // 성공하면 서버에 저장됐으니 홈·컬렉션 달력·컬러 도감·인증 횟수를 다시 받게 함
       // ("홈으로"는 탭 이동이 아니라 탭의 새로고침을 안 거침)
       if (result.isSuccess) {
         container
           ..invalidate(homeViewModelProvider)
           ..invalidate(collectionCalendarProvider)
-          ..invalidate(colorBookProvider);
+          ..invalidate(colorBookProvider)
+          // 컬렉션 빈 화면(첫 인증 전) 판단에도 씀
+          ..invalidate(mypageSummaryProvider);
       }
       if (!mounted) return;
       setState(() {

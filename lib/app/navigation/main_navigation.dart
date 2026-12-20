@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
-import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
+import 'package:team_c_app/features/camera/presentation/photo_verification_flow.dart';
 
 import '../theme/app_dimens.dart';
 import '../../features/collection/presentation/view_models/collection_view_model.dart';
@@ -75,51 +72,12 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
         ref.invalidate(homeViewModelProvider);
       case 1:
         ref.invalidate(collectionCalendarProvider);
+        // 첫 인증 전인지 판단할 때 씀
+        ref.invalidate(mypageSummaryProvider);
       case 2:
         ref.invalidate(colorBookProvider);
       case 3:
         ref.invalidate(mypageSummaryProvider);
-    }
-  }
-
-  Future<void> _openPhotoPicker(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool useCamera,
-  }) async {
-    final picker = ref.read(cameraImagePickerDataSourceProvider);
-
-    try {
-      final image = useCamera
-          ? await picker.capturePhoto()
-          : await picker.pickPhotoFromGallery();
-      if (!context.mounted || image == null) return;
-
-      await _openVerification(image, useCameraForRetry: useCamera);
-    } catch (error) {
-      if (!context.mounted) return;
-      final permissionDenied =
-          error is PlatformException &&
-          const {
-            'camera_access_denied',
-            'photo_access_denied',
-          }.contains(error.code);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              permissionDenied
-                  ? useCamera
-                        ? '카메라 권한이 필요해요. 설정에서 권한을 허용해주세요.'
-                        : '사진 접근 권한이 필요해요. 설정에서 권한을 허용해주세요.'
-                  : useCamera
-                  ? '카메라를 열지 못했어요. 다시 시도해주세요.'
-                  : '사진을 가져오지 못했어요. 다른 사진을 선택하거나 다시 시도해주세요.',
-            ),
-            backgroundColor: AppColors.gray800,
-          ),
-        );
     }
   }
 
@@ -135,45 +93,21 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
           .read(cameraImagePickerDataSourceProvider)
           .retrieveLostPhoto();
       if (!mounted || image == null) return;
-      await _openVerification(image, useCameraForRetry: true);
+      await pushPhotoVerification(
+        context,
+        ref,
+        image,
+        useCameraForRetry: true,
+      );
     } catch (error) {
       if (!mounted) return;
-      final permissionDenied =
-          error is PlatformException &&
-          const {
-            'camera_access_denied',
-            'photo_access_denied',
-          }.contains(error.code);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              permissionDenied
-                  ? '사진 접근 권한이 필요해요. 설정에서 권한을 허용해주세요.'
-                  : '선택한 사진을 복구하지 못했어요. 다시 선택해주세요.',
-            ),
-            backgroundColor: AppColors.gray800,
-          ),
-        );
+      showPhotoPickerError(
+        context,
+        isPhotoPermissionDenied(error)
+            ? '사진 접근 권한이 필요해요. 설정에서 권한을 허용해주세요.'
+            : '선택한 사진을 복구하지 못했어요. 다시 선택해주세요.',
+      );
     }
-  }
-
-  Future<void> _openVerification(
-    XFile image, {
-    required bool useCameraForRetry,
-  }) async {
-    if (!mounted) return;
-    await context.pushNamed<void>(
-      'colorVerification',
-      extra: CameraVerificationRouteArgs(
-        image: image,
-        onRetry: () async {
-          if (context.canPop()) context.pop();
-          await _openPhotoPicker(context, ref, useCamera: useCameraForRetry);
-        },
-      ),
-    );
   }
 
   @override
@@ -195,9 +129,10 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
           onTabSelected: _onTabSelected,
           trailing: CameraButton(
             size: FloatingNavBar.height,
-            onShoot: () => _openPhotoPicker(context, ref, useCamera: true),
+            onShoot: () =>
+                openPhotoVerification(context, ref, useCamera: true),
             onPickFromGallery: () =>
-                _openPhotoPicker(context, ref, useCamera: false),
+                openPhotoVerification(context, ref, useCamera: false),
           ),
         ),
       ),
