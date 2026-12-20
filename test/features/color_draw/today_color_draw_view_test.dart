@@ -508,17 +508,6 @@ class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
   Future<TodayColorDrawEntity?> fetchTodayDraw() async => existingDraw;
 
   @override
-  Future<TodayColorDrawEntity> drawTodayColor() async {
-    return existingDraw ??=
-        drawResult ??
-        TodayColorDrawEntity(
-          drawDate: DateTime.now(),
-          colorName: '빨강',
-          colorHexCode: '#FFA8A0',
-        );
-  }
-
-  @override
   Future<void> saveTodayDraw(TodayColorDrawEntity result) async {
     existingDraw = result;
   }
