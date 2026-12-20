@@ -12,7 +12,7 @@ class VerificationPaletteCard extends StatelessWidget {
     super.key,
     required this.representativeColorHexCodes,
     required this.message,
-    this.label = '사진 속 대표색 5개',
+    this.label,
     this.selectedColorHexCode,
     this.selectedIndex,
     this.isGrayscale = false,
@@ -24,7 +24,8 @@ class VerificationPaletteCard extends StatelessWidget {
 
   final List<String> representativeColorHexCodes;
   final String message;
-  final String label;
+  /// 없으면 "사진 속 대표색 N개" (서버가 준 개수. 5개보다 적을 수 있음)
+  final String? label;
   final String? selectedColorHexCode;
 
   /// 검은 테두리를 칠할 대표색 위치. 없으면 칠하지 않음
@@ -62,7 +63,8 @@ class VerificationPaletteCard extends StatelessWidget {
     return Container(
       key: const ValueKey('verification-palette-card'),
       width: 310,
-      height: 398,
+      // 시안 398. 내용이 딱 398이라 기기에서 글자가 조금만 커져도 넘쳐서 최소값으로 둠
+      constraints: const BoxConstraints(minHeight: 398),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       decoration: BoxDecoration(
         color: AppColors.surfaceField,
@@ -76,6 +78,7 @@ class VerificationPaletteCard extends StatelessWidget {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
@@ -91,7 +94,7 @@ class VerificationPaletteCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            label,
+            label ?? '사진 속 대표색 ${representativeColorHexCodes.length}개',
             style: AppTextStyles.captionLStrong.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -100,9 +103,9 @@ class VerificationPaletteCard extends StatelessWidget {
           SizedBox(
             width: 222,
             height: 38,
+            // 개수가 적어도 첫 원은 왼쪽에 고정하고 오른쪽으로 이어 붙임
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (var index = 0; index < swatchCount; index++) ...[
                   if (index > 0) SizedBox(width: isAnalyzing ? 8 : 12),
