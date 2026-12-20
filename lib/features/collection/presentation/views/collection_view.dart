@@ -11,13 +11,17 @@ import 'package:team_c_app/core/widgets/calendar/calendar_date_grid.dart';
 import 'package:team_c_app/core/widgets/calendar/calendar_legend.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_error_view.dart';
 import 'package:team_c_app/core/widgets/common_refresh.dart';
 import 'package:team_c_app/features/collection/data/repositories/collection_repository.dart';
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
 import 'package:team_c_app/core/widgets/gradation_glow.dart';
+import 'package:team_c_app/features/camera/presentation/routes/photo_verification_flow.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_delete_sheet.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/collection_empty_card.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_photo_modal.dart';
+import 'package:team_c_app/features/mypage/presentation/view_models/mypage_view_model.dart';
 
 class CollectionView extends ConsumerStatefulWidget {
   const CollectionView({super.key});
@@ -70,8 +74,22 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
 
   @override
   Widget build(BuildContext context) {
-    // 불러오는 중·실패면 표시 없이 빈 달력만 보여줌
-    final calendar = ref.watch(collectionCalendarProvider(_month)).value;
+    final calendarAsync = ref.watch(collectionCalendarProvider(_month));
+    // 다시 받는 중에는 이전 달력을 그대로 보여 줌
+    final calendar = calendarAsync.value;
+    // 첫 인증 전이면 달력 대신 빈 화면. 인증 횟수를 모르면(불러오는 중·실패) 달력을 보여 줌
+    final summary = ref.watch(mypageSummaryProvider);
+    final isFirstTime =
+        !summary.hasError && summary.value?.verifiedDayCount == 0;
+
+    // 마지막으로 받은 결과가 실패면 오류 화면 (새로고침 실패 포함)
+    if (calendarAsync.hasError && !calendarAsync.isLoading) {
+      return CommonErrorView.fromError(
+        calendarAsync.error,
+        onRetry: () => ref.invalidate(collectionCalendarProvider(_month)),
+        onHome: () => context.go('/home'),
+      );
+    }
 
     return Scaffold(
       body: Stack(
@@ -91,9 +109,10 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
             onRefresh: () async {
               try {
                 ref.invalidate(collectionCalendarProvider(_month));
+                ref.invalidate(mypageSummaryProvider);
                 await ref.read(collectionCalendarProvider(_month).future);
               } catch (_) {
-                //실패화면은 collection_calendar이 그려줌
+                // 실패하면 build에서 오류 화면을 그림
               }
             },
             child: SingleChildScrollView(
@@ -117,13 +136,24 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                         const Text('컬렉션', style: AppTextStyles.titleL),
                         const SizedBox(height: 4),
                         Text(
-                          '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
+                          isFirstTime
+                              ? '사진으로 인증한 날이 여기에 모여요'
+                              : '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
                           style: AppTextStyles.bodyM.copyWith(
                             color: AppColors.textSecondary,
                           ),
                         ),
                         SizedBox(height: 18),
-                        Container(
+                        if (isFirstTime)
+                          CollectionEmptyCard(
+                            onTakePhoto: () => openPhotoVerification(
+                              context,
+                              ref,
+                              useCamera: true,
+                            ),
+                          )
+                        else
+                          Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16.15,
                             vertical: 19.74,
@@ -240,6 +270,16 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                                 alignment: Alignment.centerLeft,
                                 child: CalendarLegend(showReserved: false),
                               ),
+                              // 처음 받는 중
+                              if (calendar == null) ...[
+                                const SizedBox(height: 16),
+                                const SizedBox.square(
+                                  dimension: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),

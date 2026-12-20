@@ -9,6 +9,7 @@ import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/core/widgets/common_error_view.dart';
 import 'package:team_c_app/core/widgets/falling_confetti.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
@@ -96,6 +97,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
   late DateTime _activeDate;
   Timer? _midnightTimer;
   bool _isCheckingTodayDraw = true;
+  // 처음 미션을 못 받았을 때의 오류. 있으면 오류 화면을 그림
+  Object? _loadError;
   bool _hasStopped = false;
   bool _isDrawing = false;
   bool _reduceMotion = false;
@@ -149,6 +152,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
         _todayMission = null;
         _hasStopped = false;
         _isCheckingTodayDraw = true;
+        _loadError = null;
       });
       ref.invalidate(todayMissionViewModelProvider);
       _loadTodayMission();
@@ -200,15 +204,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
         await _saveMissionAndGoHome(state.mission);
         return;
       }
-    } catch (_) {
-      // GET 실패 시 화면을 열어 두고 레버를 눌러 재시도할 수 있게 합니다.
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('오늘의 색을 불러오지 못했어요. 다시 시도해주세요.')),
-          );
-      }
+    } catch (error) {
+      if (mounted) setState(() => _loadError = error);
     }
 
     if (mounted) setState(() => _isCheckingTodayDraw = false);
@@ -402,8 +399,25 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     super.dispose();
   }
 
+  void _retryLoad() {
+    setState(() {
+      _loadError = null;
+      _isCheckingTodayDraw = true;
+    });
+    _loadTodayMission();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final loadError = _loadError;
+    if (loadError != null) {
+      return CommonErrorView.fromError(
+        loadError,
+        onRetry: _retryLoad,
+        onHome: () => context.go('/home'),
+      );
+    }
+
     if (_isCheckingTodayDraw) {
       return const Scaffold(
         backgroundColor: AppColors.bgScreen,

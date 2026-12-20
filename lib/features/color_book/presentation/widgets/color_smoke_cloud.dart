@@ -11,7 +11,7 @@ class ColorSmokeCloud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SvgPicture.asset(
-      'assets/icons/cloud-smoke.svg',
+      'assets/icons/cloud_smoke.svg',
       // modulate(곱하기): svg의 밝은 부분은 연한 결과색, 회색 음영은 조금 더 진한 결과색이 된다
       colorFilter: ColorFilter.mode(
         Color.lerp(AppColors.gray0, color, .6)!,

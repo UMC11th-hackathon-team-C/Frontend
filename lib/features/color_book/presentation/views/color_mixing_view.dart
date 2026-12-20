@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
@@ -51,24 +51,31 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
     final first = _colorOf(_selected[0]!);
     final second = _colorOf(_selected[1]!);
 
-    final colors = ref.read(colorBookProvider).value!.colors;
-    int idOf(String hex) => colors.firstWhere((c) => c.hexCode == hex).colorId;
-
-    final firstId = idOf(_selected[0]!);
-    final secondId = idOf(_selected[1]!);
-
+    final int firstId;
+    final int secondId;
     final ParentColor result;
 
+    // 어떤 오류든 버튼이 진행 중 상태로 멈추지 않게 모두 받음
     try {
+      final colors = ref.read(colorBookProvider).value!.colors;
+      int idOf(String hex) =>
+          colors.firstWhere((c) => c.hexCode == hex).colorId;
+
+      firstId = idOf(_selected[0]!);
+      secondId = idOf(_selected[1]!);
+
       result = await ref
           .read(colorBookRepositoryProvider)
           .getMixPreview(firstId, secondId);
-    } on AppException catch (e) {
+    } catch (e) {
       // 서버가 알려준 거절 이유(오늘 이미 조합함 등)를 그대로 보여준다
       if (!mounted) return;
       setState(() => _isMixing = false);
+      final message = e is AppException
+          ? e.message
+          : AppException.defaultMessage;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+          .showSnackBar(SnackBar(content: Text(message)));
       return;
     }
     if (!mounted) return;
