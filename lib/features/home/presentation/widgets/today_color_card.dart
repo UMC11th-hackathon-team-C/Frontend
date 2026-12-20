@@ -161,7 +161,7 @@ class _StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (status != HomeDayStatus.unverified) ...[
+          if (status != HomeDayStatus.unverified && !isVerified) ...[
             Container(
               width: 6,
               height: 6,

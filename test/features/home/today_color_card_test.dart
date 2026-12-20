@@ -29,4 +29,28 @@ void main() {
 
     expect(gradient.colors.last, Color.lerp(olive, Colors.white, 0.88));
   });
+
+  testWidgets('인증 완료 칩에는 앞쪽 동그라미를 표시하지 않는다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayColorCard(
+            today: HomeDayEntity(
+              date: DateTime(2026, 12, 20),
+              status: HomeDayStatus.verified,
+              color: HomeColorEntity(name: '빨강', hexCode: '#FFA8A0'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final badge = find
+        .ancestor(of: find.text('인증 완료'), matching: find.byType(Container))
+        .first;
+    expect(
+      find.descendant(of: badge, matching: find.byType(Container)),
+      findsNothing,
+    );
+  });
 }
