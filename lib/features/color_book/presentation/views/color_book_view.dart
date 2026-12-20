@@ -41,40 +41,54 @@ class ColorBookView extends ConsumerWidget {
               height: 240,
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: AppLayout.screenInsets,
-              child: Column(
-                spacing: 16,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('컬러 도감', style: AppTextStyles.titleL),
-                  Expanded(
-                    child: colorBook.when(
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (e, _) =>
-                          const Center(child: Text('정보를 불러오지 못했어요.')),
-                      data: (book) {
-                        return Column(
-                          spacing: 16,
-                          children: [
-                            ColorBookInfoBanner(
-                              ownedColorCount: book.collectedCount,
-                              remainingToNextMix: book.remainingToNextMix,
-                              canMixNow: book.canMixNow,
-                              hasMixChance: book.availableMixCount > 0,
-                              reservationColor: book.tomorrowColor,
-                            ),
-                            Expanded(
-                              child: ColorJarCardContainer(colors: book.colors),
-                            ),
-                          ],
-                        );
-                      },
+          RefreshIndicator(
+            onRefresh: () async {
+              try {
+                ref.invalidate(colorBookProvider);
+                await ref.read(colorBookProvider.future);
+              } catch (_) {
+                // 실패 화면은 colorBook 상태가 그려 줌
+              }
+            },
+            child: SafeArea(
+              child: Padding(
+                padding: AppLayout.screenInsets,
+                child: Column(
+                  spacing: 16,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('컬러 도감', style: AppTextStyles.titleL),
+                    Expanded(
+                      child: colorBook.when(
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
+                        error: (e, _) => const SingleChildScrollView(
+                          physics: AlwaysScrollableScrollPhysics(),
+                          child: Text('정보를 불러오지 못했어요.'),
+                        ),
+                        data: (book) {
+                          return Column(
+                            spacing: 16,
+                            children: [
+                              ColorBookInfoBanner(
+                                ownedColorCount: book.collectedCount,
+                                remainingToNextMix: book.remainingToNextMix,
+                                canMixNow: book.canMixNow,
+                                hasMixChance: book.availableMixCount > 0,
+                                reservationColor: book.tomorrowColor,
+                              ),
+                              Expanded(
+                                child: ColorJarCardContainer(
+                                  colors: book.colors,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
