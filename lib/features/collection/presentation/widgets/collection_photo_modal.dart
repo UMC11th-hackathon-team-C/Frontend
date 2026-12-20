@@ -122,11 +122,7 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
 
   /// 사진 칸: 불러오는 중 → 스피너, 실패 → 안내 + 다시 시도, 성공 → 사진
   Widget _buildPhotos(int count) {
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(semanticsLabel: '사진 불러오는 중'),
-      );
-    }
+    if (_isLoading) return const _PhotoSpinner();
     if (_hasError) return _PhotoError(onRetry: _retry);
     // 인증한 날인데 사진이 없으면 삭제한 날
     if (count == 0) return const _PhotoDeleted();
@@ -140,6 +136,9 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
           itemBuilder: (_, i) => Image.network(
             _imageUrls[i],
             fit: BoxFit.cover,
+            // URL을 받은 뒤 이미지 자체를 받는 동안에도 스피너를 유지
+            loadingBuilder: (_, child, progress) =>
+                progress == null ? child : const _PhotoSpinner(),
             // URL은 받았지만 이미지가 안 받아진 경우 (만료 등)
             errorBuilder: (_, _, _) => _PhotoError(onRetry: _retry),
           ),
@@ -282,6 +281,17 @@ class _ArrowButton extends StatelessWidget {
           icon: Icon(icon),
         ),
       ),
+    );
+  }
+}
+
+class _PhotoSpinner extends StatelessWidget {
+  const _PhotoSpinner();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: CircularProgressIndicator(semanticsLabel: '사진 불러오는 중'),
     );
   }
 }

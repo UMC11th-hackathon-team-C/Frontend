@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
@@ -244,17 +244,6 @@ class _MixingFooter extends StatelessWidget {
           text: '조합하기',
           onPressed: onMix,
           width: double.infinity,
-        ),
-        SizedBox(height: 8),
-        Visibility(
-          visible: disabled,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: Text(
-            '두 개의 색을 고르면 버튼이 켜져요',
-            style: AppTextStyles.captionM.copyWith(fontWeight: FontWeight.w400),
-          ),
         ),
       ],
     );

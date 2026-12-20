@@ -12,6 +12,8 @@ class ColorJarCardContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
+      // 지정하지 않으면 MediaQuery의 위아래 여백이 자동으로 붙어 배너와 사이가 벌어짐
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         crossAxisSpacing: 10,
