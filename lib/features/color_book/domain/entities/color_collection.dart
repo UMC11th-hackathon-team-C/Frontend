@@ -32,21 +32,34 @@ class ColorCollection {
   const ColorCollection({
     required this.collectedCount,
     required this.availableMixCount,
+    required this.canMixToday,
     required this.colors,
+    this.tomorrowColor,
   });
 
   factory ColorCollection.fromJson(Map<String, dynamic> json) =>
       ColorCollection(
         collectedCount: json['collectedCount'] as int,
         availableMixCount: json['availableMixCount'] as int,
+        // 값이 없으면 막지 않음 (최종 판단은 서버가 COLOR401로 함)
+        canMixToday: json['canMixToday'] as bool? ?? true,
         colors: (json['colors'] as List)
             .map((e) => CollectedColor.fromJson(e as Map<String, dynamic>))
             .toList(),
+        tomorrowColor: json['tomorrowColor'] as String?,
       );
 
   final int collectedCount;
 
   /// 지금 쓸 수 있는 조합 기회 수 (색 7개 모을 때마다 1회)
   final int availableMixCount;
+
+  /// 오늘 아직 조합하지 않았는지 (조합은 하루에 한 번)
+  final bool canMixToday;
   final List<CollectedColor> colors;
+
+  /// 지금 조합할 수 있는지: 기회가 남아 있고 오늘 아직 조합하지 않음
+  bool get canMixNow => availableMixCount > 0 && canMixToday;
+
+  final String? tomorrowColor;
 }
