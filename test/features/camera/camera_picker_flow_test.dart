@@ -10,15 +10,17 @@ import 'package:team_c_app/app/navigation/main_navigation.dart';
 import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/camera/data/datasources/camera_image_picker_data_source.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
-import 'package:team_c_app/features/camera/domain/entities/today_mission_color.dart';
 import 'package:team_c_app/features/camera/domain/repositories/color_verification_repository.dart';
 import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
-import 'package:team_c_app/features/camera/presentation/providers/today_mission_color_provider.dart';
 import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
+import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
+import 'package:team_c_app/features/color_draw/domain/repositories/today_mission_repository.dart';
 
 void main() {
   testWidgets('앨범과 카메라에서 선택한 사진으로 인증 성공 화면을 연다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -29,7 +31,9 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(
             _DelayedSuccessRepository(),
           ),
@@ -68,6 +72,7 @@ void main() {
   });
 
   testWidgets('실패 화면에서 다시 찍기를 누르면 카메라를 다시 열어 인증한다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -79,7 +84,9 @@ void main() {
       ProviderScope(
         overrides: [
           cameraImagePickerDataSourceProvider.overrideWithValue(picker),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: const App(),
@@ -103,6 +110,7 @@ void main() {
   });
 
   testWidgets('Android 앱 진입 시 복구된 사진으로 인증 화면을 연다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -139,19 +147,25 @@ void main() {
           cameraTargetPlatformProvider.overrideWithValue(
             TargetPlatform.android,
           ),
-          todayMissionColorProvider.overrideWith((ref) async => _todayRed),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _TodayRedMissionRepository(),
+          ),
           colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
     expect(picker.lostPhotoRequests, 1);
+    // 애니메이션을 꺼 둬서 pumpAndSettle이 인증 응답(0.9초)을 기다리지 않음. 시간을 직접 보냄
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     // 화면에는 사진 대신 그라데이션이라, 복구된 사진이 서버로 갔는지 확인
     expect(repository.imagePaths, ['/recovered-camera-flow-test-image.jpg']);
   });
 
   testWidgets('앨범 선택 권한 오류와 일반 오류에 다른 안내를 표시한다', (tester) async {
+    _reduceMotion(tester);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -265,4 +279,24 @@ class _RetryVerificationRepository implements ColorVerificationRepository {
   }
 }
 
-const _todayRed = TodayMissionColor(name: '빨강', hexCode: '#FFA8A0');
+// 테스트가 실제 서버를 부르지 않게 오늘의 색을 빨강으로 고정
+class _TodayRedMissionRepository implements TodayMissionRepository {
+  @override
+  Future<TodayMissionEntity> fetchTodayMission() async => TodayMissionEntity(
+    missionId: 1,
+    missionDate: DateTime(2026, 12, 20),
+    colorId: 1,
+    colorName: '빨강',
+    hexCode: '#FFA8A0',
+    isVerified: false,
+    sourceType: 'RANDOM',
+    tomorrowColor: null,
+  );
+}
+
+// 성공 화면 색종이가 계속 반복돼서 pumpAndSettle이 안 끝남. 애니메이션을 멈춰 둠
+void _reduceMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
