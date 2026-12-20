@@ -8,12 +8,14 @@ void main() {
     WidgetTester tester, {
     required int owned,
     required bool canMixNow,
+    bool hasMixChance = false,
   }) => tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
         body: ColorBookInfoBanner(
           ownedColorCount: owned,
           canMixNow: canMixNow,
+          hasMixChance: hasMixChance,
         ),
       ),
     ),
@@ -36,5 +38,13 @@ void main() {
     await pumpBanner(tester, owned: 3, canMixNow: false);
 
     expect(find.text('조합까지 색 4개 남았어요'), findsOneWidget);
+  });
+
+  testWidgets('기회는 있지만 하루 제한이면 색 부족이 아닌 조합 완료 안내를 보여준다', (tester) async {
+    await pumpBanner(tester, owned: 7, canMixNow: false, hasMixChance: true);
+
+    expect(find.byType(CommonButton), findsNothing);
+    expect(find.text('오늘은 이미 조합했어요'), findsOneWidget);
+    expect(find.textContaining('남았어요'), findsNothing);
   });
 }

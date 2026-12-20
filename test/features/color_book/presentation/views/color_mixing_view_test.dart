@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:team_c_app/features/color_book/domain/entities/color_collection.
 import 'package:team_c_app/features/color_book/domain/entities/color_detail.dart';
 import 'package:team_c_app/features/color_book/domain/repositories/color_book_repository.dart';
 import 'package:team_c_app/features/color_book/presentation/routes/color_book_routes.dart';
+import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_book_view.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_mixing_view.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing_animation.dart';
@@ -146,6 +149,70 @@ void main() {
     expect(repository.mixCalls, [(1, 2, false)]);
     expect(find.byType(ColorMixingAnimation), findsNothing);
     expect(find.byType(ColorMixingView), findsOneWidget);
+    expect(buttonDisabled(tester), isFalse); // 진행 상태가 풀려 다시 조합할 수 있다
+  });
+
+  testWidgets('저장 응답 전에 조합 화면을 떠나도 성공하면 도감 캐시를 갱신한다', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [colorBookRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          navigatorKey: navigator,
+          // 도감 화면처럼 provider를 계속 구독하는 아래 화면
+          home: Consumer(
+            builder: (context, ref, _) {
+              ref.watch(colorBookProvider);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const ColorMixingView()),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.bookCalls, 1);
+
+    await mixUntilSaveSheet(tester);
+    final gate = repository.mixGate = Completer<void>();
+    await tester.tap(find.text('저장하지 않을래요'));
+    await tester.pump();
+    navigator.currentState!.pop(); // 응답을 기다리는 사이 조합 화면을 떠난다
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorMixingView), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(repository.mixCalls, [(1, 2, false)]);
+    expect(repository.bookCalls, 2);
+  });
+
+  testWidgets('조합하기를 연달아 눌러도 미리보기와 연출은 한 번만 실행된다', (tester) async {
+    await pumpView(tester);
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+    // 미리보기 응답을 붙잡아 두어, 두 번째 탭이 연출 화면이 아닌 버튼에 닿게 한다
+    final gate = repository.previewGate = Completer<void>();
+    await tester.tap(find.text('조합하기'));
+    await tester.tap(find.text('조합하기'));
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(repository.previewCalls, hasLength(1));
+    expect(find.byType(ColorMixingAnimation), findsOneWidget);
+
+    // 연출 타이머를 마저 흘려 보낸다
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('조합 기회가 0이면 두 칸이 차도 버튼이 꺼져 있다', (tester) async {
@@ -181,6 +248,7 @@ void main() {
 
     expect(find.byType(ColorMixingAnimation), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
+    expect(buttonDisabled(tester), isFalse); // 실패하면 진행 상태가 풀린다
   });
 
   testWidgets('저장이 실패하면 서버 메시지를 보여주고 조합 화면에 남는다', (tester) async {
@@ -235,6 +303,14 @@ class _FakeColorBookRepository implements ColorBookRepository {
   AppException? previewError;
   AppException? mixError;
 
+  /// 정하면 이게 끝날 때까지 미리보기 응답을 미룬다
+  Completer<void>? previewGate;
+
+  /// 정하면 이게 끝날 때까지 조합(저장) 응답을 미룬다
+  Completer<void>? mixGate;
+
+  int bookCalls = 0;
+
   /// 정하면 목데이터의 조합 기회 수 대신 이 값을 돌려준다
   int? availableMixCount;
 
@@ -243,6 +319,7 @@ class _FakeColorBookRepository implements ColorBookRepository {
 
   @override
   Future<ColorCollection> getColorBook() async {
+    bookCalls++;
     final book = ColorCollection.fromJson(
       colorCollectionMock['result'] as Map<String, dynamic>,
     );
@@ -257,6 +334,7 @@ class _FakeColorBookRepository implements ColorBookRepository {
   @override
   Future<ParentColor> getMixPreview(int firstColorId, int secondColorId) async {
     previewCalls.add((firstColorId, secondColorId));
+    await previewGate?.future;
     if (previewError case final error?) throw error;
     return _previewResult;
   }
@@ -268,6 +346,7 @@ class _FakeColorBookRepository implements ColorBookRepository {
     required bool saveToCollection,
   }) async {
     mixCalls.add((firstColorId, secondColorId, saveToCollection));
+    await mixGate?.future;
     if (mixError case final error?) throw error;
   }
 

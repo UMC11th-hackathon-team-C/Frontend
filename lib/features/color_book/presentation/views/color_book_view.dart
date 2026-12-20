@@ -58,6 +58,7 @@ class ColorBookView extends ConsumerWidget {
                             ColorBookInfoBanner(
                               ownedColorCount: book.collectedCount,
                               canMixNow: book.canMixNow,
+                              hasMixChance: book.availableMixCount > 0,
                               reservationColor: book.tomorrowColor,
                             ),
                             Expanded(

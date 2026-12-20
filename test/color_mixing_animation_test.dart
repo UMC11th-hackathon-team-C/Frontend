@@ -41,7 +41,7 @@ void main() {
     await advance(1500);
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.textContaining('하늘과 레드로 만든 레몬(#FFE680)'), findsOneWidget);
+    expect(find.textContaining('하늘과 빨강으로 만든 레몬(#FFE680)'), findsOneWidget);
     expect(decisions, isEmpty);
     await tester.tap(find.text('도감에 저장하기'));
     await tester.pumpAndSettle();
