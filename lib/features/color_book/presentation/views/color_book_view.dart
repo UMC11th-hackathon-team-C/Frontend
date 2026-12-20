@@ -8,6 +8,7 @@ import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/core/widgets/common_error_view.dart';
 import 'package:team_c_app/core/widgets/common_refresh.dart';
 import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
+import 'package:team_c_app/features/color_book/presentation/widgets/color_book_empty_notice.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_book_info/color_book_info_banner.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_jar_card_container.dart';
 import 'package:team_c_app/core/widgets/gradation_glow.dart';
@@ -18,6 +19,7 @@ class ColorBookView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorBook = ref.watch(colorBookProvider);
+    final isEmptyBook = colorBook.value?.colors.isEmpty ?? false;
 
     // 보여 줄 도감이 아예 없을 때만 오류 화면
     if (colorBook.hasError && !colorBook.hasValue && !colorBook.isLoading) {
@@ -99,9 +101,15 @@ class ColorBookView extends ConsumerWidget {
                                       reservationColor: book.tomorrowColor,
                                     ),
                                     Expanded(
-                                      child: ColorJarCardContainer(
-                                        colors: book.colors,
-                                      ),
+                                      child: isEmptyBook
+                                          ? _FadeOut(
+                                              child: ColorJarCardContainer(
+                                                colors: book.colors,
+                                              ),
+                                            )
+                                          : ColorJarCardContainer(
+                                              colors: book.colors,
+                                            ),
                                     ),
                                   ],
                                 );
@@ -116,8 +124,42 @@ class ColorBookView extends ConsumerWidget {
               ),
             ),
           ),
+          if (isEmptyBook)
+            Positioned(
+              // 피그마 top 418. 상태바가 높으면 로고 바처럼 그만큼 내림
+              top:
+                  _emptyNoticeTop +
+                  CommonAppBar.topOffsetOf(context) -
+                  CommonAppBar.designTop,
+              left: 0,
+              right: 0,
+              child: const Center(child: ColorBookEmptyNotice()),
+            ),
         ],
       ),
+    );
+  }
+
+  static const _emptyNoticeTop = 418.0;
+}
+
+// 빈 병 격자를 아래로 갈수록 흐리게 함
+class _FadeOut extends StatelessWidget {
+  const _FadeOut({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0, 0.5, 1],
+      ).createShader(bounds),
+      child: child,
     );
   }
 }
