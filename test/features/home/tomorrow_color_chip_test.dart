@@ -12,10 +12,9 @@ void main() {
 
     expect(find.text('내일의 물듦'), findsOneWidget);
     expect(find.text('?'), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const ValueKey('tomorrow-color-chip'))),
-      const Size(118, 32),
-    );
+    final chip = find.byKey(const ValueKey('tomorrow-color-chip'));
+    expect(tester.getSize(chip).width, greaterThanOrEqualTo(118));
+    expect(tester.getSize(chip).height, 32);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -38,18 +37,44 @@ void main() {
     await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(find.text('도감에서 조합해봐요!'), findsOneWidget);
+    expect(find.text('내일의 물듦'), findsOneWidget);
+    final chipFrame = find.byKey(const ValueKey('tomorrow-color-chip'));
+    expect(tester.getSize(chipFrame).width, greaterThan(118));
     final tooltip = find.byKey(const ValueKey('tomorrow-color-tooltip-shape'));
-    expect(tester.getSize(tooltip), const Size(126, 35.5));
+    expect(tester.getSize(tooltip).width, greaterThanOrEqualTo(126));
+    expect(tester.getSize(tooltip).height, 35.5);
     final chipRect = tester.getRect(
       find.byKey(const ValueKey('tomorrow-color-chip')),
     );
     final tooltipRect = tester.getRect(tooltip);
     expect(tooltipRect.right, chipRect.right - 10);
     expect(tooltipRect.top, chipRect.bottom + 4.5);
+    expect(
+      tester.getRect(find.text('도감에서 조합해봐요!')).center.dy,
+      closeTo(tooltipRect.top + (7.5 + tooltipRect.height) / 2, 0.5),
+    );
 
     await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(find.text('도감에서 조합해봐요!'), findsNothing);
+  });
+
+  testWidgets('큰 글자 배율에서도 말풍선 문구가 잘리지 않는다', (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: const MaterialApp(home: Scaffold(body: TomorrowColorChip())),
+      ),
+    );
+
+    await tester.tap(find.text('내일의 물듦'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('도감에서 조합해봐요!'), findsOneWidget);
+    final tooltip = find.byKey(const ValueKey('tomorrow-color-tooltip-shape'));
+    expect(tester.getSize(tooltip).width, greaterThan(126));
+    expect(tester.getSize(tooltip).height, greaterThanOrEqualTo(35.5));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('내일 색이 정해지면 해당 색 컬러마크를 표시한다', (tester) async {
