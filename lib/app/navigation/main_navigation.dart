@@ -8,7 +8,10 @@ import 'package:team_c_app/features/camera/presentation/providers/camera_image_p
 import 'package:team_c_app/features/camera/presentation/routes/camera_routes.dart';
 
 import '../theme/app_dimens.dart';
+import '../../features/collection/presentation/view_models/collection_view_model.dart';
+import '../../features/color_book/presentation/view_models/color_book_view_model.dart';
 import '../../features/home/presentation/view_models/home_view_model.dart';
+import '../../features/mypage/presentation/view_models/mypage_view_model.dart';
 import 'camera_button.dart';
 import 'floating_nav_bar.dart';
 
@@ -57,12 +60,26 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
   }
 
   void _onTabSelected(int index) {
-    if (index == 0) ref.invalidate(homeViewModelProvider);
+    _refreshTab(index);
     navigationShell.goBranch(
       index,
       // 현재 탭 다시 누르면 그 탭의 첫 화면으로 돌아감
       initialLocation: index == navigationShell.currentIndex,
     );
+  }
+
+  // 탭 화면은 계속 살아 있어서 들어갈 때마다 다시 받음
+  void _refreshTab(int index) {
+    switch (index) {
+      case 0:
+        ref.invalidate(homeViewModelProvider);
+      case 1:
+        ref.invalidate(collectionCalendarProvider);
+      case 2:
+        ref.invalidate(colorBookProvider);
+      case 3:
+        ref.invalidate(mypageSummaryProvider);
+    }
   }
 
   Future<void> _openPhotoPicker(
