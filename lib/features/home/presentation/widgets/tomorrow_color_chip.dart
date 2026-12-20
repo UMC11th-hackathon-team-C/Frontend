@@ -35,8 +35,9 @@ class _TomorrowColorChipState extends State<TomorrowColorChip> {
     final colorName = widget.color?.name;
     final canShowTooltip = widget.color == null;
     return Semantics(
+      key: const ValueKey('tomorrow-color-chip-semantics'),
       button: canShowTooltip,
-      toggled: canShowTooltip && _isOpen,
+      toggled: canShowTooltip ? _isOpen : null,
       label: colorName == null ? '내일의 물듦, 색 미정' : '내일의 물듦, $colorName',
       child: Stack(
         clipBehavior: Clip.none,

@@ -74,6 +74,10 @@ void main() {
       ),
       findsOneWidget,
     );
+    final semantics = tester.widget<Semantics>(
+      find.byKey(const ValueKey('tomorrow-color-chip-semantics')),
+    );
+    expect(semantics.properties.toggled, isNull);
     await tester.tap(find.text('내일의 물듦'));
     await tester.pumpAndSettle();
     expect(find.text('도감에서 조합해봐요!'), findsNothing);

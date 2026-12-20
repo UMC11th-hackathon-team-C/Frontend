@@ -32,6 +32,7 @@ class MonthlyColorCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = home.today.date;
+    final isCompact = MediaQuery.sizeOf(context).width < 360;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16.154, 20, 16, 19.744),
@@ -168,15 +169,16 @@ class MonthlyColorCalendar extends StatelessWidget {
                       ),
                     if (day.status == HomeDayStatus.reserved && isTomorrow)
                       Positioned(
-                        top: 5.385,
-                        right: 5.385,
+                        top: isCompact ? 0 : 5.385,
+                        right: isCompact ? 1 : 5.385,
                         child: Text(
                           '내일',
                           key: const ValueKey(
                             'monthly-calendar-tomorrow-label',
                           ),
                           style: AppTextStyles.captionS.copyWith(
-                            fontSize: 8,
+                            fontSize: isCompact ? 5.5 : 8,
+                            height: isCompact ? 0.9 : null,
                             fontWeight: FontWeight.w700,
                             color: _colorFromHex(day.color?.hexCode),
                           ),
