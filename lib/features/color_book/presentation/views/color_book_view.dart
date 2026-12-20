@@ -126,7 +126,10 @@ class ColorBookView extends ConsumerWidget {
                   CommonAppBar.designTop,
               left: 0,
               right: 0,
-              child: const Center(child: ColorBookEmptyNotice()),
+              // 글자뿐인 카드라 터치를 아래 병 격자로 넘겨서 카드 위에서도 당겨서 새로고침됨
+              child: const IgnorePointer(
+                child: Center(child: ColorBookEmptyNotice()),
+              ),
             ),
         ],
       ),
