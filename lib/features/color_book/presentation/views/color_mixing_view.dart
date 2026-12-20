@@ -107,8 +107,14 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
               }
               //캐시 갱신
               container.invalidate(colorBookProvider);
-              // 저장하면 도감으로, 저장하지 않으면 조합 화면에 남는다
-              if (save && mounted) context.goNamed('colorBook');
+              // 저장하면 도감으로, 저장하지 않으면 조합 화면에 남는다.
+              // 탭 전환으로 조합 화면이 가려져 있으면(mounted는 그대로 true)
+              // 보고 있던 탭을 빼앗지 않도록 이동하지 않는다
+              if (save &&
+                  mounted &&
+                  GoRouter.of(context).state.name == 'colorMixing') {
+                context.goNamed('colorBook');
+              }
             },
           ),
         ),
