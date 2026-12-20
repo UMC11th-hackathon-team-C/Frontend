@@ -30,34 +30,34 @@ class VerificationResultLayout extends StatelessWidget {
           final headerHeight = compact ? 92.0 : 108.0;
 
           return SingleChildScrollView(
-          key: scrollKey,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20, top, 20, 20),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    children: [
-                      // 문구가 2줄이어도 카드가 안 움직이게 영역 높이 고정
-                      // 글자를 키워 넘칠 때만 늘어남
-                      ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: headerHeight),
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: header,
+            key: scrollKey,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, top, 20, 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      children: [
+                        // 문구가 2줄이어도 카드가 안 움직이게 영역 높이 고정
+                        // 글자를 키워 넘칠 때만 늘어남
+                        ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: headerHeight),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: header,
+                          ),
                         ),
-                      ),
-                      card,
-                    ],
-                  ),
-                  SizedBox(height: compact ? 0 : 24),
-                  actions,
-                ],
+                        card,
+                      ],
+                    ),
+                    SizedBox(height: compact ? 0 : 24),
+                    actions,
+                  ],
+                ),
               ),
             ),
-          ),
           );
         },
       ),

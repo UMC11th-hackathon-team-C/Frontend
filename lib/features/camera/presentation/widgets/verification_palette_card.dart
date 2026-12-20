@@ -1,8 +1,6 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
@@ -12,7 +10,6 @@ import 'package:team_c_app/core/widgets/color_mark.dart';
 class VerificationPaletteCard extends StatelessWidget {
   const VerificationPaletteCard({
     super.key,
-    required this.image,
     required this.representativeColorHexCodes,
     required this.message,
     this.label = '사진 속 대표색 5개',
@@ -25,7 +22,6 @@ class VerificationPaletteCard extends StatelessWidget {
     this.placeholderColorHex,
   });
 
-  final XFile image;
   final List<String> representativeColorHexCodes;
   final String message;
   final String label;
@@ -42,7 +38,7 @@ class VerificationPaletteCard extends StatelessWidget {
   /// 안내 문구 앞에 붙는 표시. 없으면 [selectedColorHexCode]의 색 마크
   final Widget? messageLeading;
 
-  /// 오늘의 색. 사진을 못 불러오면 이 색으로 만든 그라데이션을 보여 줌
+  /// 오늘의 색. 사진 자리 그라데이션을 이 색으로 만듦
   final String? placeholderColorHex;
 
   static const _swatchCount = 5;
@@ -160,28 +156,16 @@ class VerificationPaletteCard extends StatelessWidget {
     );
   }
 
+  // 시안: 찍은 사진 대신 그라데이션. 오늘의 색으로 계산, 실패 화면이거나 색을 모르면 회색
   Widget _photo() {
-    final placeholderColor = _parseHex(placeholderColorHex);
-    // 오늘의 색으로 계산. 실패 화면이거나 색을 모르면 회색
-    final placeholderGradient = !isGrayscale && placeholderColor != null
-        ? todayColorGradient(placeholderColor)
+    final color = parseHexColor(placeholderColorHex);
+    final gradient = !isGrayscale && color != null
+        ? todayColorGradient(color)
         : photoGradient(AppColors.gray200, AppColors.gray400);
 
-    return Image.file(
-      File(image.path),
+    return DecoratedBox(
       key: const ValueKey('verification-photo'),
-      fit: BoxFit.cover,
-      // 회색 필터는 사진에만. 그라데이션에 씌우면 대각선 줄이 생김
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-          isGrayscale
-          ? ColorFiltered(
-              colorFilter: const ColorFilter.matrix(_grayMatrix),
-              child: child,
-            )
-          : child,
-      errorBuilder: (context, error, stackTrace) => DecoratedBox(
-        decoration: BoxDecoration(gradient: placeholderGradient),
-      ),
+      decoration: BoxDecoration(gradient: gradient),
     );
   }
 }
@@ -231,7 +215,8 @@ class _RepresentativeColorSwatch extends StatelessWidget {
   }
 }
 
-Color? _parseHex(String? hex) {
+/// '#RRGGBB' → Color. 못 읽으면 null
+Color? parseHexColor(String? hex) {
   if (hex == null) return null;
   final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
   return value == null ? null : Color(0xFF000000 | value);
@@ -284,26 +269,3 @@ class _EmptySwatch extends StatelessWidget {
     );
   }
 }
-
-const _grayMatrix = <double>[
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0.2126,
-  0.7152,
-  0.0722,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-];

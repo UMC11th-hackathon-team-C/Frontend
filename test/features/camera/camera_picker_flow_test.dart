@@ -131,6 +131,7 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
+    final repository = _DelayedSuccessRepository();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -139,22 +140,15 @@ void main() {
             TargetPlatform.android,
           ),
           todayMissionColorProvider.overrideWith((ref) async => _todayRed),
-          colorVerificationRepositoryProvider.overrideWithValue(
-            _DelayedSuccessRepository(),
-          ),
+          colorVerificationRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
     expect(picker.lostPhotoRequests, 1);
     await tester.pumpAndSettle();
-    final recoveredPhoto = tester.widget<Image>(
-      find.byKey(const ValueKey('verification-photo')),
-    );
-    expect(
-      (recoveredPhoto.image as FileImage).file.path,
-      '/recovered-camera-flow-test-image.jpg',
-    );
+    // 화면에는 사진 대신 그라데이션이라, 복구된 사진이 서버로 갔는지 확인
+    expect(repository.imagePaths, ['/recovered-camera-flow-test-image.jpg']);
   });
 
   testWidgets('앨범 선택 권한 오류와 일반 오류에 다른 안내를 표시한다', (tester) async {
@@ -229,8 +223,11 @@ class _FakeCameraImagePickerDataSource extends CameraImagePickerDataSource {
 
 /// 실제 서버 대신 쓰는 성공 결과. 분석 중 화면이 보이도록 잠깐 기다림
 class _DelayedSuccessRepository implements ColorVerificationRepository {
+  final imagePaths = <String>[];
+
   @override
   Future<ColorVerificationResult> verifyPhoto(String imagePath) async {
+    imagePaths.add(imagePath);
     await Future<void>.delayed(const Duration(milliseconds: 900));
     return const ColorVerificationResult(
       isSuccess: true,

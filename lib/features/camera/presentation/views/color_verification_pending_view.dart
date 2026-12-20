@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
@@ -12,13 +11,11 @@ import 'package:team_c_app/features/camera/presentation/widgets/verification_res
 class ColorVerificationPendingView extends StatefulWidget {
   const ColorVerificationPendingView({
     super.key,
-    required this.image,
     required this.colorName,
     required this.onCancel,
     this.colorHex,
   });
 
-  final XFile image;
   final String? colorName;
   final String? colorHex;
   final VoidCallback onCancel;
@@ -81,14 +78,16 @@ class _ColorVerificationPendingViewState
               description: '잠시만 기다려 주세요. 색이 확인되면 바로 결과를 보여 드려요',
             ),
             card: VerificationPaletteCard(
-              image: widget.image,
               placeholderColorHex: widget.colorHex,
               representativeColorHexCodes: const [],
               label: '사진 속 대표색 고르는 중',
               message: '오늘의 색과 비교하고 있어요',
               isAnalyzing: true,
               messageLeading: const _AnalyzingDots(),
-              photoOverlay: _ScanLine(animation: _scan),
+              photoOverlay: _ScanLine(
+                animation: _scan,
+                tint: _scanTint(widget.colorHex),
+              ),
             ),
             actions: CommonButton(
               text: '취소',
@@ -103,10 +102,20 @@ class _ColorVerificationPendingViewState
   }
 }
 
+// 스캔이 지나간 자리 색. 오늘의 색을 모르면 회색
+Color _scanTint(String? colorHex) {
+  final color = parseHexColor(colorHex);
+  if (color == null) return AppColors.gray400;
+  return todayColorGradient(color).colors.last;
+}
+
 /// 사진 위를 위아래로 훑는 선. 지나간 자리는 살짝 진해짐
 class _ScanLine extends AnimatedWidget {
-  const _ScanLine({required Animation<double> animation})
+  const _ScanLine({required Animation<double> animation, required this.tint})
     : super(listenable: animation);
+
+  /// 지나간 자리 색. 오늘의 색의 진한 쪽
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
@@ -119,12 +128,16 @@ class _ScanLine extends AnimatedWidget {
           scaleX: 1,
           scaleY: progress,
           alignment: Alignment.topCenter,
-          child: const DecoratedBox(
+          // 시안: 투명 → 18%
+          child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00F2564A), Color(0x2EF2564A)],
+                colors: [
+                  tint.withValues(alpha: 0),
+                  tint.withValues(alpha: 0.18),
+                ],
               ),
             ),
           ),
@@ -134,7 +147,7 @@ class _ScanLine extends AnimatedWidget {
           child: Container(
             height: 3,
             decoration: const BoxDecoration(
-              color: Color(0xE6FFFFFF),
+              color: AppColors.white90,
               boxShadow: [
                 BoxShadow(
                   color: Color(0xB3FFFFFF),

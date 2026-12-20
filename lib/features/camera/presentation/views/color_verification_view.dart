@@ -108,7 +108,6 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
   Widget build(BuildContext context) {
     if (_isVerifying) {
       return ColorVerificationPendingView(
-        image: widget.image,
         colorName: _todayColorName,
         colorHex: _todayColorHex,
         onCancel: _cancel,
@@ -118,7 +117,7 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
     final result = _result;
     final error = _error;
     if (error == null && result != null && result.isSuccess) {
-      return ColorVerificationSuccessView(image: widget.image, result: result);
+      return ColorVerificationSuccessView(result: result);
     }
 
     final copy = error != null
@@ -128,7 +127,6 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
           );
 
     return ColorVerificationFailureView(
-      image: widget.image,
       copy: copy,
       representativeColorHexCodes: result?.representativeColorHexCodes,
       onRetry: switch (copy.retry) {

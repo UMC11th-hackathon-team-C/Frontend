@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
@@ -13,13 +12,11 @@ import 'package:team_c_app/features/camera/presentation/widgets/verification_res
 class ColorVerificationFailureView extends StatelessWidget {
   const ColorVerificationFailureView({
     super.key,
-    required this.image,
     required this.copy,
     this.representativeColorHexCodes,
     this.onRetry,
   });
 
-  final XFile image;
   final VerificationFailureCopy copy;
 
   /// 서버가 준 대표색. 없으면 회색 기본 팔레트
@@ -49,7 +46,6 @@ class ColorVerificationFailureView extends StatelessWidget {
               description: copy.description,
             ),
             card: VerificationPaletteCard(
-              image: image,
               representativeColorHexCodes: colors == null || colors.isEmpty
                   ? _grayscalePalette
                   : colors,

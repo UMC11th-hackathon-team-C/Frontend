@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
@@ -13,13 +12,8 @@ import 'package:team_c_app/features/camera/presentation/widgets/verification_res
 ///
 /// 색상과 대표색은 인증 결과 객체에서 받아 API 응답에 따라 바뀝니다.
 class ColorVerificationSuccessView extends StatelessWidget {
-  const ColorVerificationSuccessView({
-    super.key,
-    required this.image,
-    required this.result,
-  });
+  const ColorVerificationSuccessView({super.key, required this.result});
 
-  final XFile image;
   final ColorVerificationResult result;
 
   @override
@@ -55,7 +49,6 @@ class ColorVerificationSuccessView extends StatelessWidget {
               isLarge: true,
             ),
             card: VerificationPaletteCard(
-              image: image,
               placeholderColorHex: result.colorHexCode,
               selectedColorHexCode: result.colorHexCode,
               selectedIndex: _matchedIndexOf(result),
