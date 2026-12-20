@@ -10,5 +10,12 @@ Future<void> main() async {
   await dotenv.load();
   await KakaoSdk.init(nativeAppKey: dotenv.env['KAKAO_NATIVE_APP_KEY'] ?? '');
 
-  runApp(const ProviderScope(child: App()));
+  runApp(
+    ProviderScope(
+      // Riverpod 기본 자동 재시도를 끔. 켜져 있으면 실패해도 계속 불러오는 중이라
+      // 새로고침이 안 끝나고 오류 화면도 안 뜸 (다시 시도는 오류 화면 버튼으로)
+      retry: (retryCount, error) => null,
+      child: const App(),
+    ),
+  );
 }

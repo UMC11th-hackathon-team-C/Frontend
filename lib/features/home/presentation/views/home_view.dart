@@ -31,8 +31,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
       body: homeAsync.when(
-        // 다시 받다 실패해도 이전 데이터가 있으면 그대로 보여 줌
-        skipError: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => CommonErrorView.fromError(
           error,

@@ -81,11 +81,8 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     final isFirstTime =
         ref.watch(mypageSummaryProvider).value?.verifiedDayCount == 0;
 
-    // 보여 줄 달력이 아예 없을 때만 오류 화면
-    if (!isFirstTime &&
-        calendar == null &&
-        calendarAsync.hasError &&
-        !calendarAsync.isLoading) {
+    // 마지막으로 받은 결과가 실패면 오류 화면 (새로고침 실패 포함)
+    if (!isFirstTime && calendarAsync.hasError && !calendarAsync.isLoading) {
       return CommonErrorView.fromError(
         calendarAsync.error,
         onRetry: () => ref.invalidate(collectionCalendarProvider(_month)),
