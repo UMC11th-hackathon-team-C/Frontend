@@ -239,6 +239,7 @@ class _ColorVerificationRepositoryStub implements ColorVerificationRepository {
       isSuccess: isSuccess,
       colorName: '민트',
       colorHexCode: '#9FE3B4',
+      matchedIndex: isSuccess ? 1 : null,
       userColorId: userColorId,
       representativeColorHexCodes: const [
         '#8E7C70',

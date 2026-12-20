@@ -27,7 +27,7 @@ class VerificationPaletteCard extends StatelessWidget {
   final String label;
   final String? selectedColorHexCode;
 
-  /// 테두리를 칠할 대표색 위치. 없으면 [selectedColorHexCode]와 같은 색을 찾음
+  /// 검은 테두리를 칠할 대표색 위치. 없으면 칠하지 않음
   final int? selectedIndex;
   final bool isGrayscale;
 
@@ -45,14 +45,6 @@ class VerificationPaletteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedColorIndex =
-        selectedIndex ??
-        (selectedColorHexCode == null
-            ? -1
-            : representativeColorHexCodes.indexWhere(
-                (hex) =>
-                    hex.toUpperCase() == selectedColorHexCode!.toUpperCase(),
-              ));
     final swatchCount = isAnalyzing
         ? _swatchCount
         : representativeColorHexCodes.length;
@@ -120,7 +112,7 @@ class VerificationPaletteCard extends StatelessWidget {
                     _RepresentativeColorSwatch(
                       key: ValueKey('verification-palette-swatch-$index'),
                       hexCode: representativeColorHexCodes[index],
-                      selected: index == selectedColorIndex,
+                      selected: index == selectedIndex,
                       grayscale: isGrayscale,
                     ),
                 ],

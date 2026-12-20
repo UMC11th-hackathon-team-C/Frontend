@@ -51,7 +51,7 @@ class ColorVerificationSuccessView extends StatelessWidget {
             card: VerificationPaletteCard(
               placeholderColorHex: result.colorHexCode,
               selectedColorHexCode: result.colorHexCode,
-              selectedIndex: _matchedIndexOf(result),
+              selectedIndex: result.matchedIndex,
               representativeColorHexCodes: result.representativeColorHexCodes,
               message: _matchedColorMessage(result),
             ),
@@ -82,19 +82,9 @@ class ColorVerificationSuccessView extends StatelessWidget {
   }
 }
 
-// 서버가 알려 준 위치를 쓰고, 없으면 같은 색 코드를 찾음 (데모·테스트 데이터)
-int? _matchedIndexOf(ColorVerificationResult result) {
-  final matchedIndex = result.matchedIndex;
-  if (matchedIndex != null) return matchedIndex;
-
-  final index = result.representativeColorHexCodes.indexWhere(
-    (hex) => hex.toUpperCase() == result.colorHexCode.toUpperCase(),
-  );
-  return index < 0 ? null : index;
-}
-
+// 서버가 알려 준 위치만 씀. 없거나 범위 밖(매퍼에서 null)이면 위치 문구 없이
 String _matchedColorMessage(ColorVerificationResult result) {
-  final index = _matchedIndexOf(result);
+  final index = result.matchedIndex;
   if (index == null) return '사진에서 오늘의 색을 찾았어요';
   return '${index + 1}번째 색이 오늘의 색과 일치해요';
 }
