@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui' show Size;
 
-import 'package:flutter/material.dart' show Color, Text;
+import 'package:flutter/material.dart'
+    show CircularProgressIndicator, Color, Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/app/app.dart';
@@ -13,8 +15,42 @@ import 'package:team_c_app/features/color_draw/data/repositories/today_mission_r
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import 'package:team_c_app/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:team_c_app/features/home/presentation/widgets/home_loading_skeleton.dart';
 
 void main() {
+  testWidgets('앱 진입 중 오늘 미션 확인에는 인디케이터 대신 홈 스켈레톤을 표시한다', (
+    WidgetTester tester,
+  ) async {
+    final missionRepository = _PendingTodayMissionRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(missionRepository),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pump();
+
+    expect(find.byType(HomeLoadingSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    missionRepository.complete(_missionFromDraw(null));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeLoadingSkeleton), findsNothing);
+    expect(find.text('레버 당기기'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('색 뽑기가 끝나면 오늘의 색 결과와 홈 이동 버튼을 보여준다', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -314,6 +350,7 @@ void main() {
     appRouter.go('/color-draw/today');
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
 
     expect(find.text('띠링!'), findsNothing);
     expect(find.text('레버 당기기'), findsNothing);
@@ -548,6 +585,16 @@ class _FakeTodayMissionRepository implements TodayMissionRepository {
 
   @override
   Future<TodayMissionEntity> fetchTodayMission() async => mission;
+}
+
+class _PendingTodayMissionRepository implements TodayMissionRepository {
+  final Completer<TodayMissionEntity> _completer =
+      Completer<TodayMissionEntity>();
+
+  @override
+  Future<TodayMissionEntity> fetchTodayMission() => _completer.future;
+
+  void complete(TodayMissionEntity mission) => _completer.complete(mission);
 }
 
 TodayMissionEntity _missionFromDraw(TodayColorDrawEntity? draw) =>
