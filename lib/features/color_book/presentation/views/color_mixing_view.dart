@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
+import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/features/color_book/domain/entities/color_detail.dart';
+import 'package:team_c_app/features/color_book/domain/repositories/color_book_repository.dart';
 import 'package:team_c_app/features/color_book/presentation/view_models/color_book_view_model.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing_animation.dart';
 import 'package:team_c_app/features/color_book/presentation/widgets/color_mixing/ingredient_color_card.dart';
@@ -22,6 +25,9 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
   // 칸 위치가 고정된 두 슬롯: 한 칸을 비워도 다른 칸의 색이 당겨지지 않는다
   final List<String?> _selected = [null, null];
 
+  // 미리보기부터 저장 여부 결정까지 진행 중이면 조합하기를 다시 실행하지 않는다
+  bool _isMixing = false;
+
   void _toggle(String hex) {
     setState(() {
       final i = _selected.indexOf(hex);
@@ -37,29 +43,85 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
   static Color _colorOf(String hex) =>
       Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));
 
-  // 탭 바 없이 전체 화면으로 조합 연출을 띄운다
-  void _startMixing() {
+  // 조합 연출 시작
+  void _startMixing() async {
+    if (_isMixing) return;
+    setState(() => _isMixing = true);
+
     final first = _colorOf(_selected[0]!);
     final second = _colorOf(_selected[1]!);
-    Navigator.of(context, rootNavigator: true).push(
+
+    final colors = ref.read(colorBookProvider).value!.colors;
+    int idOf(String hex) => colors.firstWhere((c) => c.hexCode == hex).colorId;
+
+    final firstId = idOf(_selected[0]!);
+    final secondId = idOf(_selected[1]!);
+
+    final ParentColor result;
+
+    try {
+      result = await ref
+          .read(colorBookRepositoryProvider)
+          .getMixPreview(firstId, secondId);
+    } on AppException catch (e) {
+      // 서버가 알려준 거절 이유(오늘 이미 조합함 등)를 그대로 보여준다
+      if (!mounted) return;
+      setState(() => _isMixing = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
+    if (!mounted) return;
+
+    // 저장 응답을 기다리는 사이 조합 화면을 떠나면 ref를 쓸 수 없으므로,
+    // 화면 수명과 무관한 컨테이너로 도감 캐시를 갱신한다
+    final container = ProviderScope.containerOf(context, listen: false);
+    var decided = false;
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (routeContext) => Scaffold(
           body: ColorMixingAnimation(
             firstColor: first,
             secondColor: second,
-            // shortcut: 결과 색은 서버(POST /api/colors/mix)가 정한다. API 연결 전까지 두 색의 중간색으로 대신함
-            resultColor: Color.lerp(first, second, .5)!,
-            resultName: '새로운 색',
-            // shortcut: 저장 여부를 서버에 보내지 않고 화면 이동만 함, API 연결 시 saveToCollection으로 전달
-            onSaveDecision: (save) {
+            resultColor: _colorOf(result.hexCode),
+            resultName: result.name,
+            onSaveDecision: (save) async {
+              decided = true;
               Navigator.of(routeContext).pop();
-              // 저장하면 도감으로, 저장하지 않으면 조합 화면에 남는다
-              if (save && mounted) context.goNamed('colorBook');
+              try {
+                await container
+                    .read(colorBookRepositoryProvider)
+                    .mixColors(
+                      firstColorId: firstId,
+                      secondColorId: secondId,
+                      saveToCollection: save,
+                    );
+              } on AppException catch (e) {
+                container.invalidate(colorBookProvider);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(e.message)));
+                return;
+              } finally {
+                if (mounted) setState(() => _isMixing = false);
+              }
+              //캐시 갱신
+              container.invalidate(colorBookProvider);
+              // 저장하면 도감으로, 저장하지 않으면 조합 화면에 남는다.
+              // 탭 전환으로 조합 화면이 가려져 있으면(mounted는 그대로 true)
+              // 보고 있던 탭을 빼앗지 않도록 이동하지 않는다
+              if (save &&
+                  mounted &&
+                  GoRouter.of(context).state.name == 'colorMixing') {
+                context.goNamed('colorBook');
+              }
             },
           ),
         ),
       ),
     );
+    // 저장 여부를 고르지 않고 뒤로가기로 닫은 경우
+    if (!decided && mounted) setState(() => _isMixing = false);
   }
 
   @override
@@ -127,8 +189,9 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
                   ),
                   // 불러오는 중이거나 실패하면 0회로 보여준다
                   _MixingFooter(
-                    canMix: !_selected.contains(null),
+                    canMix: !_selected.contains(null) && !_isMixing,
                     availableMixCount: colorBook.value?.availableMixCount ?? 0,
+                    canMixNow: colorBook.value?.canMixNow ?? false,
                     onMix: _startMixing,
                   ),
                 ],
@@ -145,6 +208,7 @@ class _MixingFooter extends StatelessWidget {
   const _MixingFooter({
     required this.canMix,
     required this.availableMixCount,
+    required this.canMixNow,
     required this.onMix,
   });
 
@@ -154,10 +218,13 @@ class _MixingFooter extends StatelessWidget {
   final bool canMix;
   final int availableMixCount;
 
+  /// 기회가 남았고 오늘 아직 조합하지 않았는지
+  final bool canMixNow;
+
   @override
   Widget build(BuildContext context) {
-    // 조합 기회가 없으면 서버가 거절하므로(COLOR401) 두 칸이 차도 끈다
-    final disabled = !canMix || availableMixCount == 0;
+    // 기회가 없거나 오늘 이미 조합했으면 서버가 거절하므로(COLOR401) 두 칸이 차도 끈다
+    final disabled = !canMix || !canMixNow;
 
     return Column(
       children: [

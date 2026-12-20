@@ -37,6 +37,11 @@ class TokenRefresher {
       if (accessToken is! String || newRefreshToken is! String) {
         throw const TokenRefreshRejected();
       }
+      // 응답을 기다리는 사이 로그아웃·다른 계정 로그인이 있었으면 저장하지 않음
+      // (이전 세션의 토큰이 새 계정의 토큰을 덮어쓰지 않게 함)
+      if (await _tokenStorage.readRefreshToken() != refreshToken) {
+        throw const TokenRefreshRejected();
+      }
       // 재발급하면 이전 리프레시 토큰은 못 쓰게 되므로 둘 다 교체
       await _tokenStorage.save(
         accessToken: accessToken,

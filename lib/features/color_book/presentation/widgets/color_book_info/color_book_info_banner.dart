@@ -10,25 +10,35 @@ class ColorBookInfoBanner extends StatelessWidget {
   const ColorBookInfoBanner({
     super.key,
     required this.ownedColorCount,
+    required this.remainingToNextMix,
+    required this.canMixNow,
+    this.hasMixChance = false,
     this.reservationColor,
   });
 
   static const int colorsPerCombination = 7;
 
-  static int progressOf(int ownedColorCount) {
-    final remainder = ownedColorCount % colorsPerCombination;
-    if (remainder == 0 && ownedColorCount > 0) return colorsPerCombination;
-    return remainder;
-  }
-
   final int ownedColorCount;
+
+  /// 다음 조합 기회까지 남은 색 수. 서버가 준 값을 그대로 씀
+  final int remainingToNextMix;
+
+  /// 지금 조합할 수 있는지 (기회가 남았고 오늘 아직 안 함). true면 조합 버튼을 보여준다
+  final bool canMixNow;
+
+  /// 조합 기회가 남아 있는지. canMixNow가 false인데 이게 true면 색이 아니라 하루 제한 때문이다
+  final bool hasMixChance;
   final String? reservationColor;
 
   @override
   Widget build(BuildContext context) {
     final color = reservationColor;
-    final progress = progressOf(ownedColorCount);
-    final remaining = colorsPerCombination - progress;
+    final remaining = remainingToNextMix;
+    // 서버 값이 범위를 벗어나도 진행 바가 깨지지 않게 0~7로 자름
+    final progress = (colorsPerCombination - remaining).clamp(
+      0,
+      colorsPerCombination,
+    );
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -108,9 +118,9 @@ class ColorBookInfoBanner extends StatelessWidget {
               ),
             ],
           ),
-          remaining == 0
+          canMixNow
               ? CommonButton(
-                  text: '✦ 색 조합하기',
+                  text: '✦  색 조합하기',
                   onPressed: () => context.pushNamed('colorMixing'),
                   height: 48,
                   width: double.infinity,
@@ -123,7 +133,7 @@ class ColorBookInfoBanner extends StatelessWidget {
                     borderRadius: AppRadius.button,
                   ),
                   child: Text(
-                    '조합까지 색 $remaining개 남았어요',
+                    hasMixChance ? '오늘은 이미 조합했어요' : '조합까지 색 $remaining개 남았어요',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodyM.copyWith(
                       color: AppColors.textTertiary,

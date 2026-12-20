@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:team_c_app/core/error/app_exception.dart';
-import 'package:team_c_app/features/color_draw/presentation/view_models/today_mission_view_model.dart';
-import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
+import 'package:team_c_app/core/utils/account_scoped_data.dart';
 
 import '../../data/repositories/auth_repository_impl.dart';
 import '../states/login_state.dart';
@@ -32,7 +31,7 @@ class LoginViewModel extends Notifier<LoginState> {
       await ref
           .read(authRepositoryProvider)
           .login(loginId: loginId, password: password);
-      _invalidateAccountScopedData();
+      invalidateAccountScopedData(ref);
       state = state.copyWith(isLoading: false, isLoggedIn: true);
     } on AppException catch (e) {
       _log('login', e);
@@ -51,7 +50,7 @@ class LoginViewModel extends Notifier<LoginState> {
         state = state.copyWith(isKakaoLoading: false);
         return;
       }
-      _invalidateAccountScopedData();
+      invalidateAccountScopedData(ref);
       state = state.copyWith(
         isKakaoLoading: false,
         needsNickname: token.needsNickname,
@@ -64,11 +63,6 @@ class LoginViewModel extends Notifier<LoginState> {
         kakaoErrorMessage: _kakaoMessage(e),
       );
     }
-  }
-
-  void _invalidateAccountScopedData() {
-    ref.invalidate(homeViewModelProvider);
-    ref.invalidate(todayMissionViewModelProvider);
   }
 
   // 형식이 틀린 입력(COMMON400)도 사용자에게는 틀린 계정이라 같은 문구

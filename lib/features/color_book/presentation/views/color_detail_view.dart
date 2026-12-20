@@ -24,7 +24,7 @@ class ColorDetailView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(colorDetailProvider);
+    final detail = ref.watch(colorDetailProvider(userColorId));
 
     return Scaffold(
       appBar: const CommonAppBar(title: '색 상세'),
