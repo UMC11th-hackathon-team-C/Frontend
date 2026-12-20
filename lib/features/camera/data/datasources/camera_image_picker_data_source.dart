@@ -8,8 +8,8 @@ class CameraImagePickerDataSource {
   final ImagePicker _imagePicker;
 
   // 서버 제한(5MB, JPEG·PNG)에 맞추려고 크기를 줄이고 JPEG로 받음
-  static const _maxSide = 2048.0;
-  static const _imageQuality = 85;
+  static const _maxSide = 1280.0;
+  static const _imageQuality = 80;
 
   /// 기기의 카메라를 열어 사진을 촬영합니다.
   /// 사용자가 촬영을 취소하면 null을 반환합니다.

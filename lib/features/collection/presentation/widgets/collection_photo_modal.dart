@@ -135,6 +135,7 @@ class _CollectionPhotoModalState extends State<CollectionPhotoModal> {
           onPageChanged: (page) => setState(() => _page = page),
           itemBuilder: (_, i) => Image.network(
             _imageUrls[i],
+            cacheWidth: 810,
             fit: BoxFit.cover,
             // URL을 받은 뒤 이미지 자체를 받는 동안에도 스피너를 유지
             loadingBuilder: (_, child, progress) =>
