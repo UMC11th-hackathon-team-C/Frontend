@@ -24,11 +24,22 @@
 
 ## 👥 팀원 소개
 
-| 이름 | 역할      | 담당 기능                     |
-| ---- | --------- | ----------------------------- |
-| 차밍 | Front-End | 컬렉션, 컬러 도감             |
-| 리야 | Front-End | 홈, 카메라                    |
-| 구민 | Front-End | 로그인, 토큰 관리, 마이페이지 |
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/chaemin58"><img src="https://github.com/.png" width="100"><br><b>차밍</b></a><br>
+      Front-End<br>컬렉션, 컬러 도감
+    </td>
+    <td align="center">
+      <a href="https://github.com/choiyunseok0"><img src="https://github.com/.png" width="100"><br><b>리야</b></a><br>
+      Front-End<br>홈, 카메라
+    </td>
+    <td align="center">
+      <a href="https://github.com/rkdalsrna"><img src="https://github.com/.png" width="100"><br><b>구민</b></a><br>
+      Front-End<br>로그인, 토큰 관리, 마이페이지
+    </td>
+  </tr>
+</table>
 
 ## 🚀 시작하기
 
@@ -140,20 +151,19 @@ API 응답   → DTO → Entity (Mapper 또는 DTO의 toEntity) → State → Vi
 
 Repository는 `domain/repositories/`에 인터페이스, `data/repositories/`에 구현체(`~RepositoryImpl`)를 둡니다. 기능마다 실제 구현은 조금씩 다릅니다.
 
-| 기능 | 실제 흐름 | 기본 흐름과 다른 점 |
-| --- | --- | --- |
-| auth | ViewModel → Repository → DataSource → DTO → Mapper → Entity | 없음. 카카오 SDK도 DataSource로 감쌈 |
-| mypage | ViewModel → Repository → DataSource → DTO → Entity | DTO → Entity 변환을 Repository에서 함 |
-| home | ViewModel → Repository → DataSource → 다른 기능의 Repository·DataSource | 자체 API 없이 DataSource가 auth의 DataSource(닉네임), color_draw·collection의 Repository(오늘 미션, 달력)를 모아 씀 |
-| camera | View → Repository → DataSource → DTO → Mapper → Entity | ViewModel 없이 View가 Repository를 호출함 |
-| color_draw | ViewModel → Repository → API(Dio) → DTO → Entity | 미션 조회는 DataSource 없이 Repository가 API를 호출함. 하루 1회 뽑기 기록은 View가 로컬 저장소(SharedPreferences) Repository로 직접 처리함 |
-| collection | ViewModel → Repository → API(Dio) → Entity | 인터페이스·DataSource·DTO 없이 Repository가 API를 호출하고 `Entity.fromJson`으로 변환함. 사진 삭제는 View가 Repository를 호출함 |
-| color_book | ViewModel → Repository → API(Dio) → Entity | collection과 같음. Repository 파일이 `domain/repositories/`에 있음 |
+| 기능       | 실제 흐름                                                               | 기본 흐름과 다른 점                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| auth       | ViewModel → Repository → DataSource → DTO → Mapper → Entity             | 없음. 카카오 SDK도 DataSource로 감쌈                                                                                                       |
+| mypage     | ViewModel → Repository → DataSource → DTO → Entity                      | DTO → Entity 변환을 Repository에서 함                                                                                                      |
+| home       | ViewModel → Repository → DataSource → 다른 기능의 Repository·DataSource | 자체 API 없이 DataSource가 auth의 DataSource(닉네임), color_draw·collection의 Repository(오늘 미션, 달력)를 모아 씀                        |
+| camera     | View → Repository → DataSource → DTO → Mapper → Entity                  | ViewModel 없이 View가 Repository를 호출함                                                                                                  |
+| color_draw | ViewModel → Repository → API(Dio) → DTO → Entity                        | 미션 조회는 DataSource 없이 Repository가 API를 호출함. 하루 1회 뽑기 기록은 View가 로컬 저장소(SharedPreferences) Repository로 직접 처리함 |
+| collection | ViewModel → Repository → API(Dio) → Entity                              | 인터페이스·DataSource·DTO 없이 Repository가 API를 호출하고 `Entity.fromJson`으로 변환함. 사진 삭제는 View가 Repository를 호출함            |
+| color_book | ViewModel → Repository → API(Dio) → Entity                              | collection과 같음. Repository 파일이 `domain/repositories/`에 있음                                                                         |
 
 <!-- TODO: camera·collection·color_book·color_draw를 기본 흐름에 맞출지 팀에서 결정 -->
 
 <!-- TODO: home·camera는 다른 기능의 ViewModel·Repository를 직접 import함 (인증 성공 후 홈·컬렉션·도감 갱신 등) -->
-
 
 레이어 규칙과 디자인 값 사용 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md#4-코딩-컨벤션), 레이어별 책임과 코드 예시는 [docs/architecture.md](docs/architecture.md)를 참고하세요.
 
@@ -215,19 +225,19 @@ final appRouter = GoRouter(
 
 ## 📱 화면 목록
 
-| 화면 이름              | View                  | 담당자                |
-| ---------------------- | --------------------- | --------------------- |
-| 스플래시               | SplashView            | 구민                  |
-| 로그인                 | LoginView             | 구민                  |
-| 회원가입 / 닉네임 설정 | SignUpView            | 구민                  |
-| 마이페이지             | MypageView            | 구민                  |
-| 오늘의 색 뽑기         | TodayColorDrawView    | 리야                  |
-| 홈                     | HomeView              | 리야                  |
-| 카메라 인증            | ColorVerificationView | 리야                  |
-| 컬렉션                 | CollectionView        | 차밍                  |
-| 컬러 도감              | ColorBookView         | 차밍                  |
-| 색 상세                | ColorDetailView       | 차밍                  |
-| 색 조합                | ColorMixingView       | 차밍                  |
+| 화면 이름              | View                  | 담당자 |
+| ---------------------- | --------------------- | ------ |
+| 스플래시               | SplashView            | 구민   |
+| 로그인                 | LoginView             | 구민   |
+| 회원가입 / 닉네임 설정 | SignUpView            | 구민   |
+| 마이페이지             | MypageView            | 구민   |
+| 오늘의 색 뽑기         | TodayColorDrawView    | 리야   |
+| 홈                     | HomeView              | 리야   |
+| 카메라 인증            | ColorVerificationView | 리야   |
+| 컬렉션                 | CollectionView        | 차밍   |
+| 컬러 도감              | ColorBookView         | 차밍   |
+| 색 상세                | ColorDetailView       | 차밍   |
+| 색 조합                | ColorMixingView       | 차밍   |
 
 ## 🔄 화면 플로우
 
