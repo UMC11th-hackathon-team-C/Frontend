@@ -38,8 +38,6 @@
 - Android Studio 또는 VS Code
 - Android 에뮬레이터 / iOS 시뮬레이터 또는 실제 기기
 
-<!-- TODO: 팀이 맞춰 쓰는 정확한 Flutter 버전 명시 (.fvmrc 등 버전 고정 파일은 현재 없음) -->
-
 ### 2. 환경 설정 파일 (`.env`)
 
 프로젝트 루트의 `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
