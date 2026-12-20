@@ -114,6 +114,7 @@ void main() {
     if (tomorrow.month == today.month) {
       await tester.tap(find.text('${tomorrow.day}'));
       await tester.pumpAndSettle();
+      expect(find.text('내일'), findsNothing);
       expect(find.text('민트'), findsWidgets);
       expect(find.text('내일의 색 예약'), findsWidgets);
       expect(

@@ -128,10 +128,6 @@ class MonthlyColorCalendar extends StatelessWidget {
                 };
                 if (markType == null) return null;
 
-                final isTomorrow = _sameDate(
-                  date,
-                  DateTime(today.year, today.month, today.day + 1),
-                );
                 return Stack(
                   children: [
                     Positioned(
@@ -160,19 +156,6 @@ class MonthlyColorCalendar extends StatelessWidget {
                           Icons.auto_awesome,
                           size: 10,
                           color: AppColors.gray700,
-                        ),
-                      ),
-                    if (day.status == HomeDayStatus.reserved && isTomorrow)
-                      Positioned(
-                        left: 24,
-                        top: 7,
-                        child: Text(
-                          '내일',
-                          style: AppTextStyles.captionS.copyWith(
-                            fontSize: 8,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF5FCFA6),
-                          ),
                         ),
                       ),
                   ],
