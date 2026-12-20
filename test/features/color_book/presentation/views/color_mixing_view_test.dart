@@ -325,6 +325,7 @@ class _FakeColorBookRepository implements ColorBookRepository {
     );
     return ColorCollection(
       collectedCount: book.collectedCount,
+      remainingToNextMix: book.remainingToNextMix,
       availableMixCount: availableMixCount ?? book.availableMixCount,
       canMixToday: canMixToday ?? book.canMixToday,
       colors: book.colors,

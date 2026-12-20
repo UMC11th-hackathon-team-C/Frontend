@@ -63,11 +63,12 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
       result = await ref
           .read(colorBookRepositoryProvider)
           .getMixPreview(firstId, secondId);
-    } catch (e) {
+    } on AppException catch (e) {
+      // 서버가 알려준 거절 이유(오늘 이미 조합함 등)를 그대로 보여준다
       if (!mounted) return;
       setState(() => _isMixing = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('조합 결과를 불러오지 못했어요.')));
+          .showSnackBar(SnackBar(content: Text(e.message)));
       return;
     }
     if (!mounted) return;
@@ -130,18 +131,18 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
         fit: StackFit.expand,
         children: [
           Positioned(
+            top: -80,
+            right: -90,
             child: GradationGlow(
               color: AppColors.gradationPink,
               width: 260,
               height: 260,
             ),
-            top: -80,
-            right: -90,
           ),
           Positioned(
-            child: GradationGlow(color: AppColors.gradationBlue),
             bottom: 164,
             left: -120,
+            child: GradationGlow(color: AppColors.gradationBlue),
           ),
           SafeArea(
             child: Padding(
