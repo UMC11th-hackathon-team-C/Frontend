@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/common_app_bar.dart';
+import '../../../../core/widgets/common_error_view.dart';
 import '../../../../core/widgets/common_refresh.dart';
 import '../widgets/monthly_color_calendar.dart';
 import '../widgets/today_color_card.dart';
@@ -32,24 +33,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
       backgroundColor: AppColors.bgScreen,
       body: homeAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '오늘의 색 정보를 불러오지 못했어요.',
-                style: AppTextStyles.bodyM.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                onPressed: () => ref.invalidate(homeViewModelProvider),
-                icon: const Icon(Icons.refresh),
-                label: const Text('다시 시도'),
-              ),
-            ],
-          ),
+        error: (error, stackTrace) => CommonErrorView.fromError(
+          error,
+          onRetry: () => ref.invalidate(homeViewModelProvider),
         ),
         data: (state) {
           final home = state.home;
