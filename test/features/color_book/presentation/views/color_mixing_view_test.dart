@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_c_app/app/router/app_router.dart';
+import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
+import 'package:team_c_app/features/color_book/data/color_collection_mock.dart';
+import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
+import 'package:team_c_app/features/color_book/domain/entities/color_detail.dart';
+import 'package:team_c_app/features/color_book/domain/repositories/color_book_repository.dart';
 import 'package:team_c_app/features/color_book/presentation/routes/color_book_routes.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_book_view.dart';
 import 'package:team_c_app/features/color_book/presentation/views/color_mixing_view.dart';
@@ -48,13 +54,33 @@ void main() {
       )
       .visible;
 
+  late _FakeColorBookRepository repository;
+  setUp(() => repository = _FakeColorBookRepository());
+
   Future<void> pumpView(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: ColorMixingView())),
+      ProviderScope(
+        overrides: [colorBookRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: ColorMixingView()),
+      ),
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// 두 색을 골라 조합하기를 누르고, 연출이 끝나 저장 시트가 뜰 때까지 기다린다
+  Future<void> mixUntilSaveSheet(WidgetTester tester) async {
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+    await tester.tap(find.text('조합하기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500)); // 화면 전환
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
     await tester.pumpAndSettle();
   }
 
@@ -98,25 +124,76 @@ void main() {
     expect(buttonDisabled(tester), isFalse);
   });
 
-  testWidgets('조합하기를 누르면 연출이 뜨고, 저장 여부를 고르면 조합 화면으로 돌아온다', (tester) async {
+  testWidgets('조합하기를 누르면 고른 두 색의 colorId로 미리보기를 묻고, 그 결과로 연출한다', (tester) async {
+    await pumpView(tester);
+    await mixUntilSaveSheet(tester);
+
+    // 목데이터 앞 두 칸: 빨강(colorId 1), 주황(colorId 2)
+    expect(repository.previewCalls, [(1, 2)]);
+    expect(
+      tester.widget<ColorMixingAnimation>(find.byType(ColorMixingAnimation))
+          .resultName,
+      _previewResult.name,
+    );
+  });
+
+  testWidgets('저장하지 않을래요를 고르면 저장 안 함으로 조합 API를 부르고 조합 화면에 남는다', (tester) async {
+    await pumpView(tester);
+    await mixUntilSaveSheet(tester);
+    await tester.tap(find.text('저장하지 않을래요'));
+    await tester.pumpAndSettle();
+
+    expect(repository.mixCalls, [(1, 2, false)]);
+    expect(find.byType(ColorMixingAnimation), findsNothing);
+    expect(find.byType(ColorMixingView), findsOneWidget);
+  });
+
+  testWidgets('조합 기회가 0이면 두 칸이 차도 버튼이 꺼져 있다', (tester) async {
+    repository.availableMixCount = 0;
     await pumpView(tester);
     await tester.tap(grid.at(0));
     await tester.tap(grid.at(1));
     await tester.pump();
 
-    await tester.tap(find.text('조합하기'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500)); // 화면 전환
-    expect(find.byType(ColorMixingAnimation), findsOneWidget);
+    expect(buttonDisabled(tester), isTrue);
+  });
 
-    await tester.pump(const Duration(seconds: 8));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('저장하지 않을래요'));
+  testWidgets('기회가 남아도 오늘 이미 조합했으면 버튼이 꺼져 있다', (tester) async {
+    repository
+      ..availableMixCount = 1
+      ..canMixToday = false;
+    await pumpView(tester);
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+
+    expect(buttonDisabled(tester), isTrue);
+  });
+
+  testWidgets('미리보기가 실패하면 연출 없이 안내 스낵바를 보여준다', (tester) async {
+    repository.previewError = const ServerException(message: '조합할 수 없는 색이에요.');
+    await pumpView(tester);
+    await tester.tap(grid.at(0));
+    await tester.tap(grid.at(1));
+    await tester.pump();
+    await tester.tap(find.text('조합하기'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ColorMixingAnimation), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('저장이 실패하면 서버 메시지를 보여주고 조합 화면에 남는다', (tester) async {
+    repository.mixError = const ServerException(
+      message: '오늘은 이미 조합했어요.',
+      code: 'COLOR401',
+    );
+    await pumpView(tester);
+    await mixUntilSaveSheet(tester);
+    await tester.tap(find.text('저장하지 않을래요'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('오늘은 이미 조합했어요.'), findsOneWidget);
     expect(find.byType(ColorMixingView), findsOneWidget);
   });
 
@@ -125,29 +202,76 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final router = GoRouter(
+      // 색 상세 라우트가 rootNavigatorKey를 부모로 써서 같은 키가 있어야 함
+      navigatorKey: rootNavigatorKey,
       initialLocation: '/color-book/mixing',
       routes: colorBookRoutes,
     );
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      ProviderScope(
+        overrides: [colorBookRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp.router(routerConfig: router),
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(grid.at(0));
-    await tester.tap(grid.at(1));
-    await tester.pump();
-    await tester.tap(find.text('조합하기'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(seconds: 8));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 1500)); // 결과 보여주는 시간
-    await tester.pumpAndSettle();
+    await mixUntilSaveSheet(tester);
     await tester.tap(find.text('도감에 저장하기'));
     await tester.pumpAndSettle();
 
+    expect(repository.mixCalls, [(1, 2, true)]);
     expect(find.byType(ColorMixingAnimation), findsNothing);
     expect(find.byType(ColorMixingView), findsNothing);
     expect(find.byType(ColorBookView), findsOneWidget);
   });
+}
+
+const _previewResult = ParentColor(colorId: 7, name: '남색', hexCode: '#B8A1E3');
+
+/// 서버 대신 목데이터를 돌려주고, 어떤 값으로 불렸는지 기록하는 가짜 레포지토리
+class _FakeColorBookRepository implements ColorBookRepository {
+  final previewCalls = <(int, int)>[];
+  final mixCalls = <(int, int, bool)>[];
+  AppException? previewError;
+  AppException? mixError;
+
+  /// 정하면 목데이터의 조합 기회 수 대신 이 값을 돌려준다
+  int? availableMixCount;
+
+  /// 정하면 목데이터의 오늘 조합 가능 여부 대신 이 값을 돌려준다
+  bool? canMixToday;
+
+  @override
+  Future<ColorCollection> getColorBook() async {
+    final book = ColorCollection.fromJson(
+      colorCollectionMock['result'] as Map<String, dynamic>,
+    );
+    return ColorCollection(
+      collectedCount: book.collectedCount,
+      availableMixCount: availableMixCount ?? book.availableMixCount,
+      canMixToday: canMixToday ?? book.canMixToday,
+      colors: book.colors,
+    );
+  }
+
+  @override
+  Future<ParentColor> getMixPreview(int firstColorId, int secondColorId) async {
+    previewCalls.add((firstColorId, secondColorId));
+    if (previewError case final error?) throw error;
+    return _previewResult;
+  }
+
+  @override
+  Future<void> mixColors({
+    required int firstColorId,
+    required int secondColorId,
+    required bool saveToCollection,
+  }) async {
+    mixCalls.add((firstColorId, secondColorId, saveToCollection));
+    if (mixError case final error?) throw error;
+  }
+
+  @override
+  Future<ColorDetail> getColorDetail(int userColorId) =>
+      throw UnimplementedError();
 }
