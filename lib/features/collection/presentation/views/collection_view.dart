@@ -78,11 +78,12 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     // 다시 받는 중에는 이전 달력을 그대로 보여 줌
     final calendar = calendarAsync.value;
     // 첫 인증 전이면 달력 대신 빈 화면. 인증 횟수를 모르면(불러오는 중·실패) 달력을 보여 줌
+    final summary = ref.watch(mypageSummaryProvider);
     final isFirstTime =
-        ref.watch(mypageSummaryProvider).value?.verifiedDayCount == 0;
+        !summary.hasError && summary.value?.verifiedDayCount == 0;
 
     // 마지막으로 받은 결과가 실패면 오류 화면 (새로고침 실패 포함)
-    if (!isFirstTime && calendarAsync.hasError && !calendarAsync.isLoading) {
+    if (calendarAsync.hasError && !calendarAsync.isLoading) {
       return CommonErrorView.fromError(
         calendarAsync.error,
         onRetry: () => ref.invalidate(collectionCalendarProvider(_month)),

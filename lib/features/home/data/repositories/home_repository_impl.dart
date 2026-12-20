@@ -1,3 +1,5 @@
+import 'package:team_c_app/core/network/api_error.dart';
+
 import '../../domain/entities/home_day_entity.dart';
 import '../../domain/entities/home_entity.dart';
 import '../../domain/repositories/home_repository.dart';
@@ -31,17 +33,27 @@ class HomeRepositoryImpl implements HomeRepository {
           weekStart.month != todayDate.month)
         DateTime(weekStart.year, weekStart.month),
     ];
+    // 하나만 실패하면 나머지로 홈을 그리고, 전부 실패하면 오류 화면을 띄움
+    final errors = <Object>[];
+    Object? failed(Object error) {
+      errors.add(error);
+      return null;
+    }
+
     final results = await Future.wait<Object?>([
       _remoteDataSource
           .fetchNickname()
           .then<Object?>((value) => value)
-          .catchError((_) => null),
+          .catchError(failed),
       _remoteDataSource
           .fetchTodayMission()
           .then<Object?>((value) => value)
-          .catchError((_) => null),
-      _fetchCalendars(months),
+          .catchError(failed),
+      _fetchCalendars(
+        months,
+      ).then<Object?>((value) => value).catchError(failed),
     ]);
+    if (errors.length == results.length) throw toAppException(errors.first);
     final nickname = results[0] as String?;
     final mission = results[1] as TodayMissionEntity?;
     final calendars = results[2] as List<CollectionCalendar>?;
@@ -124,15 +136,8 @@ class HomeRepositoryImpl implements HomeRepository {
     );
   }
 
-  Future<List<CollectionCalendar>?> _fetchCalendars(
-    List<DateTime> months,
-  ) async {
-    try {
-      return await Future.wait(months.map(_remoteDataSource.fetchCalendar));
-    } catch (_) {
-      return null;
-    }
-  }
+  Future<List<CollectionCalendar>?> _fetchCalendars(List<DateTime> months) =>
+      Future.wait(months.map(_remoteDataSource.fetchCalendar));
 
   HomeDayEntity _toMissionDay(TodayMissionEntity mission) {
     return HomeDayEntity(
