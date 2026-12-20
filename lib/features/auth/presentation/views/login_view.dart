@@ -5,7 +5,7 @@ import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
 import 'package:team_c_app/core/widgets/common_logo.dart';
-import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import 'package:team_c_app/features/color_draw/presentation/routes/color_draw_entry.dart';
 
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_character.dart';
@@ -76,18 +76,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
   // 오늘 색을 아직 안 뽑았으면 색 뽑기로, 뽑았으면 홈으로
   Future<void> _goAfterLogin() async {
-    var destination = '/color-draw/today';
-    try {
-      final todayDraw = await ref
-          .read(todayColorDrawRepositoryProvider)
-          .fetchTodayDraw();
-      if (todayDraw != null) destination = '/home';
-    } catch (_) {
-      // 조회 실패 시 색 뽑기 화면에서 다시 확인할 수 있게 함
-    }
-
+    final location = await resolveEntryLocation(ref);
     if (!mounted) return;
-    context.go(destination);
+    context.go(location);
   }
 
   void _onKakaoLogin() {
