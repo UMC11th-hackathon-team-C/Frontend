@@ -19,6 +19,7 @@ class CalendarDateGrid extends StatelessWidget {
     this.dateFontSize = 13,
     this.dateFontWeight = FontWeight.w400,
     this.dateLineHeight = 1.4,
+    this.dateNumberBoxSize,
     this.cellRadius = 12,
     this.sundayColor = const Color(0xFFFF7777),
     this.saturdayColor = const Color(0xFF5B7CF6),
@@ -46,6 +47,10 @@ class CalendarDateGrid extends StatelessWidget {
   final double dateFontSize;
   final FontWeight dateFontWeight;
   final double dateLineHeight;
+
+  /// Optional Figma sizing for compact date labels. Larger calendar typography
+  /// can leave this unset so two-digit dates keep their natural line height.
+  final double? dateNumberBoxSize;
   final double cellRadius;
   final Color sundayColor;
   final Color saturdayColor;
@@ -125,6 +130,7 @@ class CalendarDateGrid extends StatelessWidget {
                 dateFontSize: dateFontSize,
                 dateFontWeight: dateFontWeight,
                 dateLineHeight: dateLineHeight,
+                dateNumberBoxSize: dateNumberBoxSize,
                 dateTextColor: dateTextColor,
                 inMonthCellColor: inMonthCellColor,
                 outsideMonthCellColor: outsideMonthCellColor,
@@ -155,6 +161,7 @@ class _CalendarDayCell extends StatelessWidget {
     required this.dateFontSize,
     required this.dateFontWeight,
     required this.dateLineHeight,
+    required this.dateNumberBoxSize,
     required this.dateTextColor,
     required this.inMonthCellColor,
     required this.outsideMonthCellColor,
@@ -170,6 +177,7 @@ class _CalendarDayCell extends StatelessWidget {
   final double dateFontSize;
   final FontWeight dateFontWeight;
   final double dateLineHeight;
+  final double? dateNumberBoxSize;
   final Color? dateTextColor;
   final Color? inMonthCellColor;
   final Color? outsideMonthCellColor;
@@ -207,21 +215,19 @@ class _CalendarDayCell extends StatelessWidget {
                 left: 5.385,
                 top: 5.385,
                 child: SizedBox(
-                  width: 12.564,
-                  height: 12.564,
-                  child: Center(
-                    child: Text(
-                      '${date.day}',
-                      style: AppTextStyles.bodyS.copyWith(
-                        color:
-                            dateTextColor ??
-                            (isInMonth
-                                ? AppColors.textPrimary
-                                : AppColors.textBody),
-                        fontSize: dateFontSize,
-                        fontWeight: dateFontWeight,
-                        height: dateLineHeight,
-                      ),
+                  width: dateNumberBoxSize,
+                  height: dateNumberBoxSize,
+                  child: Text(
+                    '${date.day}',
+                    style: AppTextStyles.bodyS.copyWith(
+                      color:
+                          dateTextColor ??
+                          (isInMonth
+                              ? AppColors.textPrimary
+                              : AppColors.textBody),
+                      fontSize: dateFontSize,
+                      fontWeight: dateFontWeight,
+                      height: dateLineHeight,
                     ),
                   ),
                 ),

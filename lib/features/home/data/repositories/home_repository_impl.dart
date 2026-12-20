@@ -7,14 +7,19 @@ import '../datasources/home_remote_data_source.dart';
 
 /// 홈에 필요한 API 응답을 결합한다. API 실패 시 예시 데이터를 반환하지 않는다.
 class HomeRepositoryImpl implements HomeRepository {
-  const HomeRepositoryImpl(this._remoteDataSource);
+  const HomeRepositoryImpl(this._remoteDataSource, {this.now});
 
   final HomeRemoteDataSource _remoteDataSource;
+  final DateTime Function()? now;
 
   @override
   Future<HomeEntity> fetchHome() async {
-    final now = DateTime.now();
-    final todayDate = DateTime(now.year, now.month, now.day);
+    final currentTime = now?.call() ?? DateTime.now();
+    final todayDate = DateTime(
+      currentTime.year,
+      currentTime.month,
+      currentTime.day,
+    );
     final weekStart = DateTime(
       todayDate.year,
       todayDate.month,
@@ -31,11 +36,14 @@ class HomeRepositoryImpl implements HomeRepository {
           .fetchNickname()
           .then<Object?>((value) => value)
           .catchError((_) => null),
-      _remoteDataSource.fetchTodayMission().then<Object?>((value) => value),
+      _remoteDataSource
+          .fetchTodayMission()
+          .then<Object?>((value) => value)
+          .catchError((_) => null),
       _fetchCalendars(months),
     ]);
     final nickname = results[0] as String?;
-    final mission = results[1] as TodayMissionEntity;
+    final mission = results[1] as TodayMissionEntity?;
     final calendars = results[2] as List<CollectionCalendar>?;
     final apiRecords = calendars == null
         ? const <HomeDayEntity>[]
@@ -50,8 +58,16 @@ class HomeRepositoryImpl implements HomeRepository {
               day.date.month == todayDate.month,
         )
         .toList();
-    final today = _toMissionDay(mission);
-    final tomorrowColorData = mission.tomorrowColor;
+    final today = mission == null
+        ? apiMonthRecords.firstWhere(
+            (record) => _isSameDate(record.date, todayDate),
+            orElse: () => HomeDayEntity(
+              date: todayDate,
+              status: HomeDayStatus.unverified,
+            ),
+          )
+        : _toMissionDay(mission);
+    final tomorrowColorData = mission?.tomorrowColor;
     final tomorrowColor = tomorrowColorData == null
         ? null
         : HomeColorEntity(
@@ -103,6 +119,7 @@ class HomeRepositoryImpl implements HomeRepository {
           ? null
           : _weeklyProgressPercent(apiRecords, weekStart, todayDate),
       calendarLoadFailed: calendars == null,
+      missionLoadFailed: mission == null,
       monthRecords: records,
     );
   }

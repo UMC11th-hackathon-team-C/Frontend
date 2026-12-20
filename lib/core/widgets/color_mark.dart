@@ -43,7 +43,7 @@ class ColorMark extends StatelessWidget {
     return ShaderMask(
       blendMode: BlendMode.srcIn,
       shaderCallback: (bounds) => LinearGradient(
-        colors: brushColorsFromHex(colorHex),
+        colors: _colorsForHex(colorHex),
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
       ).createShader(bounds),
@@ -58,7 +58,7 @@ class ColorMark extends StatelessWidget {
   Widget _reserved() {
     final reservedColor = colorHex == null
         ? AppColors.mint
-        : brushColorsFromHex(colorHex!).last;
+        : _colorsForHex(colorHex!).last;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -69,5 +69,15 @@ class ColorMark extends StatelessWidget {
         _asset('assets/icons/color-mark-dot.svg', tint: reservedColor),
       ],
     );
+  }
+
+  List<Color> _colorsForHex(String hex) {
+    final normalized = hex.trim().replaceFirst('#', '');
+    if (normalized.length != 6 || int.tryParse(normalized, radix: 16) == null) {
+      return brushColorsFromHex(hex);
+    }
+    final known = brushStartByEnd['#${normalized.toUpperCase()}'];
+    final end = Color(0xFF000000 | int.parse(normalized, radix: 16));
+    return [known ?? Color.lerp(end, Colors.white, 0.38)!, end];
   }
 }

@@ -76,6 +76,7 @@ void main() {
                 drawDate: DateTime(today.year, today.month, today.day),
                 colorName: '빨강',
                 colorHexCode: '#FFA8A0',
+                missionId: 101,
               ),
             ),
           ),
@@ -91,6 +92,38 @@ void main() {
 
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
     expect(find.text('레버 당기기'), findsNothing);
+  });
+
+  testWidgets('다른 계정의 오늘 추첨 기록이면 색 뽑기 화면을 보여준다', (WidgetTester tester) async {
+    final today = DateTime.now();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(
+              existingDraw: TodayColorDrawEntity(
+                drawDate: DateTime(today.year, today.month, today.day),
+                colorName: '빨강',
+                colorHexCode: '#FFA8A0',
+                missionId: 999,
+              ),
+            ),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(find.text('레버 당기기'), findsOneWidget);
+    expect(find.textContaining('유니님, 내일은'), findsNothing);
   });
 
   testWidgets('회전 중 모션 축소가 켜져도 색 결과까지 표시한다', (WidgetTester tester) async {

@@ -166,24 +166,34 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
   bool _isToday(DateTime date) => _isSameDate(date, DateTime.now());
 
   Future<void> _loadTodayMission() async {
-    TodayColorDrawEntity? previouslyViewed;
     try {
-      previouslyViewed = await _localDrawRepository.fetchTodayDraw();
-    } catch (_) {
-      // 로컬 기록 확인에 실패해도 서버 미션 조회는 이어갑니다.
-    }
-    if (!mounted) return;
-
-    if (previouslyViewed != null) {
-      ref.invalidate(homeViewModelProvider);
-      context.go('/home');
-      return;
-    }
-
-    try {
-      final state = await ref.read(todayMissionViewModelProvider.future);
+      // Provider는 로그인 세션을 넘겨 살아 있을 수 있으므로 화면 진입 때
+      // 서버의 오늘 미션을 새로 받아 계정·날짜가 바뀐 캐시를 사용하지 않습니다.
+      ref.invalidate(todayMissionViewModelProvider);
+      var state = await ref.read(todayMissionViewModelProvider.future);
       if (!mounted) return;
+      if (!_isToday(state.mission.missionDate)) {
+        await ref.read(todayMissionViewModelProvider.notifier).refresh();
+        state = await ref.read(todayMissionViewModelProvider.future);
+        if (!_isToday(state.mission.missionDate)) {
+          throw StateError('오늘 날짜의 미션이 아닙니다.');
+        }
+      }
       _todayMission = state.mission;
+
+      TodayColorDrawEntity? previouslyViewed;
+      try {
+        previouslyViewed = await _localDrawRepository.fetchTodayDraw();
+      } catch (_) {
+        // 로컬 기록 확인에 실패해도 서버 미션 조회 결과는 사용할 수 있습니다.
+      }
+      if (!mounted) return;
+      if (previouslyViewed?.missionId == state.mission.missionId &&
+          _isToday(previouslyViewed!.drawDate)) {
+        ref.invalidate(homeViewModelProvider);
+        context.go('/home');
+        return;
+      }
 
       if (state.mission.isMixed) {
         await _saveMissionAndGoHome(state.mission);
@@ -278,7 +288,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     final result = TodayColorDrawEntity(
       drawDate: mission.missionDate,
       colorName: mission.colorName,
-      colorHexCode: mission.hexCode,
+      colorHexCode: _normalizeHexCode(mission.hexCode),
+      missionId: mission.missionId,
     );
     try {
       await _localDrawRepository.saveTodayDraw(result);
@@ -304,7 +315,8 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     final result = TodayColorDrawEntity(
       drawDate: mission.missionDate,
       colorName: mission.colorName,
-      colorHexCode: mission.hexCode,
+      colorHexCode: _normalizeHexCode(mission.hexCode),
+      missionId: mission.missionId,
     );
     try {
       await _localDrawRepository.saveTodayDraw(result);

@@ -7,7 +7,7 @@ import 'package:team_c_app/features/collection/domain/entities/collection_calend
 
 void main() {
   test('홈 닉네임과 오늘 색상을 API 데이터로 구성한다', () async {
-    final now = DateTime.now();
+    final now = DateTime(2026, 12, 20);
     final missionDate = DateTime(now.year, now.month, now.day);
     final previousVerifiedDate = DateTime(
       missionDate.year,
@@ -55,6 +55,7 @@ void main() {
           ],
         ),
       ),
+      now: () => now,
     );
 
     final home = await repository.fetchHome();
@@ -97,7 +98,7 @@ void main() {
   });
 
   test('달력 API 실패 시 예시 기록 없이 오늘 미션만 유지한다', () async {
-    final now = DateTime.now();
+    final now = DateTime(2026, 12, 20);
     final today = DateTime(now.year, now.month, now.day);
     final repository = HomeRepositoryImpl(
       _FakeHomeRemoteDataSource(
@@ -115,6 +116,7 @@ void main() {
         calendar: const CollectionCalendar(days: []),
         failCalendar: true,
       ),
+      now: () => now,
     );
 
     final home = await repository.fetchHome();
@@ -127,8 +129,9 @@ void main() {
     expect(home.monthRecords.single.date, today);
   });
 
-  test('오늘 미션 API 실패는 예시 데이터 대신 오류로 전달한다', () async {
-    final now = DateTime.now();
+  test('오늘 미션 API 실패여도 달력과 홈 화면 데이터는 유지한다', () async {
+    final now = DateTime(2026, 12, 20);
+    final today = DateTime(now.year, now.month, now.day);
     final repository = HomeRepositoryImpl(
       _FakeHomeRemoteDataSource(
         nickname: null,
@@ -142,12 +145,35 @@ void main() {
           sourceType: 'RANDOM',
           tomorrowColor: null,
         ),
-        calendar: const CollectionCalendar(days: []),
+        calendar: CollectionCalendar(
+          days: [
+            CollectionDay(
+              missionId: 20,
+              date: today,
+              colorName: '올리브',
+              hexCode: '#CEDA9D',
+              hasPhoto: false,
+              isVerified: true,
+              isMixed: false,
+            ),
+          ],
+        ),
         failMission: true,
       ),
+      now: () => now,
     );
 
-    await expectLater(repository.fetchHome(), throwsA(isA<StateError>()));
+    final home = await repository.fetchHome();
+    expect(home.missionLoadFailed, isTrue);
+    expect(home.today.status, HomeDayStatus.verified);
+    expect(home.today.color?.name, '올리브');
+    expect(
+      home.monthRecords.any(
+        (record) =>
+            record.date == today && record.status == HomeDayStatus.verified,
+      ),
+      isTrue,
+    );
   });
 }
 

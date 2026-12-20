@@ -35,6 +35,7 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
         drawDate: DateTime.parse(json['drawDate'] as String),
         colorName: json['colorName'] as String,
         colorHexCode: json['colorHexCode'] as String,
+        missionId: json['missionId'] as int?,
       );
 
       return _isToday(result.drawDate) ? result : null;
@@ -90,6 +91,7 @@ class TodayColorDrawRepositoryImpl implements TodayColorDrawRepository {
       'drawDate': _dateKey(result.drawDate),
       'colorName': result.colorName,
       'colorHexCode': result.colorHexCode,
+      'missionId': result.missionId,
     }),
   );
 

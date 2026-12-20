@@ -182,6 +182,27 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             ),
                             const SizedBox(height: 16),
                             TodayColorCard(today: home.today),
+                            if (home.missionLoadFailed) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '오늘의 색을 불러오지 못했어요.',
+                                      style: AppTextStyles.captionL.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        ref.invalidate(homeViewModelProvider),
+                                    icon: const Icon(Icons.refresh, size: 16),
+                                    label: const Text('다시 시도'),
+                                  ),
+                                ],
+                              ),
+                            ],
                             const SizedBox(height: 24),
                             MonthlyColorCalendar(
                               home: home,

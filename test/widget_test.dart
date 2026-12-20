@@ -9,6 +9,8 @@ import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:team_c_app/features/home/data/repositories/home_repository_impl.dart';
+import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
 import 'package:team_c_app/features/home/presentation/widgets/selected_day_preview_card.dart';
 import 'package:team_c_app/core/widgets/color_mark.dart';
 
@@ -19,40 +21,45 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final now = DateTime.now();
+    // Pin the calendar to a stable Sunday so the date assertions do not vary
+    // with the day the widget suite happens to run.
+    final now = DateTime(2026, 12, 20);
     final today = DateTime(now.year, now.month, now.day);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          homeRemoteDataSourceProvider.overrideWithValue(
-            _FakeHomeRemoteDataSource(
-              mission: TodayMissionEntity(
-                missionId: 1,
-                missionDate: today,
-                colorId: 1,
-                colorName: '빨강',
-                hexCode: '#FFA8A0',
-                isVerified: false,
-                sourceType: 'RANDOM',
-                tomorrowColor: const TomorrowColorEntity(
-                  colorId: 5,
-                  name: '민트',
-                  hexCode: '#9FE3B4',
+          homeRepositoryProvider.overrideWithValue(
+            HomeRepositoryImpl(
+              _FakeHomeRemoteDataSource(
+                mission: TodayMissionEntity(
+                  missionId: 1,
+                  missionDate: today,
+                  colorId: 1,
+                  colorName: '빨강',
+                  hexCode: '#FFA8A0',
+                  isVerified: false,
+                  sourceType: 'RANDOM',
+                  tomorrowColor: const TomorrowColorEntity(
+                    colorId: 5,
+                    name: '민트',
+                    hexCode: '#9FE3B4',
+                  ),
+                ),
+                calendar: CollectionCalendar(
+                  days: [
+                    CollectionDay(
+                      missionId: 11,
+                      date: DateTime(today.year, today.month, 11),
+                      colorName: '퍼플',
+                      hexCode: '#C77DFF',
+                      hasPhoto: true,
+                      isVerified: true,
+                      isMixed: true,
+                    ),
+                  ],
                 ),
               ),
-              calendar: CollectionCalendar(
-                days: [
-                  CollectionDay(
-                    missionId: 11,
-                    date: DateTime(today.year, today.month, 11),
-                    colorName: '퍼플',
-                    hexCode: '#C77DFF',
-                    hasPhoto: true,
-                    isVerified: true,
-                    isMixed: true,
-                  ),
-                ],
-              ),
+              now: () => now,
             ),
           ),
         ],
@@ -69,6 +76,7 @@ void main() {
 
     await tester.ensureVisible(find.text('이달의 물듦'));
     await tester.pumpAndSettle();
+    expect(find.text('0%'), findsOneWidget);
     const weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
     expect(
       find.textContaining(

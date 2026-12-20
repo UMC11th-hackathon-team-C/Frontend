@@ -109,6 +109,7 @@ class MonthlyColorCalendar extends StatelessWidget {
               dateFontSize: 10,
               dateFontWeight: FontWeight.w500,
               dateLineHeight: 1,
+              dateNumberBoxSize: 12.564,
               cellRadius: 10.769,
               saturdayColor: const Color(0xFF5374E1),
               weekdayTextColor: AppColors.gray800,
@@ -287,17 +288,26 @@ class _WeeklyProgressBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: boundedProgress / 100,
                 child: Container(
-                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFCCCCCC), Color(0xFF444444)],
                     ),
                     borderRadius: BorderRadius.circular(8.974),
                   ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 7),
                   child: Text(
                     '$boundedProgress%',
                     style: AppTextStyles.captionLStrong.copyWith(
-                      color: AppColors.textInverse,
+                      color: boundedProgress == 0
+                          ? AppColors.textSecondary
+                          : AppColors.textInverse,
                       fontSize: 10,
                       height: 1,
                     ),

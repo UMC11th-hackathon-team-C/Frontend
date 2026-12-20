@@ -7,6 +7,7 @@ class TodayColorDrawEntity {
     required this.drawDate,
     required this.colorName,
     required this.colorHexCode,
+    this.missionId,
   });
 
   /// 색을 뽑은 날짜입니다. 시간은 포함하지 않는 날짜 기준으로 사용합니다.
@@ -14,4 +15,8 @@ class TodayColorDrawEntity {
 
   final String colorName;
   final String colorHexCode;
+
+  /// Server mission identity prevents a previous account's local record from
+  /// suppressing today's draw after an account switch.
+  final int? missionId;
 }
