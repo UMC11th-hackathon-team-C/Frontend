@@ -9,6 +9,7 @@ import 'package:team_c_app/features/camera/domain/entities/color_verification_re
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_success_view.dart';
 import 'package:team_c_app/features/camera/presentation/widgets/verification_palette_card.dart';
+import 'package:team_c_app/features/camera/presentation/widgets/verification_result_layout.dart';
 
 /// 사진을 인증하는 동안 진행 화면을 보여주고 결과에 따라 성공·실패 화면으로 전환합니다.
 class ColorVerificationView extends ConsumerStatefulWidget {
@@ -197,66 +198,51 @@ class _VerificationFailureView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const _GrayscaleVerificationBackground(),
-          Positioned(
-            top: 88,
-            left: 0,
-            right: 0,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.titleM.copyWith(
-                fontSize: 24,
-                letterSpacing: -0.48,
-                color: AppColors.textPrimary,
-              ),
+          VerificationResultLayout(
+            scrollKey: const ValueKey('verification-failure-scroll'),
+            header: Column(
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.titleM.copyWith(
+                    fontSize: 24,
+                    letterSpacing: -0.48,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyS.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Positioned(
-            top: 132,
-            left: 0,
-            right: 0,
-            child: Text(
-              description,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyS.copyWith(
-                color: AppColors.textSecondary,
-              ),
+            card: VerificationPaletteCard(
+              image: image,
+              representativeColorHexCodes: _grayscalePalette,
+              message: cardMessage,
+              isGrayscale: true,
             ),
-          ),
-          Positioned(
-            top: 196,
-            left: 40,
-            right: 40,
-            child: Center(
-              child: VerificationPaletteCard(
-                image: image,
-                representativeColorHexCodes: _grayscalePalette,
-                message: cardMessage,
-                isGrayscale: true,
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 110,
-            left: 20,
-            right: 20,
-            height: 54,
-            child: CommonButton(
-              text: '홈으로',
-              variant: CommonButtonVariant.secondary,
-              width: double.infinity,
-              onPressed: () => context.go('/home'),
-            ),
-          ),
-          Positioned(
-            bottom: 44,
-            left: 20,
-            right: 20,
-            height: 54,
-            child: CommonButton(
-              text: retryLabel,
-              width: double.infinity,
-              onPressed: onRetry,
+            actions: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CommonButton(
+                  text: '홈으로',
+                  variant: CommonButtonVariant.secondary,
+                  width: double.infinity,
+                  onPressed: () => context.go('/home'),
+                ),
+                const SizedBox(height: 12),
+                CommonButton(
+                  text: retryLabel,
+                  width: double.infinity,
+                  onPressed: onRetry,
+                ),
+              ],
             ),
           ),
         ],

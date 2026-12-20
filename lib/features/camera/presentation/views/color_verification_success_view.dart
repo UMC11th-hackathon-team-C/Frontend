@@ -6,6 +6,7 @@ import 'package:team_c_app/app/theme/app_text_styles.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
 import 'package:team_c_app/features/camera/presentation/widgets/verification_palette_card.dart';
+import 'package:team_c_app/features/camera/presentation/widgets/verification_result_layout.dart';
 
 /// 인증 결과 성공 화면입니다.
 ///
@@ -94,64 +95,54 @@ class _ColorVerificationSuccessViewState
               ),
             ),
           ),
-          Positioned(
-            top: 84,
-            left: 0,
-            right: 0,
-            child: Text(
-              '색깔 인증 성공!',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.titleM.copyWith(
-                fontSize: 30,
-                letterSpacing: -0.6,
-                color: AppColors.textPrimary,
-              ),
+          VerificationResultLayout(
+            scrollKey: const ValueKey('verification-success-scroll'),
+            header: Column(
+              children: [
+                Text(
+                  '색깔 인증 성공!',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.titleM.copyWith(
+                    fontSize: 30,
+                    letterSpacing: -0.6,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  result.isSavedToCollection
+                      ? '${result.colorName}${_objectParticle(result.colorName)} 컬러 도감에 등록했어요'
+                      : '오늘의 색과 일치하는 색을 찾았어요',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyS.copyWith(color: AppColors.gray500),
+                ),
+              ],
             ),
-          ),
-          Positioned(
-            top: 132,
-            left: 0,
-            right: 0,
-            child: Text(
-              '${result.colorName}${_objectParticle(result.colorName)} 컬러 도감에 등록했어요',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyS.copyWith(color: AppColors.gray500),
+            card: VerificationPaletteCard(
+              image: widget.image,
+              selectedColorHexCode: result.colorHexCode,
+              representativeColorHexCodes: result.representativeColorHexCodes,
+              message: _matchedColorMessage(result),
             ),
-          ),
-          Positioned(
-            top: 196,
-            left: 40,
-            right: 40,
-            child: Center(
-              child: VerificationPaletteCard(
-                image: widget.image,
-                selectedColorHexCode: result.colorHexCode,
-                representativeColorHexCodes: result.representativeColorHexCodes,
-                message: _matchedColorMessage(result),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 680,
-            left: 20,
-            right: 20,
-            height: 54,
-            child: CommonButton(
-              text: '도감에서 보기',
-              variant: CommonButtonVariant.secondary,
-              width: double.infinity,
-              onPressed: () => context.go('/color-book'),
-            ),
-          ),
-          Positioned(
-            top: 746,
-            left: 20,
-            right: 20,
-            height: 54,
-            child: CommonButton(
-              text: '홈으로',
-              width: double.infinity,
-              onPressed: () => context.go('/home'),
+            actions: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (result.isSavedToCollection) ...[
+                  CommonButton(
+                    text: '도감에서 보기',
+                    variant: CommonButtonVariant.secondary,
+                    width: double.infinity,
+                    onPressed: () =>
+                        context.go('/color-book/${result.userColorId}'),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                CommonButton(
+                  text: '홈으로',
+                  width: double.infinity,
+                  onPressed: () => context.go('/home'),
+                ),
+              ],
             ),
           ),
         ],

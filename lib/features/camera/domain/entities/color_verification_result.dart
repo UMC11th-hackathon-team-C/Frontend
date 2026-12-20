@@ -5,10 +5,16 @@ class ColorVerificationResult {
     required this.colorName,
     required this.colorHexCode,
     required this.representativeColorHexCodes,
+    this.userColorId,
   });
 
   final bool isSuccess;
   final String colorName;
   final String colorHexCode;
   final List<String> representativeColorHexCodes;
+
+  /// 서버가 도감에 저장한 사용자 색상 ID입니다. 데모 결과에는 없습니다.
+  final int? userColorId;
+
+  bool get isSavedToCollection => userColorId != null;
 }

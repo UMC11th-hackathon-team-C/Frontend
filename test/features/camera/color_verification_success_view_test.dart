@@ -12,7 +12,7 @@ import 'package:team_c_app/features/camera/presentation/views/color_verification
 void main() {
   group('ColorVerificationSuccessView', () {
     testWidgets('인증 성공 정보와 대표색 5개를 보여준다', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -36,6 +36,14 @@ void main() {
             ),
           ),
           ...cameraRoutes,
+          GoRoute(
+            path: '/color-book/:userColorId',
+            builder: (context, state) => Scaffold(
+              body: Text(
+                'color-book id=${state.pathParameters['userColorId']}',
+              ),
+            ),
+          ),
         ],
       );
       addTearDown(router.dispose);
@@ -44,7 +52,10 @@ void main() {
         ProviderScope(
           overrides: [
             colorVerificationRepositoryProvider.overrideWithValue(
-              _ColorVerificationRepositoryStub(isSuccess: true),
+              _ColorVerificationRepositoryStub(
+                isSuccess: true,
+                userColorId: 42,
+              ),
             ),
           ],
           child: MaterialApp.router(routerConfig: router),
@@ -78,6 +89,11 @@ void main() {
         gradient.colors.last,
         Color.lerp(const Color(0xFF9FE3B4), Colors.white, 0.13),
       );
+
+      await tester.ensureVisible(find.text('도감에서 보기'));
+      await tester.tap(find.text('도감에서 보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('color-book id=42'), findsOneWidget);
     });
 
     testWidgets('사진 없이 성공 화면에 접근하면 안내 문구를 보여준다', (tester) async {
@@ -93,7 +109,7 @@ void main() {
     });
 
     testWidgets('인증 실패 화면은 무채색 카드와 시안 문구를 보여준다', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -147,7 +163,7 @@ void main() {
     });
 
     testWidgets('업로드 실패 시 사진을 유지하고 같은 사진으로 다시 시도한다', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 667);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -209,9 +225,13 @@ void main() {
 }
 
 class _ColorVerificationRepositoryStub implements ColorVerificationRepository {
-  const _ColorVerificationRepositoryStub({required this.isSuccess});
+  const _ColorVerificationRepositoryStub({
+    required this.isSuccess,
+    this.userColorId,
+  });
 
   final bool isSuccess;
+  final int? userColorId;
 
   @override
   Future<ColorVerificationResult> verifyPhoto(String imagePath) async {
@@ -219,6 +239,7 @@ class _ColorVerificationRepositoryStub implements ColorVerificationRepository {
       isSuccess: isSuccess,
       colorName: '민트',
       colorHexCode: '#9FE3B4',
+      userColorId: userColorId,
       representativeColorHexCodes: const [
         '#8E7C70',
         '#9FE3B4',
