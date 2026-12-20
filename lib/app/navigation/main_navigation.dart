@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/features/camera/presentation/providers/camera_image_picker_provider.dart';
-import 'package:team_c_app/features/camera/presentation/photo_verification_flow.dart';
+import 'package:team_c_app/features/camera/presentation/routes/photo_verification_flow.dart';
 
 import '../theme/app_dimens.dart';
 import '../../features/collection/presentation/view_models/collection_view_model.dart';

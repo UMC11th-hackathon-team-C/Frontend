@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 
-import 'providers/camera_image_picker_provider.dart';
-import 'routes/camera_routes.dart';
+import '../providers/camera_image_picker_provider.dart';
+import 'camera_routes.dart';
 
 /// 카메라나 앨범에서 사진을 골라 색 인증 화면을 엶 (하단 카메라 버튼, 컬렉션 빈 화면)
 Future<void> openPhotoVerification(
