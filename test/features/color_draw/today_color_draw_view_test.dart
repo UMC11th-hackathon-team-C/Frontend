@@ -1,11 +1,15 @@
 import 'dart:ui' show Size;
 
+import 'package:flutter/material.dart' show Color, Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team_c_app/app/app.dart';
 import 'package:team_c_app/app/router/app_router.dart';
 import 'package:team_c_app/features/color_draw/domain/entities/today_color_draw_entity.dart';
+import 'package:team_c_app/features/color_draw/domain/entities/today_mission_entity.dart';
 import 'package:team_c_app/features/color_draw/domain/repositories/today_color_draw_repository.dart';
+import 'package:team_c_app/features/color_draw/domain/repositories/today_mission_repository.dart';
+import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 
 void main() {
@@ -15,6 +19,9 @@ void main() {
         overrides: [
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
           ),
         ],
         child: const App(),
@@ -64,6 +71,9 @@ void main() {
               ),
             ),
           ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
+          ),
         ],
         child: const App(),
       ),
@@ -81,6 +91,9 @@ void main() {
         overrides: [
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
           ),
         ],
         child: const App(),
@@ -122,6 +135,9 @@ void main() {
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
+          ),
         ],
         child: const App(),
       ),
@@ -145,6 +161,11 @@ void main() {
       ProviderScope(
         overrides: [
           todayColorDrawRepositoryProvider.overrideWithValue(repository),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(
+              mission: _missionFromDraw(repository.drawResult!),
+            ),
+          ),
         ],
         child: const App(),
       ),
@@ -174,6 +195,161 @@ void main() {
     expect(find.text('살구'), findsAtLeastNWidgets(1));
     expect(find.text('#FFC48A'), findsAtLeastNWidgets(1));
   });
+
+  testWidgets('조합 예약 색이면 색 뽑기를 건너뛰고 홈으로 이동한다', (WidgetTester tester) async {
+    final reservedMission = TodayMissionEntity(
+      missionId: 102,
+      missionDate: DateTime.now(),
+      colorId: 8,
+      colorName: '퍼플',
+      hexCode: '#C77DFF',
+      isVerified: false,
+      sourceType: 'MIXED',
+      tomorrowColor: null,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(mission: reservedMission),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('띠링!'), findsNothing);
+    expect(find.text('레버 당기기'), findsNothing);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+  });
+
+  testWidgets('API hexCode에 #이 없어도 올리브 색에 슬롯이 멈춘다', (
+    WidgetTester tester,
+  ) async {
+    await _expectMissionColorSpin(
+      tester,
+      colorId: 9,
+      colorName: '올리브',
+      hexCode: 'CEDA9D',
+    );
+  });
+
+  testWidgets('시안의 보라 색도 슬롯에서 지원한다', (WidgetTester tester) async {
+    await _expectMissionColorSpin(
+      tester,
+      colorId: 10,
+      colorName: '보라',
+      hexCode: '#DCC2FA',
+    );
+  });
+
+  testWidgets('회색 1도 슬롯에서 지원한다', (WidgetTester tester) async {
+    await _expectMissionColorSpin(
+      tester,
+      colorId: 11,
+      colorName: '회색 1',
+      hexCode: '#8E8E96',
+    );
+  });
+
+  testWidgets('회색 2도 슬롯에서 지원한다', (WidgetTester tester) async {
+    await _expectMissionColorSpin(
+      tester,
+      colorId: 12,
+      colorName: '회색 2',
+      hexCode: '#E4E4E7',
+    );
+  });
+
+  testWidgets('슬롯 색 목록에 없는 API 색상은 결과로 처리하지 않는다', (WidgetTester tester) async {
+    final mission = TodayMissionEntity(
+      missionId: 104,
+      missionDate: DateTime.now(),
+      colorId: 99,
+      colorName: '미등록 색상',
+      hexCode: '#123456',
+      isVerified: false,
+      sourceType: 'RANDOM',
+      tomorrowColor: null,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(mission: mission),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('레버 당기기'));
+    await tester.tap(find.text('레버 당기기'));
+    await tester.pump();
+
+    expect(find.text('서버 색상이 슬롯 색상 목록에 없어 룰렛을 돌릴 수 없어요.'), findsOneWidget);
+    expect(find.text('띠링!'), findsNothing);
+    expect(find.text('레버 당기기'), findsOneWidget);
+  });
+}
+
+Future<void> _expectMissionColorSpin(
+  WidgetTester tester, {
+  required int colorId,
+  required String colorName,
+  required String hexCode,
+}) async {
+  final mission = TodayMissionEntity(
+    missionId: 100 + colorId,
+    missionDate: DateTime.now(),
+    colorId: colorId,
+    colorName: colorName,
+    hexCode: hexCode,
+    isVerified: false,
+    sourceType: 'RANDOM',
+    tomorrowColor: null,
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        todayColorDrawRepositoryProvider.overrideWithValue(
+          _FakeTodayColorDrawRepository(),
+        ),
+        todayMissionRepositoryProvider.overrideWithValue(
+          _FakeTodayMissionRepository(mission: mission),
+        ),
+      ],
+      child: const App(),
+    ),
+  );
+  appRouter.go('/color-draw/today');
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('레버 당기기'));
+  await tester.tap(find.text('레버 당기기'));
+  for (
+    var frame = 0;
+    frame < 40 && find.text('띠링!').evaluate().isEmpty;
+    frame++
+  ) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  expect(find.text('띠링!'), findsOneWidget);
+  expect(find.text(colorName), findsAtLeastNWidgets(1));
+  final title = tester.widget<Text>(find.text('띠링!'));
+  final subtitle = tester.widget<Text>(find.text('오늘의 색이 정해졌어요'));
+  expect(title.style?.color, isNot(const Color(0xFFB4231A)));
+  expect(subtitle.style?.color, isNot(const Color(0xFF7A1F18)));
 }
 
 class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
@@ -195,4 +371,31 @@ class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
           colorHexCode: '#FFA8A0',
         );
   }
+
+  @override
+  Future<void> saveTodayDraw(TodayColorDrawEntity result) async {
+    existingDraw = result;
+  }
 }
+
+class _FakeTodayMissionRepository implements TodayMissionRepository {
+  _FakeTodayMissionRepository({TodayMissionEntity? mission})
+    : mission = mission ?? _missionFromDraw(null);
+
+  final TodayMissionEntity mission;
+
+  @override
+  Future<TodayMissionEntity> fetchTodayMission() async => mission;
+}
+
+TodayMissionEntity _missionFromDraw(TodayColorDrawEntity? draw) =>
+    TodayMissionEntity(
+      missionId: 101,
+      missionDate: draw?.drawDate ?? DateTime.now(),
+      colorId: 1,
+      colorName: draw?.colorName ?? '빨강',
+      hexCode: draw?.colorHexCode ?? '#FFA8A0',
+      isVerified: false,
+      sourceType: 'RANDOM',
+      tomorrowColor: null,
+    );
