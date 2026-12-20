@@ -12,17 +12,20 @@ class CollectedColor {
     required this.hexCode,
     required this.type,
     required this.userColorId,
+    required this.colorId,
   });
 
   factory CollectedColor.fromJson(Map<String, dynamic> json) => CollectedColor(
     userColorId: json['userColorId'] as int,
     hexCode: json['hexCode'] as String,
     type: ColorCardType.fromServer(json['acquireType']),
+    colorId: json['colorId'] as int,
   );
 
   final String hexCode;
   final ColorCardType type;
   final int userColorId;
+  final int colorId;
 }
 
 class ColorCollection {
