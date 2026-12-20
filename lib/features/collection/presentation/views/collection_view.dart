@@ -17,8 +17,11 @@ import 'package:team_c_app/features/collection/data/repositories/collection_repo
 import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
 import 'package:team_c_app/core/widgets/gradation_glow.dart';
+import 'package:team_c_app/features/camera/presentation/photo_verification_flow.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_delete_sheet.dart';
+import 'package:team_c_app/features/collection/presentation/widgets/collection_empty_card.dart';
 import 'package:team_c_app/features/collection/presentation/widgets/collection_photo_modal.dart';
+import 'package:team_c_app/features/mypage/presentation/view_models/mypage_view_model.dart';
 
 class CollectionView extends ConsumerStatefulWidget {
   const CollectionView({super.key});
@@ -74,9 +77,13 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     final calendarAsync = ref.watch(collectionCalendarProvider(_month));
     // 다시 받는 중에는 이전 달력을 그대로 보여 줌
     final calendar = calendarAsync.value;
+    // 첫 인증 전이면 달력 대신 빈 화면. 인증 횟수를 모르면(불러오는 중·실패) 달력을 보여 줌
+    final isFirstTime =
+        ref.watch(mypageSummaryProvider).value?.verifiedDayCount == 0;
 
     // 보여 줄 달력이 아예 없을 때만 오류 화면
-    if (calendar == null &&
+    if (!isFirstTime &&
+        calendar == null &&
         calendarAsync.hasError &&
         !calendarAsync.isLoading) {
       return CommonErrorView.fromError(
@@ -104,6 +111,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
             onRefresh: () async {
               try {
                 ref.invalidate(collectionCalendarProvider(_month));
+                ref.invalidate(mypageSummaryProvider);
                 await ref.read(collectionCalendarProvider(_month).future);
               } catch (_) {
                 // 실패하면 build에서 오류 화면을 그림
@@ -130,13 +138,24 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                         const Text('컬렉션', style: AppTextStyles.titleL),
                         const SizedBox(height: 4),
                         Text(
-                          '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
+                          isFirstTime
+                              ? '사진으로 인증한 날이 여기에 모여요'
+                              : '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
                           style: AppTextStyles.bodyM.copyWith(
                             color: AppColors.textSecondary,
                           ),
                         ),
                         SizedBox(height: 18),
-                        Container(
+                        if (isFirstTime)
+                          CollectionEmptyCard(
+                            onTakePhoto: () => openPhotoVerification(
+                              context,
+                              ref,
+                              useCamera: true,
+                            ),
+                          )
+                        else
+                          Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16.15,
                             vertical: 19.74,
