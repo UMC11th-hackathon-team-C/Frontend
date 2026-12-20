@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:team_c_app/app/theme/app_colors.dart';
-import 'package:team_c_app/app/theme/app_text_styles.dart';
-import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/camera/domain/entities/color_verification_result.dart';
+import 'package:team_c_app/features/camera/domain/repositories/color_verification_repository.dart';
 import 'package:team_c_app/features/camera/presentation/providers/color_verification_repository_provider.dart';
+import 'package:team_c_app/features/camera/presentation/providers/today_mission_color_provider.dart';
+import 'package:team_c_app/features/camera/presentation/views/color_verification_failure_view.dart';
+import 'package:team_c_app/features/camera/presentation/views/color_verification_pending_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_success_view.dart';
-import 'package:team_c_app/features/camera/presentation/widgets/verification_palette_card.dart';
-import 'package:team_c_app/features/camera/presentation/widgets/verification_result_layout.dart';
+import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
 
 /// 사진을 인증하는 동안 진행 화면을 보여주고 결과에 따라 성공·실패 화면으로 전환합니다.
 class ColorVerificationView extends ConsumerStatefulWidget {
@@ -26,18 +26,37 @@ class ColorVerificationView extends ConsumerStatefulWidget {
 class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
   ColorVerificationResult? _result;
   bool _isVerifying = true;
-  bool _isUploadFailure = false;
+  ColorVerificationErrorType? _error;
+
+  // 오늘의 색. 이름은 제목, 색은 사진 자리 그라데이션에 씀
+  String? _todayColorName;
+  String? _todayColorHex;
 
   @override
   void initState() {
     super.initState();
+    _loadTodayColor();
     _verifyPhoto();
+  }
+
+  // 오늘의 색 API. 인증 요청과 동시에 보냄
+  Future<void> _loadTodayColor() async {
+    try {
+      final color = await ref.read(todayMissionColorProvider.future);
+      if (!mounted) return;
+      setState(() {
+        _todayColorName = color.name;
+        _todayColorHex = color.hexCode;
+      });
+    } catch (_) {
+      // 못 받아도 분석 화면은 그대로 보여 줌 (제목 "오늘의 색", 회색 사진 자리)
+    }
   }
 
   Future<void> _verifyPhoto() async {
     setState(() {
       _isVerifying = true;
-      _isUploadFailure = false;
+      _error = null;
       _result = null;
     });
 
@@ -50,255 +69,76 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
         _result = result;
         _isVerifying = false;
       });
+    } on ColorVerificationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.type;
+        _isVerifying = false;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _isUploadFailure = true;
+        _error = ColorVerificationErrorType.unknown;
         _isVerifying = false;
       });
+    }
+  }
+
+  // 다른 사진으로 다시 인증 (카메라를 다시 열거나 이전 화면으로)
+  Future<void> _retake() async {
+    if (widget.onRetry != null) {
+      await widget.onRetry!();
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
+  }
+
+  // 분석 중 취소. 이미 보낸 요청의 결과는 무시함
+  void _cancel() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isVerifying) {
-      return _VerificationPendingView(image: widget.image);
-    }
-
-    if (_isUploadFailure) {
-      return _VerificationFailureView(
-        key: const ValueKey('verification-upload-failure'),
+      return ColorVerificationPendingView(
         image: widget.image,
-        title: '사진을 올리지 못했어요',
-        description: '선택한 사진은 그대로 보관돼요\n연결을 확인한 뒤 다시 시도해 주세요',
-        cardMessage: '선택한 사진으로 다시 시도할 수 있어요',
-        retryLabel: '다시 시도',
-        onRetry: _verifyPhoto,
+        colorName: _todayColorName,
+        colorHex: _todayColorHex,
+        onCancel: _cancel,
       );
     }
 
     final result = _result;
-    if (result == null || !result.isSuccess) {
-      return _VerificationFailureView(
-        image: widget.image,
-        title:
-            '아쉽게도 ${result?.colorName ?? '빨강'}${_objectParticle(result?.colorName ?? '빨강')} 못 찾았어요',
-        description: '이 사진은 저장되지 않아요\n몇 번이든 다시 찍을 수 있어요',
-        cardMessage: '오늘의 색과 일치하는 색을 찾지 못했어요',
-        retryLabel: '다시 찍기',
-        onRetry: () async {
-          if (widget.onRetry != null) {
-            await widget.onRetry!();
-          } else if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/home');
-          }
-        },
-      );
+    final error = _error;
+    if (error == null && result != null && result.isSuccess) {
+      return ColorVerificationSuccessView(image: widget.image, result: result);
     }
 
-    return ColorVerificationSuccessView(image: widget.image, result: result);
-  }
-}
+    final copy = error != null
+        ? VerificationFailureCopy.error(error)
+        : VerificationFailureCopy.mismatch(
+            _nonEmpty(result?.colorName) ?? _todayColorName,
+          );
 
-class _VerificationPendingView extends StatelessWidget {
-  const _VerificationPendingView({required this.image});
-
-  final XFile image;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: const ValueKey('verification-pending'),
-      backgroundColor: AppColors.gray0,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _GrayscaleVerificationBackground(),
-          Positioned(
-            top: 88,
-            left: 0,
-            right: 0,
-            child: Text(
-              '오늘의 색을 확인하고 있어요',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.titleM.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 132,
-            left: 0,
-            right: 0,
-            child: Text(
-              '사진 속 색을 분석하고 있어요\n잠시만 기다려주세요',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyS.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 196,
-            left: 40,
-            right: 40,
-            child: Center(
-              child: VerificationPaletteCard(
-                image: image,
-                representativeColorHexCodes: _grayscalePalette,
-                message: '사진 속 색을 확인하고 있어요',
-                isGrayscale: true,
-                photoOverlay: const ColoredBox(
-                  color: Color(0x55FFFFFF),
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: 28,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: AppColors.gray550,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ColorVerificationFailureView(
+      image: widget.image,
+      copy: copy,
+      representativeColorHexCodes: result?.representativeColorHexCodes,
+      onRetry: switch (copy.retry) {
+        VerificationRetry.none => null,
+        VerificationRetry.retake => _retake,
+        VerificationRetry.resend => _verifyPhoto,
+      },
     );
   }
 }
 
-class _VerificationFailureView extends StatelessWidget {
-  const _VerificationFailureView({
-    super.key,
-    required this.image,
-    required this.title,
-    required this.description,
-    required this.cardMessage,
-    required this.retryLabel,
-    required this.onRetry,
-  });
-
-  final XFile image;
-  final String title;
-  final String description;
-  final String cardMessage;
-  final String retryLabel;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: key == null ? const ValueKey('verification-color-mismatch') : null,
-      backgroundColor: AppColors.gray0,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _GrayscaleVerificationBackground(),
-          VerificationResultLayout(
-            scrollKey: const ValueKey('verification-failure-scroll'),
-            header: Column(
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.titleM.copyWith(
-                    fontSize: 24,
-                    letterSpacing: -0.48,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyS.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            card: VerificationPaletteCard(
-              image: image,
-              representativeColorHexCodes: _grayscalePalette,
-              message: cardMessage,
-              isGrayscale: true,
-            ),
-            actions: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CommonButton(
-                  text: '홈으로',
-                  variant: CommonButtonVariant.secondary,
-                  width: double.infinity,
-                  onPressed: () => context.go('/home'),
-                ),
-                const SizedBox(height: 12),
-                CommonButton(
-                  text: retryLabel,
-                  width: double.infinity,
-                  onPressed: onRetry,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GrayscaleVerificationBackground extends StatelessWidget {
-  const _GrayscaleVerificationBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const ColoredBox(color: AppColors.gray0),
-        Positioned(top: -80, right: -90, child: _GrayGlow(size: 260)),
-        Positioned(left: -120, bottom: 44, child: _GrayGlow(size: 240)),
-      ],
-    );
-  }
-}
-
-class _GrayGlow extends StatelessWidget {
-  const _GrayGlow({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [Color(0x22A1A1AA), Color(0x00A1A1AA)],
-          stops: [0.5, 1],
-        ),
-      ),
-    );
-  }
-}
-
-const _grayscalePalette = [
-  '#8E8E96',
-  '#C4C4CA',
-  '#E4E4E7',
-  '#52525B',
-  '#A1A1AA',
-];
-
-String _objectParticle(String value) {
-  if (value.isEmpty) return '를';
-  final lastCodeUnit = value.codeUnitAt(value.length - 1);
-  if (lastCodeUnit < 0xAC00 || lastCodeUnit > 0xD7A3) return '를';
-  return (lastCodeUnit - 0xAC00) % 28 == 0 ? '를' : '을';
-}
+String? _nonEmpty(String? value) =>
+    value == null || value.isEmpty ? null : value;
