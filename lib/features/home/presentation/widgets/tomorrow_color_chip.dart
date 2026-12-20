@@ -12,14 +12,29 @@ class TomorrowColorChip extends StatefulWidget {
   final HomeColorEntity? color;
 
   @override
-  State<TomorrowColorChip> createState() => _TomorrowColorChipState();
+  TomorrowColorChipState createState() => TomorrowColorChipState();
 }
 
-class _TomorrowColorChipState extends State<TomorrowColorChip> {
+class TomorrowColorChipState extends State<TomorrowColorChip> {
+  final LayerLink _tooltipLayerLink = LayerLink();
+  final OverlayPortalController _tooltipOverlayController =
+      OverlayPortalController();
   bool _isOpen = false;
 
   void _toggleBubble() {
-    setState(() => _isOpen = !_isOpen);
+    final shouldOpen = !_isOpen;
+    setState(() => _isOpen = shouldOpen);
+    if (shouldOpen) {
+      _tooltipOverlayController.show();
+    } else {
+      _tooltipOverlayController.hide();
+    }
+  }
+
+  void closeTooltip() {
+    if (!_isOpen) return;
+    _tooltipOverlayController.hide();
+    setState(() => _isOpen = false);
   }
 
   @override
@@ -29,49 +44,55 @@ class _TomorrowColorChipState extends State<TomorrowColorChip> {
       button: true,
       toggled: _isOpen,
       label: colorName == null ? '내일의 물듦, 색 미정' : '내일의 물듦, $colorName',
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Material(
+      child: OverlayPortal(
+        controller: _tooltipOverlayController,
+        overlayChildBuilder: (context) {
+          return UnconstrainedBox(
+            alignment: Alignment.topLeft,
+            child: CompositedTransformFollower(
+              link: _tooltipLayerLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.bottomRight,
+              followerAnchor: Alignment.topRight,
+              offset: const Offset(-10, 4.5),
+              child: const _TomorrowColorTooltip(),
+            ),
+          );
+        },
+        child: CompositedTransformTarget(
+          link: _tooltipLayerLink,
+          child: Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: _toggleBubble,
               borderRadius: BorderRadius.circular(20),
               child: Container(
                 key: const ValueKey('tomorrow-color-chip'),
-                width: 118,
+                constraints: const BoxConstraints(minWidth: 118),
                 height: 32,
-                // Border is included in the 118 px frame. 11 px inner padding
-                // places the content at the Figma x=12 px inset.
+                // Keep the Figma width as the minimum while allowing Android
+                // font metrics and accessibility text scaling to fit the label.
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 decoration: BoxDecoration(
                   color: const Color(0x66F9F9F9),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: const Color(0xCCFFFFFF), width: 1),
                 ),
-                child: Stack(
-                  clipBehavior: Clip.none,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Positioned(
-                      left: 0,
-                      top: 9,
-                      width: 55,
-                      height: 12,
-                      child: Center(
-                        child: Text(
-                          '내일의 물듦',
-                          maxLines: 1,
-                          softWrap: false,
-                          style: AppTextStyles.captionL.copyWith(
-                            color: const Color(0xFF444444),
-                            height: 1,
-                          ),
-                        ),
+                    Text(
+                      '내일의 물듦',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppTextStyles.captionL.copyWith(
+                        color: const Color(0xFF444444),
+                        height: 1,
                       ),
                     ),
-                    Positioned(
-                      left: 61,
-                      top: 5,
+                    const SizedBox(width: 6),
+                    SizedBox(
                       width: 33,
                       height: 20,
                       child: Stack(
@@ -99,13 +120,7 @@ class _TomorrowColorChipState extends State<TomorrowColorChip> {
               ),
             ),
           ),
-          if (_isOpen)
-            const Positioned(
-              right: 10,
-              top: 36.5,
-              child: _TomorrowColorTooltip(),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -122,11 +137,15 @@ class _TomorrowColorTooltip extends StatelessWidget {
       color: AppColors.gray0,
       elevation: 5,
       shadowColor: const Color(0x26000000),
-      child: SizedBox(
-        width: 126,
-        height: 35.5,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 126, minHeight: 35.5),
         child: Padding(
-          padding: const EdgeInsets.only(top: 7.5, left: 12, right: 12),
+          padding: const EdgeInsets.only(
+            top: 7.5,
+            right: 12,
+            bottom: 0,
+            left: 12,
+          ),
           child: Center(
             child: Text.rich(
               TextSpan(
@@ -168,11 +187,12 @@ class _SpeechBubbleClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     const radius = 20.0;
+    final arrowRight = size.width - 16.5;
     return Path()
       ..moveTo(0, 7.5)
-      ..lineTo(97, 7.5)
-      ..lineTo(109.5, 0)
-      ..lineTo(109.5, 7.5)
+      ..lineTo(arrowRight - 12.5, 7.5)
+      ..lineTo(arrowRight, 0)
+      ..lineTo(arrowRight, 7.5)
       ..lineTo(size.width - radius, 7.5)
       ..quadraticBezierTo(size.width, 7.5, size.width, 7.5 + radius)
       ..lineTo(size.width, size.height - radius)
