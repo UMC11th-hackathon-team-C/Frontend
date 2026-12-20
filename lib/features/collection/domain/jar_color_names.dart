@@ -11,7 +11,7 @@ const Map<String, String> jarColorNames = {
   '#DCC2FA': '보라',
   '#FFB4D5': '분홍',
   '#8E8E96': '먹색',
-  '#E4E4E7': '남색',
+  '#E4E4E7': '회색',
 };
 
 /// hex(대소문자·# 유무 무관)로 도감 색 이름을 찾는다. 도감 12색이 아니면 null.
