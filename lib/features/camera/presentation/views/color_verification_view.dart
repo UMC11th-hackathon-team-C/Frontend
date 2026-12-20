@@ -10,6 +10,7 @@ import 'package:team_c_app/features/camera/presentation/views/color_verification
 import 'package:team_c_app/features/camera/presentation/views/color_verification_pending_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/color_verification_success_view.dart';
 import 'package:team_c_app/features/camera/presentation/views/verification_copy.dart';
+import 'package:team_c_app/features/collection/presentation/view_models/collection_view_model.dart';
 
 /// 사진을 인증하는 동안 진행 화면을 보여주고 결과에 따라 성공·실패 화면으로 전환합니다.
 class ColorVerificationView extends ConsumerStatefulWidget {
@@ -65,6 +66,8 @@ class _ColorVerificationViewState extends ConsumerState<ColorVerificationView> {
           .read(colorVerificationRepositoryProvider)
           .verifyPhoto(widget.image.path);
       if (!mounted) return;
+      // 성공하면 서버에 저장됐으니 컬렉션 달력을 다시 받게 함 (모든 달)
+      if (result.isSuccess) ref.invalidate(collectionCalendarProvider);
       setState(() {
         _result = result;
         _isVerifying = false;
