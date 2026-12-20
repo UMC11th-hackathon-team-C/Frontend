@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/router/app_router.dart' show rootNavigatorKey;
+import 'package:team_c_app/core/error/app_exception.dart';
 import 'package:team_c_app/core/widgets/common_button.dart';
 import 'package:team_c_app/features/color_book/data/color_collection_mock.dart';
 import 'package:team_c_app/features/color_book/domain/entities/color_collection.dart';
