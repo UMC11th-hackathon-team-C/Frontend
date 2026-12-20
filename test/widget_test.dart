@@ -76,7 +76,8 @@ void main() {
 
     await tester.ensureVisible(find.text('이달의 물듦'));
     await tester.pumpAndSettle();
-    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('이번 달'), findsOneWidget);
+    expect(find.text('3%'), findsOneWidget);
     const weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
     expect(
       find.textContaining(

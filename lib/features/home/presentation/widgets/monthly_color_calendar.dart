@@ -58,7 +58,7 @@ class MonthlyColorCalendar extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '이번 주',
+                '이번 달',
                 style: AppTextStyles.bodyS.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 10,
@@ -66,8 +66,8 @@ class MonthlyColorCalendar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              if (home.weeklyProgressPercent case final progressPercent?)
-                _WeeklyProgressBar(progressPercent: progressPercent)
+              if (home.monthlyProgressPercent case final progressPercent?)
+                _MonthlyProgressBar(progressPercent: progressPercent)
               else
                 SizedBox(
                   width: 116.667,
@@ -249,8 +249,8 @@ class _CalendarLoadError extends StatelessWidget {
   }
 }
 
-class _WeeklyProgressBar extends StatelessWidget {
-  const _WeeklyProgressBar({required this.progressPercent});
+class _MonthlyProgressBar extends StatelessWidget {
+  const _MonthlyProgressBar({required this.progressPercent});
 
   final int progressPercent;
 

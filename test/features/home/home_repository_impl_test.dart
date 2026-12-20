@@ -68,8 +68,8 @@ void main() {
     expect(home.tomorrowColor?.name, '민트');
     expect(home.tomorrowColor?.hexCode, '#9FE3B4');
     expect(
-      home.weeklyProgressPercent,
-      ((previousVerifiedDate == missionDate ? 1 : 2) / 7 * 100).round(),
+      home.monthlyProgressPercent,
+      ((previousVerifiedDate == missionDate ? 1 : 2) / 31 * 100).round(),
     );
     if (previousVerifiedDate != missionDate &&
         previousVerifiedDate.month == missionDate.month) {
@@ -124,9 +124,48 @@ void main() {
     expect(home.nickname, isNull);
     expect(home.today.color?.name, '올리브');
     expect(home.calendarLoadFailed, isTrue);
-    expect(home.weeklyProgressPercent, isNull);
+    expect(home.monthlyProgressPercent, isNull);
     expect(home.monthRecords, hasLength(1));
     expect(home.monthRecords.single.date, today);
+  });
+
+  test('이번 달 모든 날짜를 인증하면 달성률이 100퍼센트다', () async {
+    final now = DateTime(2026, 12, 20);
+    final today = DateTime(now.year, now.month, now.day);
+    final repository = HomeRepositoryImpl(
+      _FakeHomeRemoteDataSource(
+        nickname: null,
+        mission: TodayMissionEntity(
+          missionId: today.day,
+          missionDate: today,
+          colorId: 4,
+          colorName: '빨강',
+          hexCode: '#FFA8A0',
+          isVerified: true,
+          sourceType: 'RANDOM',
+          tomorrowColor: null,
+        ),
+        calendar: CollectionCalendar(
+          days: [
+            for (var day = 1; day <= 31; day++)
+              CollectionDay(
+                missionId: day,
+                date: DateTime(now.year, now.month, day),
+                colorName: '빨강',
+                hexCode: '#FFA8A0',
+                hasPhoto: true,
+                isVerified: true,
+                isMixed: false,
+              ),
+          ],
+        ),
+      ),
+      now: () => now,
+    );
+
+    final home = await repository.fetchHome();
+
+    expect(home.monthlyProgressPercent, 100);
   });
 
   test('오늘 미션 API 실패여도 달력과 홈 화면 데이터는 유지한다', () async {

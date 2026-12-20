@@ -51,7 +51,7 @@ class _FakeHomeRepository implements HomeRepository {
   Future<HomeEntity> fetchHome() async => HomeEntity(
     nickname: '테스트',
     today: HomeDayEntity(date: today, status: HomeDayStatus.unverified),
-    weeklyProgressPercent: 0,
+    monthlyProgressPercent: 0,
     monthRecords: const [],
   );
 }
