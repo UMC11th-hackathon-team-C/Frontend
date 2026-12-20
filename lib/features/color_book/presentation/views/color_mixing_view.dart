@@ -75,18 +75,18 @@ class _ColorMixingViewState extends ConsumerState<ColorMixingView> {
         fit: StackFit.expand,
         children: [
           Positioned(
+            top: -80,
+            right: -90,
             child: GradationGlow(
               color: AppColors.coral,
               width: 260,
               height: 260,
             ),
-            top: -80,
-            right: -90,
           ),
           Positioned(
-            child: GradationGlow(color: AppColors.blueLight),
             bottom: 164,
             left: -120,
+            child: GradationGlow(color: AppColors.blueLight),
           ),
           SafeArea(
             child: Padding(
@@ -251,7 +251,7 @@ class _OwnedColorSection extends StatelessWidget {
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
               mainAxisExtent:
-                  56 + MediaQuery.textScalerOf(context).scale(12) * 1.4,
+                  57 + MediaQuery.textScalerOf(context).scale(12) * 1.4,
             ),
             itemCount: hexes.length,
             itemBuilder: (context, i) => GestureDetector(
