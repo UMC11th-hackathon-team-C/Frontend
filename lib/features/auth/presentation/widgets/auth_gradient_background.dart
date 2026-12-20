@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_dimens.dart';
+import 'package:team_c_app/app/theme/app_colors.dart';
+import 'package:team_c_app/app/theme/app_dimens.dart';
 
 /// 로그인 계열 화면 공용 배경.
 ///

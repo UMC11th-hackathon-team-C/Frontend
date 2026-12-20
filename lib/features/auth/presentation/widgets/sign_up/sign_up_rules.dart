@@ -1,13 +1,12 @@
-/// 가입 입력 조건. 백엔드 검증 기준과 같아야 함.
-// TODO: 아이디를 영문·숫자 4~20자로 바꾸는 안을 백엔드와 협의 중
-// (백엔드 현재 기준은 4~50자, 기호 _ . - 허용)
+/// 가입 입력 조건. 백엔드 검증 기준과 같아야 함
 abstract final class SignUpRules {
   static const idMinLength = 4;
   static const idMaxLength = 20;
   static const passwordMinLength = 8;
   static const passwordMaxLength = 64;
-  static const nicknameMinLength = 2;
-  static const nicknameMaxLength = 10;
+  // 시안 기준 1~6자 (백엔드도 같은 범위로 바꿀 예정)
+  static const nicknameMinLength = 1;
+  static const nicknameMaxLength = 6;
 
   // 아이디: 영문, 숫자
   static final _idAllowed = RegExp(r'^[A-Za-z0-9]*$');
@@ -20,6 +19,7 @@ abstract final class SignUpRules {
   static const idRange = '$idMinLength~$idMaxLength자';
   static const passwordRange = '$passwordMinLength~$passwordMaxLength자';
   static const nicknameRange = '$nicknameMinLength~$nicknameMaxLength자';
+  static const nicknameMaxLabel = '$nicknameMaxLength자 이하';
 
   static bool idCharsOk(String id) => _idAllowed.hasMatch(id);
   static bool idTooLong(String id) => id.length > idMaxLength;

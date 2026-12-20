@@ -1,12 +1,10 @@
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:team_c_app/app/theme/app_colors.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/app/theme/app_text_styles.dart';
 
-/// 색 조합하기 화면에서 아직 재료를 고르지 않은 빈 슬롯 (점선 + "+")
 class IngredientSlot extends StatelessWidget {
   const IngredientSlot({super.key, required this.label});
 
@@ -14,29 +12,33 @@ class IngredientSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      foregroundPainter: _DashedBorderPainter(),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 13),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '+',
-              style: AppTextStyles.titleL.copyWith(
-                fontWeight: FontWeight.w400,
-                letterSpacing: 0,
-                color: AppColors.textTertiary,
+    return ConstrainedBox(
+      constraints: const BoxConstraints.tightFor(width: 120)
+          .copyWith(minHeight: 96),
+      child: CustomPaint(
+        foregroundPainter: _DashedBorderPainter(),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 13),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '+',
+                style: AppTextStyles.titleL.copyWith(
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0,
+                  color: AppColors.textTertiary,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              label,
-              style: AppTextStyles.captionL.copyWith(
-                color: AppColors.textTertiary,
+              const SizedBox(height: 10),
+              Text(
+                label,
+                style: AppTextStyles.captionL.copyWith(
+                  color: AppColors.textTertiary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

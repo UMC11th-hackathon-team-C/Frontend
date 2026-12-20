@@ -27,6 +27,16 @@ class MainNavigation extends ConsumerWidget {
     FloatingNavItem(label: '마이페이지', iconAsset: 'assets/icons/mypage.png'),
   ];
 
+  /// 하단 바 아이콘을 미리 올려 둠 (스플래시가 넘어오기 전에 부름).
+  /// 안 그러면 처음 들어올 때 선택된 탭의 글자만 먼저 보이고 아이콘이 늦게 나타남
+  static Future<void> precacheIcons(BuildContext context) {
+    return Future.wait([
+      for (final item in _items)
+        precacheImage(AssetImage(item.iconAsset), context),
+      precacheImage(const AssetImage(CameraButton.iconAsset), context),
+    ]);
+  }
+
   void _onTabSelected(int index) {
     navigationShell.goBranch(
       index,
