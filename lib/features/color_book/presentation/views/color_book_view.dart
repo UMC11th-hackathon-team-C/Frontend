@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -119,11 +121,7 @@ class ColorBookView extends ConsumerWidget {
           ),
           if (isEmptyBook)
             Positioned(
-              // 피그마 top 418. 상태바가 높으면 로고 바처럼 그만큼 내림
-              top:
-                  _emptyNoticeTop +
-                  CommonAppBar.topOffsetOf(context) -
-                  CommonAppBar.designTop,
+              top: _emptyNoticeTopOf(context),
               left: 0,
               right: 0,
               // 글자뿐인 카드라 터치를 아래 병 격자로 넘겨서 카드 위에서도 당겨서 새로고침됨
@@ -137,4 +135,20 @@ class ColorBookView extends ConsumerWidget {
   }
 
   static const _emptyNoticeTop = 418.0;
+  static const _emptyNoticeBottomGap = 16.0;
+
+  // 피그마 top 418. 상태바가 높으면 로고 바처럼 그만큼 내림.
+  // 가로 화면처럼 높이가 낮으면 하단 네비게이션 위에 다 보이도록 올림
+  static double _emptyNoticeTopOf(BuildContext context) {
+    final designTop =
+        _emptyNoticeTop +
+        CommonAppBar.topOffsetOf(context) -
+        CommonAppBar.designTop;
+    final maxTop =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).bottom -
+        ColorBookEmptyNotice.height -
+        _emptyNoticeBottomGap;
+    return math.max(0.0, math.min(designTop, maxTop));
+  }
 }

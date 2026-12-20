@@ -8,6 +8,7 @@ class ColorBookEmptyNotice extends StatelessWidget {
   const ColorBookEmptyNotice({super.key});
 
   static const width = 290.0;
+  static const height = 109.0;
 
   @override
   Widget build(BuildContext context) {
