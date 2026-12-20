@@ -204,19 +204,25 @@ class _CalendarDayCell extends StatelessWidget {
             children: [
               if (mark != null) Positioned.fill(child: mark),
               Positioned(
-                left: 5.4,
-                top: 5.4,
-                child: Text(
-                  '${date.day}',
-                  style: AppTextStyles.bodyS.copyWith(
-                    color:
-                        dateTextColor ??
-                        (isInMonth
-                            ? AppColors.textPrimary
-                            : AppColors.textBody),
-                    fontSize: dateFontSize,
-                    fontWeight: dateFontWeight,
-                    height: dateLineHeight,
+                left: 5.385,
+                top: 5.385,
+                child: SizedBox(
+                  width: 12.564,
+                  height: 12.564,
+                  child: Center(
+                    child: Text(
+                      '${date.day}',
+                      style: AppTextStyles.bodyS.copyWith(
+                        color:
+                            dateTextColor ??
+                            (isInMonth
+                                ? AppColors.textPrimary
+                                : AppColors.textBody),
+                        fontSize: dateFontSize,
+                        fontWeight: dateFontWeight,
+                        height: dateLineHeight,
+                      ),
+                    ),
                   ),
                 ),
               ),

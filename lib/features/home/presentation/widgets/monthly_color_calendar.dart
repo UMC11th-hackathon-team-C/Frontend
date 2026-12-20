@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/calendar/calendar_date_grid.dart';
 import '../../../../core/widgets/calendar/calendar_legend.dart';
+import '../../../../core/widgets/color_mark.dart';
 import '../../domain/entities/home_day_entity.dart';
 import '../../domain/entities/home_entity.dart';
 import 'selected_day_preview_card.dart';
@@ -14,6 +16,7 @@ class MonthlyColorCalendar extends StatelessWidget {
     required this.selectedDay,
     required this.selectedDate,
     required this.onDateSelected,
+    required this.onRetry,
     this.selectedDayPreviewKey,
     super.key,
   });
@@ -22,6 +25,7 @@ class MonthlyColorCalendar extends StatelessWidget {
   final HomeDayEntity selectedDay;
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateSelected;
+  final VoidCallback onRetry;
   final GlobalKey? selectedDayPreviewKey;
 
   @override
@@ -62,43 +66,128 @@ class MonthlyColorCalendar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _WeeklyProgressBar(progressPercent: home.weeklyProgressPercent),
+              if (home.weeklyProgressPercent case final progressPercent?)
+                _WeeklyProgressBar(progressPercent: progressPercent)
+              else
+                SizedBox(
+                  width: 116.667,
+                  child: Text(
+                    '—',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.captionL.copyWith(
+                      color: AppColors.textTertiary,
+                      fontSize: 10,
+                      height: 1,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 13),
-          CalendarDateGrid(
-            month: DateTime(today.year, today.month),
-            today: today,
-            selectedDate: _sameDate(selectedDate, today) ? null : selectedDate,
-            onDateSelected: onDateSelected,
-            weekdayRowHeight: 32.538,
-            weekdayHorizontalPadding: 18,
-            dateGridPadding: const EdgeInsets.fromLTRB(
-              3.59,
-              5.385,
-              3.59,
-              5.385,
+          if (home.calendarLoadFailed) ...[
+            _CalendarLoadError(onRetry: onRetry),
+            const SizedBox(height: 13),
+          ] else ...[
+            CalendarDateGrid(
+              month: DateTime(today.year, today.month),
+              today: today,
+              selectedDate: _sameDate(selectedDate, today)
+                  ? null
+                  : selectedDate,
+              onDateSelected: onDateSelected,
+              weekdayRowHeight: 32.538,
+              weekdayHorizontalPadding: 18,
+              dateGridPadding: const EdgeInsets.fromLTRB(
+                3.59,
+                5.385,
+                3.59,
+                5.385,
+              ),
+              weekdayFontSize: 11,
+              weekdayFontWeight: FontWeight.w700,
+              weekdayLineHeight: 1,
+              dateFontSize: 10,
+              dateFontWeight: FontWeight.w500,
+              dateLineHeight: 1,
+              cellRadius: 10.769,
+              saturdayColor: const Color(0xFF5374E1),
+              weekdayTextColor: AppColors.gray800,
+              dateTextColor: AppColors.gray800,
+              outsideMonthCellColor: const Color(0xFFF7F7F7),
+              markBuilder: (date) {
+                final day = _dayForDate(date);
+                if (day == null || day.status == HomeDayStatus.unverified) {
+                  return null;
+                }
+                final markType = switch (day.status) {
+                  HomeDayStatus.verified => ColorMarkType.filled,
+                  HomeDayStatus.missed => ColorMarkType.missed,
+                  HomeDayStatus.reserved => ColorMarkType.reserved,
+                  HomeDayStatus.unverified => null,
+                };
+                if (markType == null) return null;
+
+                final isTomorrow = _sameDate(
+                  date,
+                  DateTime(today.year, today.month, today.day + 1),
+                );
+                return Stack(
+                  children: [
+                    Positioned(
+                      left: 5.385,
+                      bottom: 5.385,
+                      child: SizedBox(
+                        key: const ValueKey('monthly-calendar-color-mark'),
+                        width: 29.615,
+                        height: 17.949,
+                        child: Center(
+                          child: ColorMark(
+                            type: markType,
+                            colorHex: day.color?.hexCode,
+                            width: 28.718,
+                            height: 17.622,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (day.isMixedColor &&
+                        day.status == HomeDayStatus.verified)
+                      const Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Icon(
+                          Icons.auto_awesome,
+                          size: 10,
+                          color: AppColors.gray700,
+                        ),
+                      ),
+                    if (day.status == HomeDayStatus.reserved && isTomorrow)
+                      Positioned(
+                        left: 24,
+                        top: 7,
+                        child: Text(
+                          '내일',
+                          style: AppTextStyles.captionS.copyWith(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF5FCFA6),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
-            weekdayFontSize: 11,
-            weekdayFontWeight: FontWeight.w700,
-            weekdayLineHeight: 1,
-            dateFontSize: 10,
-            dateFontWeight: FontWeight.w500,
-            dateLineHeight: 1,
-            cellRadius: 10.769,
-            saturdayColor: const Color(0xFF5374E1),
-            weekdayTextColor: AppColors.gray800,
-            dateTextColor: AppColors.gray800,
-            outsideMonthCellColor: const Color(0xFFF7F7F7),
-          ),
-          const SizedBox(height: 13),
-          const CalendarLegend(),
-          const SizedBox(height: 13),
+            const SizedBox(height: 13),
+            const CalendarLegend(),
+            const SizedBox(height: 13),
+          ],
           SelectedDayPreviewCard(
             key: selectedDayPreviewKey,
             day: selectedDay,
             today: today,
-            onTap: () {},
+            colorMark: _previewColorMark(selectedDay),
+            onTap: () => context.goNamed('collection'),
           ),
         ],
       ),
@@ -109,6 +198,71 @@ class MonthlyColorCalendar extends StatelessWidget {
       first.year == second.year &&
       first.month == second.month &&
       first.day == second.day;
+
+  HomeDayEntity? _dayForDate(DateTime date) {
+    for (final day in home.monthRecords) {
+      if (_sameDate(day.date, date)) return day;
+    }
+    return null;
+  }
+
+  Widget? _previewColorMark(HomeDayEntity day) {
+    final markType = switch (day.status) {
+      HomeDayStatus.verified => ColorMarkType.filled,
+      HomeDayStatus.missed => ColorMarkType.missed,
+      HomeDayStatus.reserved => ColorMarkType.reserved,
+      HomeDayStatus.unverified when day.color != null => ColorMarkType.filled,
+      HomeDayStatus.unverified => null,
+    };
+    if (markType == null) return null;
+
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        ColorMark(
+          type: markType,
+          colorHex: day.color?.hexCode,
+          width: 34,
+          height: 20,
+        ),
+        if (day.isMixedColor && day.status == HomeDayStatus.verified)
+          const Positioned(
+            top: -3,
+            right: -3,
+            child: Icon(Icons.auto_awesome, size: 8, color: AppColors.gray700),
+          ),
+      ],
+    );
+  }
+}
+
+class _CalendarLoadError extends StatelessWidget {
+  const _CalendarLoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 8),
+      child: Column(
+        children: [
+          Text(
+            '달력 정보를 불러오지 못했어요.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyM.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: const Text('다시 시도'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _WeeklyProgressBar extends StatelessWidget {

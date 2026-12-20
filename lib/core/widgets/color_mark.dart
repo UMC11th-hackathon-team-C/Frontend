@@ -24,16 +24,7 @@ class ColorMark extends StatelessWidget {
     return switch (type) {
       ColorMarkType.filled => _filled(colorHex!),
       ColorMarkType.missed => _asset('assets/icons/color-mark-dot.svg'),
-      ColorMarkType.reserved => Stack(
-        alignment: Alignment.center,
-        children: [
-          _asset(
-            'assets/icons/color-mark.svg',
-            tint: AppColors.mintLight.withValues(alpha: 0.4),
-          ),
-          _asset('assets/icons/color-mark-dot.svg', tint: AppColors.mint),
-        ],
-      ),
+      ColorMarkType.reserved => _reserved(),
     };
   }
 
@@ -61,6 +52,22 @@ class ColorMark extends StatelessWidget {
         width: width,
         height: height,
       ),
+    );
+  }
+
+  Widget _reserved() {
+    final reservedColor = colorHex == null
+        ? AppColors.mint
+        : brushColorsFromHex(colorHex!).last;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        _asset(
+          'assets/icons/color-mark.svg',
+          tint: reservedColor.withValues(alpha: 0.28),
+        ),
+        _asset('assets/icons/color-mark-dot.svg', tint: reservedColor),
+      ],
     );
   }
 }

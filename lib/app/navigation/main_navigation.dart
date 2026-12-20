@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_dimens.dart';
+import '../../features/home/presentation/view_models/home_view_model.dart';
 import 'camera_button.dart';
 import 'floating_nav_bar.dart';
 
 /// 하단 플로팅 네비게이션을 가진 메인 화면 틀.
 ///
 /// 탭 순서는 `app_router.dart`의 branches 순서와 같아야 함
-class MainNavigation extends StatelessWidget {
+class MainNavigation extends ConsumerWidget {
   const MainNavigation({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -33,7 +35,8 @@ class MainNavigation extends StatelessWidget {
     ]);
   }
 
-  void _onTabSelected(int index) {
+  void _onTabSelected(int index, WidgetRef ref) {
+    if (index == 0) ref.invalidate(homeViewModelProvider);
     navigationShell.goBranch(
       index,
       // 현재 탭 다시 누르면 그 탭의 첫 화면으로 돌아감
@@ -42,7 +45,7 @@ class MainNavigation extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       // 본문이 네비게이션 뒤까지 깔리게 해서 바가 떠 보이게 함
       extendBody: true,
@@ -57,7 +60,7 @@ class MainNavigation extends StatelessWidget {
         child: FloatingNavBar(
           items: _items,
           currentIndex: navigationShell.currentIndex,
-          onTabSelected: _onTabSelected,
+          onTabSelected: (index) => _onTabSelected(index, ref),
           trailing: CameraButton(
             size: FloatingNavBar.height,
             // TODO: 촬영·갤러리 라우트 정해지면 연결

@@ -10,13 +10,18 @@ import 'package:team_c_app/features/color_draw/domain/entities/today_mission_ent
 import 'package:team_c_app/features/color_draw/domain/repositories/today_color_draw_repository.dart';
 import 'package:team_c_app/features/color_draw/domain/repositories/today_mission_repository.dart';
 import 'package:team_c_app/features/color_draw/data/repositories/today_mission_repository_impl.dart';
+import 'package:team_c_app/features/collection/domain/entities/collection_calendar.dart';
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import 'package:team_c_app/features/home/data/datasources/home_remote_data_source.dart';
 
 void main() {
   testWidgets('색 뽑기가 끝나면 오늘의 색 결과와 홈 이동 버튼을 보여준다', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
@@ -62,6 +67,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(
               existingDraw: TodayColorDrawEntity(
@@ -89,6 +97,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
@@ -132,6 +143,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
@@ -160,6 +174,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(
+              mission: _missionFromDraw(repository.drawResult),
+            ),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(repository),
           todayMissionRepositoryProvider.overrideWithValue(
             _FakeTodayMissionRepository(
@@ -172,7 +191,7 @@ void main() {
     );
     appRouter.go('/home');
     await tester.pumpAndSettle();
-    expect(find.text('빨강'), findsAtLeastNWidgets(1));
+    expect(find.text('살구'), findsAtLeastNWidgets(1));
 
     appRouter.go('/color-draw/today');
     await tester.pumpAndSettle();
@@ -210,6 +229,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: reservedMission),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
@@ -281,6 +303,17 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(
+              mission: _missionFromDraw(
+                TodayColorDrawEntity(
+                  drawDate: mission.missionDate,
+                  colorName: mission.colorName,
+                  colorHexCode: mission.hexCode,
+                ),
+              ),
+            ),
+          ),
           todayColorDrawRepositoryProvider.overrideWithValue(
             _FakeTodayColorDrawRepository(),
           ),
@@ -322,6 +355,9 @@ Future<void> _expectMissionColorSpin(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        homeRemoteDataSourceProvider.overrideWithValue(
+          _FakeHomeRemoteDataSource(mission: mission),
+        ),
         todayColorDrawRepositoryProvider.overrideWithValue(
           _FakeTodayColorDrawRepository(),
         ),
@@ -376,6 +412,22 @@ class _FakeTodayColorDrawRepository implements TodayColorDrawRepository {
   Future<void> saveTodayDraw(TodayColorDrawEntity result) async {
     existingDraw = result;
   }
+}
+
+class _FakeHomeRemoteDataSource implements HomeRemoteDataSource {
+  const _FakeHomeRemoteDataSource({required this.mission});
+
+  final TodayMissionEntity mission;
+  final CollectionCalendar calendar = const CollectionCalendar(days: []);
+
+  @override
+  Future<String?> fetchNickname() async => '유니';
+
+  @override
+  Future<TodayMissionEntity> fetchTodayMission() async => mission;
+
+  @override
+  Future<CollectionCalendar> fetchCalendar(DateTime month) async => calendar;
 }
 
 class _FakeTodayMissionRepository implements TodayMissionRepository {

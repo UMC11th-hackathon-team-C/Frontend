@@ -1,56 +1,170 @@
 import '../../domain/entities/home_day_entity.dart';
 import '../../domain/entities/home_entity.dart';
 import '../../domain/repositories/home_repository.dart';
+import '../../../color_draw/domain/entities/today_mission_entity.dart';
+import '../../../collection/domain/entities/collection_calendar.dart';
+import '../datasources/home_remote_data_source.dart';
 
-/// 홈 시안의 2026년 12월 예시 데이터를 제공한다.
+/// 홈에 필요한 API 응답을 결합한다. API 실패 시 예시 데이터를 반환하지 않는다.
 class HomeRepositoryImpl implements HomeRepository {
-  const HomeRepositoryImpl();
+  const HomeRepositoryImpl(this._remoteDataSource);
+
+  final HomeRemoteDataSource _remoteDataSource;
 
   @override
   Future<HomeEntity> fetchHome() async {
-    const red = HomeColorEntity(name: '빨강', hexCode: '#FFA8A0');
-    const sky = HomeColorEntity(name: '하늘', hexCode: '#9EDCF2');
-    const mint = HomeColorEntity(name: '민트', hexCode: '#9FE3B4');
-    const lemon = HomeColorEntity(name: '레몬', hexCode: '#FFE680');
-
-    final today = _day(15, red, status: HomeDayStatus.unverified);
+    final now = DateTime.now();
+    final todayDate = DateTime(now.year, now.month, now.day);
+    final weekStart = DateTime(
+      todayDate.year,
+      todayDate.month,
+      todayDate.day - (todayDate.weekday - DateTime.monday),
+    );
+    final months = <DateTime>[
+      DateTime(todayDate.year, todayDate.month),
+      if (weekStart.year != todayDate.year ||
+          weekStart.month != todayDate.month)
+        DateTime(weekStart.year, weekStart.month),
+    ];
+    final results = await Future.wait<Object?>([
+      _remoteDataSource
+          .fetchNickname()
+          .then<Object?>((value) => value)
+          .catchError((_) => null),
+      _remoteDataSource.fetchTodayMission().then<Object?>((value) => value),
+      _fetchCalendars(months),
+    ]);
+    final nickname = results[0] as String?;
+    final mission = results[1] as TodayMissionEntity;
+    final calendars = results[2] as List<CollectionCalendar>?;
+    final apiRecords = calendars == null
+        ? const <HomeDayEntity>[]
+        : [
+            for (final calendar in calendars)
+              for (final day in calendar.days) _toHomeDay(day, todayDate),
+          ];
+    final apiMonthRecords = apiRecords
+        .where(
+          (day) =>
+              day.date.year == todayDate.year &&
+              day.date.month == todayDate.month,
+        )
+        .toList();
+    final today = _toMissionDay(mission);
+    final tomorrowColorData = mission.tomorrowColor;
+    final tomorrowColor = tomorrowColorData == null
+        ? null
+        : HomeColorEntity(
+            name: tomorrowColorData.name,
+            hexCode: tomorrowColorData.hexCode,
+          );
+    final tomorrowDate = DateTime(
+      today.date.year,
+      today.date.month,
+      today.date.day + 1,
+    );
+    final tomorrowReservation = tomorrowColor == null
+        ? null
+        : HomeDayEntity(
+            date: tomorrowDate,
+            status: HomeDayStatus.reserved,
+            color: tomorrowColor,
+            isMixedColor: true,
+          );
+    final baseRecords = apiMonthRecords;
+    final pastDaysWithoutRecords = [
+      if (calendars != null)
+        for (var dayOfMonth = 1; dayOfMonth < todayDate.day; dayOfMonth++)
+          if (!apiMonthRecords.any((record) => record.date.day == dayOfMonth))
+            HomeDayEntity(
+              date: DateTime(todayDate.year, todayDate.month, dayOfMonth),
+              status: HomeDayStatus.missed,
+            ),
+    ];
+    final records = [
+      for (final record in baseRecords)
+        if (!_isSameDate(record.date, today.date) &&
+            (tomorrowReservation == null ||
+                !_isSameDate(record.date, tomorrowReservation.date)))
+          record,
+      ...pastDaysWithoutRecords,
+      today,
+      if (tomorrowReservation != null &&
+          tomorrowReservation.date.year == todayDate.year &&
+          tomorrowReservation.date.month == todayDate.month)
+        tomorrowReservation,
+    ]..sort((first, second) => first.date.compareTo(second.date));
 
     return HomeEntity(
-      nickname: '유니',
+      nickname: nickname,
       today: today,
-      weeklyProgressPercent: 29,
-      monthRecords: [
-        _day(1, red),
-        _day(2, const HomeColorEntity(name: '살구', hexCode: '#FFC48A')),
-        _day(3, sky),
-        _day(4, const HomeColorEntity(name: '라벤더 퍼플', hexCode: '#B8A1E3')),
-        _day(5, const HomeColorEntity(name: '핑크', hexCode: '#FFB4D5')),
-        _day(6, mint),
-        _day(7, null, status: HomeDayStatus.missed),
-        _day(8, null, status: HomeDayStatus.missed),
-        _day(9, sky),
-        _day(10, lemon),
-        _day(11, const HomeColorEntity(name: '퍼플', hexCode: '#C77DFF')),
-        _day(12, red, isMixedColor: true),
-        _day(13, lemon),
-        _day(14, const HomeColorEntity(name: '올리브', hexCode: '#CEDA9D')),
-        today,
-        _day(16, mint, status: HomeDayStatus.reserved),
-      ],
+      tomorrowColor: tomorrowColor,
+      weeklyProgressPercent: calendars == null
+          ? null
+          : _weeklyProgressPercent(apiRecords, weekStart, todayDate),
+      calendarLoadFailed: calendars == null,
+      monthRecords: records,
     );
   }
 
-  HomeDayEntity _day(
-    int day,
-    HomeColorEntity? color, {
-    HomeDayStatus status = HomeDayStatus.verified,
-    bool isMixedColor = false,
-  }) {
+  Future<List<CollectionCalendar>?> _fetchCalendars(
+    List<DateTime> months,
+  ) async {
+    try {
+      return await Future.wait(months.map(_remoteDataSource.fetchCalendar));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  HomeDayEntity _toMissionDay(TodayMissionEntity mission) {
     return HomeDayEntity(
-      date: DateTime(2026, 12, day),
-      status: status,
-      color: color,
-      isMixedColor: isMixedColor,
+      date: DateTime(
+        mission.missionDate.year,
+        mission.missionDate.month,
+        mission.missionDate.day,
+      ),
+      status: mission.isVerified
+          ? HomeDayStatus.verified
+          : HomeDayStatus.unverified,
+      color: HomeColorEntity(name: mission.colorName, hexCode: mission.hexCode),
+      isMixedColor: mission.isMixed,
     );
   }
+
+  HomeDayEntity _toHomeDay(CollectionDay day, DateTime today) {
+    final date = DateTime(day.date.year, day.date.month, day.date.day);
+    final status = day.isVerified
+        ? HomeDayStatus.verified
+        : _isSameDate(date, today)
+        ? HomeDayStatus.unverified
+        : date.isBefore(today)
+        ? HomeDayStatus.missed
+        : HomeDayStatus.reserved;
+    return HomeDayEntity(
+      date: date,
+      status: status,
+      color: HomeColorEntity(name: day.colorName, hexCode: day.hexCode),
+      isMixedColor: day.isMixed,
+    );
+  }
+
+  int _weeklyProgressPercent(
+    List<HomeDayEntity> records,
+    DateTime weekStart,
+    DateTime today,
+  ) {
+    final verifiedDays = records.where(
+      (day) =>
+          day.status == HomeDayStatus.verified &&
+          !day.date.isBefore(weekStart) &&
+          !day.date.isAfter(today),
+    );
+    return ((verifiedDays.length / DateTime.daysPerWeek) * 100).round();
+  }
+
+  bool _isSameDate(DateTime first, DateTime second) =>
+      first.year == second.year &&
+      first.month == second.month &&
+      first.day == second.day;
 }

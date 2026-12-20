@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../color_draw/presentation/providers/today_color_draw_repository_provider.dart';
+import '../../data/datasources/home_remote_data_source.dart';
 import '../../domain/entities/home_day_entity.dart';
 import '../../domain/entities/home_entity.dart';
 import '../../data/repositories/home_repository_impl.dart';
@@ -8,7 +9,7 @@ import '../../domain/repositories/home_repository.dart';
 import '../states/home_state.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => const HomeRepositoryImpl(),
+  (ref) => HomeRepositoryImpl(ref.watch(homeRemoteDataSourceProvider)),
 );
 
 final homeViewModelProvider = AsyncNotifierProvider<HomeViewModel, HomeState>(
@@ -25,7 +26,10 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       final todayDraw = await ref
           .watch(todayColorDrawRepositoryProvider)
           .fetchTodayDraw();
-      if (todayDraw != null) {
+      if (todayDraw != null &&
+          _isSameDate(todayDraw.drawDate, DateTime.now()) &&
+          (home.today.color == null ||
+              !_isSameDate(todayDraw.drawDate, home.today.date))) {
         restoredToday = HomeDayEntity(
           date: todayDraw.drawDate,
           status: HomeDayStatus.unverified,
@@ -51,7 +55,9 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       home: HomeEntity(
         nickname: home.nickname,
         today: today,
+        tomorrowColor: home.tomorrowColor,
         weeklyProgressPercent: home.weeklyProgressPercent,
+        calendarLoadFailed: home.calendarLoadFailed,
         monthRecords: records,
       ),
     );
