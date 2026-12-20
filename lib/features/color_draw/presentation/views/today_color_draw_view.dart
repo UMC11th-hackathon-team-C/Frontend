@@ -329,6 +329,17 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     context.go('/home');
   }
 
+  Future<void> _skipDraw() async {
+    final mission = _todayMission;
+    if (mission == null) {
+      if (mounted) context.go('/home');
+      return;
+    }
+
+    // 건너뛴 오늘 미션도 재진입 확인용으로 저장해 슬롯 화면이 반복되지 않게 합니다.
+    await _saveMissionAndGoHome(mission);
+  }
+
   Future<void> _spinReelToColor(int reelIndex, String colorHex) async {
     final controller = _reelControllers[reelIndex];
     final symbolIndex = _reelColorHexCodes[reelIndex].indexOf(colorHex);
@@ -461,13 +472,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
                       _DrawHeader(
                         showSkip: !isResultShown,
                         resultMode: isResultShown,
-                        onSkip: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go('/home');
-                          }
-                        },
+                        onSkip: _skipDraw,
                       ),
                       SizedBox(height: isResultShown ? 2 : 30),
                       if (isResultShown) ...[

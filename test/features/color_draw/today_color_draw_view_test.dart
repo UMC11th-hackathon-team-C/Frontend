@@ -94,6 +94,42 @@ void main() {
     expect(find.text('레버 당기기'), findsNothing);
   });
 
+  testWidgets('건너뛰기 기록이 있으면 같은 날 재진입해도 슬롯 화면을 다시 띄우지 않는다', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakeTodayColorDrawRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(repository),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('건너뛰기'));
+    await tester.pumpAndSettle();
+
+    expect(repository.existingDraw, isNotNull);
+    expect(repository.existingDraw!.missionId, 101);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(find.text('레버 당기기'), findsNothing);
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(find.text('레버 당기기'), findsNothing);
+  });
+
   testWidgets('다른 계정의 오늘 추첨 기록이면 색 뽑기 화면을 보여준다', (WidgetTester tester) async {
     final today = DateTime.now();
     await tester.pumpWidget(
