@@ -7,7 +7,7 @@
 1. Issue를 만듭니다. ([5. Issue 작성 규칙](#5-issue-작성-규칙))
 2. `develop`의 최신 코드를 받아 작업 브랜치를 만듭니다.
 3. 작업하고 커밋합니다. 커밋 메시지 끝에 Issue 번호를 붙입니다.
-4. [PR 전 확인 명령](#코드-포맷팅)을 통과시킨 뒤 `develop`으로 PR을 올립니다.
+4. [PR 전 확인 명령](#코드-포맷팅)을 통과시킨 뒤 `develop`으로 PR을 올립니다. 하위 작업 브랜치는 `develop`이 아니라 부모 기능 브랜치로 PR을 올립니다.
 5. 팀원 1명 이상에게 리뷰를 받고 Merge합니다.
 
 ```bash
@@ -22,7 +22,7 @@ Git Flow를 단순화한 방식을 씁니다. 원래 Git Flow의 `release/`·`ho
 
 ```text
 main ─────────────────────────────── 제출 시점에 develop을 합침
-  └─ develop ─────────────────────── 모든 작업 PR이 모이는 곳
+  └─ develop ─────────────────────── 작업 브랜치 PR이 모이는 곳 (하위 작업 브랜치 제외)
        ├─ feat/collection-view ───── PR → develop
        │    └─ feat/collection-photo-modal ── PR → feat/collection-view
        └─ fix/signup-keyboard ────── PR → develop
@@ -31,7 +31,7 @@ main ─────────────────────────
 | 브랜치          | 역할                                         |
 | --------------- | -------------------------------------------- |
 | `main`          | 제출용. 제출할 때만 `develop`을 합칩니다.    |
-| `develop`       | 개발 통합. 모든 작업 브랜치의 PR 대상입니다. |
+| `develop`       | 개발 통합. 작업 브랜치의 PR 대상입니다. 하위 작업 브랜치는 부모 기능 브랜치로 PR합니다. |
 | 작업 브랜치     | `develop`에서 분기해 작업한 뒤 PR로 합칩니다. |
 | 하위 작업 브랜치 | 큰 기능을 나눠 작업할 때 기능 브랜치에서 다시 분기하고, PR로 기능 브랜치에 합칩니다. 기능이 완성되면 기능 브랜치를 `develop`으로 PR합니다. |
 
@@ -91,7 +91,16 @@ fix: 컬러 도감 색상 표시 오류 수정 (#15)
 - 여러 기능에서 함께 쓰는 코드는 `lib/core/`에, 앱 전역 설정(라우터, 테마, 네비게이션)은 `lib/app/`에 둡니다.
 - 한 기능 안에서만 쓰는 위젯은 그 기능의 `presentation/widgets/`에 두고, 두 곳 이상에서 쓰게 되면 `core/widgets/`로 옮깁니다.
 - 라우트는 자기 기능의 `presentation/routes/{기능명}_routes.dart`에만 추가하고, 메인 라우터(`lib/app/router/app_router.dart`)에서 합칩니다.
-- 이미지·아이콘·폰트는 `assets/` 아래 해당 폴더에 넣습니다. 새 폴더를 만들었다면 `pubspec.yaml`에 등록합니다.
+- 이미지·아이콘·폰트는 `assets/` 아래 해당 폴더에 넣습니다. 이미지·아이콘용 새 폴더를 만들었다면 `pubspec.yaml`의 `assets`에 등록합니다.
+- 폰트는 기존 `assets/fonts/`에 넣더라도 파일마다 `pubspec.yaml`의 `fonts`에 등록합니다. 새 글꼴은 `family`를 추가하고, 기존 글꼴의 새 굵기는 그 `family` 아래에 `asset`과 `weight`를 추가합니다. 등록하지 않으면 화면에 지정한 폰트가 적용되지 않습니다.
+
+```yaml
+fonts:
+  - family: IBMPlexSansKR
+    fonts:
+      - asset: assets/fonts/IBMPlexSansKR-Medium.ttf
+        weight: 500
+```
 
 ### 레이어 규칙
 
@@ -133,8 +142,8 @@ flutter test
 
 ## 6. Pull Request 규칙
 
-- 작업 브랜치에서 `develop`으로 PR을 만듭니다.
-- `develop`의 최신 내용을 반영하고 충돌(Conflict)을 해결한 상태로 올립니다.
+- 작업 브랜치에서 `develop`으로 PR을 만듭니다. 단, 하위 작업 브랜치는 부모 기능 브랜치로 PR을 만듭니다.
+- PR 대상 브랜치(`develop` 또는 부모 기능 브랜치)의 최신 내용을 반영하고 충돌(Conflict)을 해결한 상태로 올립니다.
 - PR 템플릿에 맞춰 작성합니다.
   - 관련 이슈는 `Closes #이슈번호`로 연결합니다.
   - 작업 내용과 확인한 항목, 제한 사항(API 미연결, 임시 데이터 등)을 적습니다.

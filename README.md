@@ -4,7 +4,12 @@
 
 매일 뽑은 '오늘의 색'을 일상 속에서 찾아 사진으로 인증하고, 모은 색을 달력과 컬러 도감에 쌓아 가는 앱입니다.
 
-<!-- TODO: 스크린샷 -->
+<table align="center">
+  <tr>
+    <td><img src="assets/images/main_image.png" width="250"></td>
+    <td><img src="assets/images/home_image.png" width="250"></td>
+  </tr>
+</table>
 
 ## ✨ 주요 기능
 
@@ -26,16 +31,16 @@
 
 <table>
   <tr>
-    <td align="center">
-      <a href="https://github.com/chaemin58"><img src="https://github.com/.png" width="100"><br><b>차밍 / 유채민</b></a><br>
+    <td align="center" valign="top" width="250">
+      <a href="https://github.com/chaemin58"><img src="https://github.com/chaemin58.png" width="100"><br><b>차밍 / 유채민</b></a><br>
       Front-End<br>컬렉션, 컬러 도감
     </td>
-    <td align="center">
-      <a href="https://github.com/choiyunseok0"><img src="https://github.com/.png" width="100"><br><b>리야 / 최윤석</b></a><br>
+    <td align="center" valign="top" width="250">
+      <a href="https://github.com/choiyunseok0"><img src="https://github.com/choiyunseok0.png" width="100"><br><b>리야 / 최윤석</b></a><br>
       Front-End<br>홈, 카메라
     </td>
-    <td align="center">
-      <a href="https://github.com/rkdalsrna"><img src="https://github.com/.png" width="100"><br><b>구민 / 강민구</b></a><br>
+    <td align="center" valign="top" width="250">
+      <a href="https://github.com/rkdalsrna"><img src="https://github.com/rkdalsrna.png" width="100"><br><b>구민 / 강민구</b></a><br>
       Front-End<br>로그인, 토큰 관리, 마이페이지
     </td>
   </tr>
