@@ -22,7 +22,7 @@ class EmptyJarCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(
-                  'assets/icons/empty-jar.svg',
+                  'assets/icons/empty_jar.svg',
                   width: 64,
                   height: 40,
                 ),
