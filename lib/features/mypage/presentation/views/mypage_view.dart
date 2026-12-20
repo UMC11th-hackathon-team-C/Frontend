@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_c_app/app/theme/app_dimens.dart';
 import 'package:team_c_app/core/widgets/common_app_bar.dart';
+import 'package:team_c_app/core/widgets/common_refresh.dart';
 
 import '../view_models/mypage_view_model.dart';
 import '../widgets/mypage_background.dart';
@@ -83,7 +84,7 @@ class MypageView extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           MypageBackground(
-            child: RefreshIndicator(
+            child: CommonRefresh(
               onRefresh: () => _onRefresh(ref),
               child: SingleChildScrollView(
                 // 내용이 짧아도 당겨서 새로고침할 수 있게 함

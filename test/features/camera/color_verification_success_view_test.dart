@@ -68,7 +68,7 @@ void main() {
       expect(find.byType(ColorVerificationSuccessView), findsOneWidget);
       expect(find.text('색깔 인증 성공!'), findsOneWidget);
       expect(find.text('민트를 컬러 도감에 등록했어요'), findsOneWidget);
-      expect(find.text('사진 속 대표색 5개'), findsOneWidget);
+      expect(find.text('사진 속 대표색'), findsOneWidget);
       expect(find.text('2번째 색이 오늘의 색과 일치해요'), findsOneWidget);
       expect(find.byKey(const ValueKey('verification-photo')), findsOneWidget);
       expect(find.text('도감에서 보기'), findsOneWidget);
@@ -155,7 +155,7 @@ void main() {
 
       expect(find.text('아쉽게도 민트를 못 찾았어요'), findsOneWidget);
       expect(find.text('이 사진은 저장되지 않아요\n몇 번이든 다시 찍을 수 있어요'), findsOneWidget);
-      expect(find.text('사진 속 대표색 5개'), findsOneWidget);
+      expect(find.text('사진 속 대표색'), findsOneWidget);
       expect(find.text('오늘의 색과 일치하는 색을 찾지 못했어요'), findsOneWidget);
       expect(find.text('홈으로'), findsOneWidget);
       expect(find.text('다시 찍기'), findsOneWidget);

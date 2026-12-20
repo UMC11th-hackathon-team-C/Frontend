@@ -51,6 +51,23 @@ void main() {
     expect(result.colorHexCode, isEmpty);
   });
 
+  test('대표색은 최대 5개까지만 쓴다', () {
+    final json = response(matchedIndex: 2)
+      ..['representativeColors'] = [
+        '#111111',
+        '#222222',
+        '#333333',
+        '#444444',
+        '#555555',
+        '#666666',
+        '#777777',
+      ];
+    final result = ColorVerificationDto.fromJson(json).toEntity();
+
+    expect(result.representativeColorHexCodes, hasLength(5));
+    expect(result.matchedIndex, 1);
+  });
+
   test('범위를 벗어난 matchedIndex는 표시하지 않는다', () {
     expect(
       ColorVerificationDto.fromJson(response(matchedIndex: 0))
