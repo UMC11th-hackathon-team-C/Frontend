@@ -195,7 +195,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
         return;
       }
 
-      if (state.mission.isMixed) {
+      if (_shouldSkipDraw(state.mission)) {
         await _saveMissionAndGoHome(state.mission);
         return;
       }
@@ -245,7 +245,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
         return;
       }
 
-      if (mission.isMixed) {
+      if (_shouldSkipDraw(mission)) {
         await _saveMissionAndGoHome(mission);
         return;
       }
@@ -328,6 +328,20 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     ref.invalidate(homeViewModelProvider);
     context.go('/home');
   }
+
+  Future<void> _skipDraw() async {
+    final mission = _todayMission;
+    if (mission == null) {
+      if (mounted) context.go('/home');
+      return;
+    }
+
+    // 건너뛴 오늘 미션도 재진입 확인용으로 저장해 슬롯 화면이 반복되지 않게 합니다.
+    await _saveMissionAndGoHome(mission);
+  }
+
+  bool _shouldSkipDraw(TodayMissionEntity mission) =>
+      mission.isMixed || mission.tomorrowColor != null;
 
   Future<void> _spinReelToColor(int reelIndex, String colorHex) async {
     final controller = _reelControllers[reelIndex];
@@ -461,13 +475,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
                       _DrawHeader(
                         showSkip: !isResultShown,
                         resultMode: isResultShown,
-                        onSkip: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go('/home');
-                          }
-                        },
+                        onSkip: _skipDraw,
                       ),
                       SizedBox(height: isResultShown ? 2 : 30),
                       if (isResultShown) ...[

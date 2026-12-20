@@ -94,6 +94,42 @@ void main() {
     expect(find.text('레버 당기기'), findsNothing);
   });
 
+  testWidgets('건너뛰기 기록이 있으면 같은 날 재진입해도 슬롯 화면을 다시 띄우지 않는다', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakeTodayColorDrawRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: _missionFromDraw(null)),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(repository),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('건너뛰기'));
+    await tester.pumpAndSettle();
+
+    expect(repository.existingDraw, isNotNull);
+    expect(repository.existingDraw!.missionId, 101);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(find.text('레버 당기기'), findsNothing);
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+    expect(find.text('레버 당기기'), findsNothing);
+  });
+
   testWidgets('다른 계정의 오늘 추첨 기록이면 색 뽑기 화면을 보여준다', (WidgetTester tester) async {
     final today = DateTime.now();
     await tester.pumpWidget(
@@ -280,6 +316,47 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('띠링!'), findsNothing);
+    expect(find.text('레버 당기기'), findsNothing);
+    expect(find.textContaining('유니님, 내일은'), findsOneWidget);
+  });
+
+  testWidgets('내일 색이 예약되면 오늘 미션 유형과 관계없이 슬롯 화면을 생략한다', (
+    WidgetTester tester,
+  ) async {
+    final reservedMission = TodayMissionEntity(
+      missionId: 103,
+      missionDate: DateTime.now(),
+      colorId: 1,
+      colorName: '빨강',
+      hexCode: '#FFA8A0',
+      isVerified: false,
+      sourceType: 'RANDOM',
+      tomorrowColor: const TomorrowColorEntity(
+        colorId: 5,
+        name: '민트',
+        hexCode: '#9FE3B4',
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRemoteDataSourceProvider.overrideWithValue(
+            _FakeHomeRemoteDataSource(mission: reservedMission),
+          ),
+          todayColorDrawRepositoryProvider.overrideWithValue(
+            _FakeTodayColorDrawRepository(),
+          ),
+          todayMissionRepositoryProvider.overrideWithValue(
+            _FakeTodayMissionRepository(mission: reservedMission),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
+
+    appRouter.go('/color-draw/today');
+    await tester.pumpAndSettle();
+
     expect(find.text('레버 당기기'), findsNothing);
     expect(find.textContaining('유니님, 내일은'), findsOneWidget);
   });
