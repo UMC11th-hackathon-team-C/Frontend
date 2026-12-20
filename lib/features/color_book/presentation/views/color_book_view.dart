@@ -18,9 +18,6 @@ class ColorBookView extends ConsumerWidget {
     final colorBook = ref.watch(colorBookProvider);
 
     return Scaffold(
-      appBar: const CommonAppBar.logo(),
-      // 빛번짐이 로고 뒤까지 깔리게 함 (SafeArea가 바 높이만큼 내려줌)
-      extendBodyBehindAppBar: true,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -51,45 +48,60 @@ class ColorBookView extends ConsumerWidget {
                 // 실패 화면은 colorBook 상태가 그려 줌
               }
             },
-            child: SafeArea(
-              child: Padding(
-                padding: AppLayout.screenInsets,
-                child: Column(
-                  spacing: 16,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('컬러 도감', style: AppTextStyles.titleL),
-                    Expanded(
-                      child: colorBook.when(
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (e, _) => const SingleChildScrollView(
-                          physics: AlwaysScrollableScrollPhysics(),
-                          child: Text('정보를 불러오지 못했어요.'),
-                        ),
-                        data: (book) {
-                          return Column(
-                            spacing: 16,
-                            children: [
-                              ColorBookInfoBanner(
-                                ownedColorCount: book.collectedCount,
-                                remainingToNextMix: book.remainingToNextMix,
-                                canMixNow: book.canMixNow,
-                                hasMixChance: book.availableMixCount > 0,
-                                reservationColor: book.tomorrowColor,
+            child: Padding(
+              // 로고를 내용과 함께 올리므로 상단 여백을 직접 줌
+              // (하단은 그리드가 스크롤 여백으로 처리)
+              padding: EdgeInsets.only(top: CommonAppBar.topOffsetOf(context)),
+              child: Column(
+                spacing: 16,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 로고는 자체 좌우 여백이 있어 screenInsets 바깥에 둠
+                  const CommonAppBar.logo(primary: false),
+                  Expanded(
+                    child: Padding(
+                      padding: AppLayout.screenInsets,
+                      child: Column(
+                        spacing: 16,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('컬러 도감', style: AppTextStyles.titleL),
+                          Expanded(
+                            child: colorBook.when(
+                              loading: () => const Center(
+                                child: CircularProgressIndicator(),
                               ),
-                              Expanded(
-                                child: ColorJarCardContainer(
-                                  colors: book.colors,
-                                ),
+                              error: (e, _) => const SingleChildScrollView(
+                                physics: AlwaysScrollableScrollPhysics(),
+                                child: Text('정보를 불러오지 못했어요.'),
                               ),
-                            ],
-                          );
-                        },
+                              data: (book) {
+                                return Column(
+                                  spacing: 16,
+                                  children: [
+                                    ColorBookInfoBanner(
+                                      ownedColorCount: book.collectedCount,
+                                      remainingToNextMix:
+                                          book.remainingToNextMix,
+                                      canMixNow: book.canMixNow,
+                                      hasMixChance: book.availableMixCount > 0,
+                                      reservationColor: book.tomorrowColor,
+                                    ),
+                                    Expanded(
+                                      child: ColorJarCardContainer(
+                                        colors: book.colors,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

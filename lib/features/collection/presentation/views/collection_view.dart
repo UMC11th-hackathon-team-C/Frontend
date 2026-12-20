@@ -74,9 +74,6 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     final calendar = ref.watch(collectionCalendarProvider(_month)).value;
 
     return Scaffold(
-      appBar: const CommonAppBar.logo(),
-      // 오른쪽 위 빛번짐이 로고 뒤까지 깔리게 함 (SafeArea가 바 높이만큼 내려줌)
-      extendBodyBehindAppBar: true,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -90,150 +87,166 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
             left: -120,
             child: GradationGlow(color: AppColors.gradationBlue, opacity: 0.4),
           ),
-          SafeArea(
-            child: Padding(
-              padding: AppLayout.screenInsets,
-              child: CommonRefresh(
-                onRefresh: () async {
-                  try {
-                    ref.invalidate(collectionCalendarProvider(_month));
-                    await ref.read(collectionCalendarProvider(_month).future);
-                  } catch (_) {
-                    //실패화면은 collection_calendar이 그려줌
-                  }
-                },
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 16),
-                      const Text('컬렉션', style: AppTextStyles.titleL),
-                      const SizedBox(height: 4),
-                      Text(
-                        '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
-                        style: AppTextStyles.bodyM.copyWith(
-                          color: AppColors.textSecondary,
+          CommonRefresh(
+            onRefresh: () async {
+              try {
+                ref.invalidate(collectionCalendarProvider(_month));
+                await ref.read(collectionCalendarProvider(_month).future);
+              } catch (_) {
+                //실패화면은 collection_calendar이 그려줌
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              // 로고를 내용과 함께 올리므로 상단 여백을 직접 줌
+              padding: EdgeInsets.only(
+                top: CommonAppBar.topOffsetOf(context),
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 로고는 자체 좌우 여백이 있어 screenInsets 바깥에 둠
+                  const CommonAppBar.logo(primary: false),
+                  Padding(
+                    padding: AppLayout.screenInsets,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 16),
+                        const Text('컬렉션', style: AppTextStyles.titleL),
+                        const SizedBox(height: 4),
+                        Text(
+                          '인증한 날을 눌러 그날의 사진을 볼 수 있어요',
+                          style: AppTextStyles.bodyM.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16.15,
-                          vertical: 19.74,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Color(0xFFF9F9F9),
-                          borderRadius: BorderRadius.circular(21.538),
-                          border: Border.all(color: const Color(0xFFEEEEEE)),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x1A555555), blurRadius: 10),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            _CalendarHeader(
-                              month: _month,
-                              onPrevious: () => _moveMonth(-1),
-                              // 이번 달보다 뒤로는 못 넘김 (시안에서 회색 화살표)
-                              onNext:
-                                  _month.isBefore(
-                                    DateTime(_today.year, _today.month),
-                                  )
-                                  ? () => _moveMonth(1)
-                                  : null,
-                            ),
-                            const SizedBox(height: 12.56),
-                            CalendarDateGrid(
-                              month: _month,
-                              inMonthCellColor: const Color(0xFFF9F9F9),
-                              today: _today,
-                              selectedDate: _selectedDate,
-                              onDateSelected: (date) {
-                                // 선택 상태로 바꾸고
-                                setState(() => _selectedDate = date);
+                        SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16.15,
+                            vertical: 19.74,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF9F9F9),
+                            borderRadius: BorderRadius.circular(21.538),
+                            border: Border.all(color: const Color(0xFFEEEEEE)),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A555555),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              _CalendarHeader(
+                                month: _month,
+                                onPrevious: () => _moveMonth(-1),
+                                // 이번 달보다 뒤로는 못 넘김 (시안에서 회색 화살표)
+                                onNext:
+                                    _month.isBefore(
+                                      DateTime(_today.year, _today.month),
+                                    )
+                                    ? () => _moveMonth(1)
+                                    : null,
+                              ),
+                              const SizedBox(height: 12.56),
+                              CalendarDateGrid(
+                                month: _month,
+                                inMonthCellColor: const Color(0xFFF9F9F9),
+                                today: _today,
+                                selectedDate: _selectedDate,
+                                onDateSelected: (date) {
+                                  // 선택 상태로 바꾸고
+                                  setState(() => _selectedDate = date);
 
-                                final day = calendar?.dayOf(date);
-                                // 사진을 보여줄 수 없으면 얼리리턴
-                                if (day == null || !day.isVerified) return;
+                                  final day = calendar?.dayOf(date);
+                                  // 사진을 보여줄 수 없으면 얼리리턴
+                                  if (day == null || !day.isVerified) return;
 
-                                // 모달을 먼저 띄우고, 사진은 모달 안에서 받아옴
-                                final repository = ref.read(
-                                  collectionRepositoryProvider,
-                                );
-                                int? userColorId;
-                                showCollectionPhotoModal(
-                                  context,
-                                  date: date,
-                                  colorName: day.colorName,
-                                  colorHex: day.hexCode,
-                                  loadPhotos: () async {
-                                    final photo = await repository.fetchPhoto(
-                                      day.missionId,
-                                    );
-                                    userColorId = photo.userColorId;
-                                    final url = photo.photoUrl;
-                                    return url == null ? const [] : [url];
-                                  },
-                                  // 사진을 받아온 뒤에만 보이는 버튼이라 userColorId가 채워져 있음
-                                  onViewColor: () {
-                                    final id = userColorId;
-                                    if (id == null) return;
-                                    Navigator.of(
-                                      context,
-                                      rootNavigator: true,
-                                    ).pop();
-                                    context.push('/color-book/$id');
-                                  },
-                                  onDelete: (_) async {
-                                    final confirmed =
-                                        await showDeletePhotoSheet(context);
-                                    if (!confirmed || !context.mounted) return;
-
-                                    // 사진 모달부터 닫음 (모달이 root Navigator에 떠 있음)
-                                    // 실패 스낵바가 모달 딤 밑에 깔리지 않게 하려는 것
-                                    Navigator.of(
-                                      context,
-                                      rootNavigator: true,
-                                    ).pop();
-
-                                    try {
-                                      await repository.deletePhoto(
+                                  // 모달을 먼저 띄우고, 사진은 모달 안에서 받아옴
+                                  final repository = ref.read(
+                                    collectionRepositoryProvider,
+                                  );
+                                  int? userColorId;
+                                  showCollectionPhotoModal(
+                                    context,
+                                    date: date,
+                                    colorName: day.colorName,
+                                    colorHex: day.hexCode,
+                                    loadPhotos: () async {
+                                      final photo = await repository.fetchPhoto(
                                         day.missionId,
                                       );
-                                      if (!context.mounted) return;
-                                      // 달력 데이터를 새로 받아 사진 상태를 반영
-                                      ref.invalidate(
-                                        collectionCalendarProvider(_month),
-                                      );
-                                    } on AppException catch (e) {
-                                      if (!context.mounted) return;
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                            SnackBar(content: Text(e.message)),
-                                          );
-                                    }
-                                  },
-                                );
-                              },
-                              markBuilder: (date) {
-                                final day = calendar?.dayOf(date);
-                                return day == null
-                                    ? null
-                                    : _DayMark(day: day, today: _today);
-                              },
-                            ),
-                            const SizedBox(height: 12.56),
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: CalendarLegend(showReserved: false),
-                            ),
-                          ],
+                                      userColorId = photo.userColorId;
+                                      final url = photo.photoUrl;
+                                      return url == null ? const [] : [url];
+                                    },
+                                    // 사진을 받아온 뒤에만 보이는 버튼이라 userColorId가 채워져 있음
+                                    onViewColor: () {
+                                      final id = userColorId;
+                                      if (id == null) return;
+                                      Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).pop();
+                                      context.push('/color-book/$id');
+                                    },
+                                    onDelete: (_) async {
+                                      final confirmed =
+                                          await showDeletePhotoSheet(context);
+                                      if (!confirmed || !context.mounted) {
+                                        return;
+                                      }
+
+                                      // 사진 모달부터 닫음 (모달이 root Navigator에 떠 있음)
+                                      // 실패 스낵바가 모달 딤 밑에 깔리지 않게 하려는 것
+                                      Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).pop();
+
+                                      try {
+                                        await repository.deletePhoto(
+                                          day.missionId,
+                                        );
+                                        if (!context.mounted) return;
+                                        // 달력 데이터를 새로 받아 사진 상태를 반영
+                                        ref.invalidate(
+                                          collectionCalendarProvider(_month),
+                                        );
+                                      } on AppException catch (e) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(content: Text(e.message)),
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                                markBuilder: (date) {
+                                  final day = calendar?.dayOf(date);
+                                  return day == null
+                                      ? null
+                                      : _DayMark(day: day, today: _today);
+                                },
+                              ),
+                              const SizedBox(height: 12.56),
+                              const Align(
+                                alignment: Alignment.centerLeft,
+                                child: CalendarLegend(showReserved: false),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
