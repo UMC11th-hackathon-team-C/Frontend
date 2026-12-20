@@ -8,6 +8,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/common_app_bar.dart';
 import '../../../../core/widgets/common_error_view.dart';
 import '../../../../core/widgets/common_refresh.dart';
+import '../widgets/home_loading_skeleton.dart';
 import '../widgets/monthly_color_calendar.dart';
 import '../widgets/today_color_card.dart';
 import '../widgets/tomorrow_color_chip.dart';
@@ -32,7 +33,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
     return Scaffold(
       backgroundColor: AppColors.bgScreen,
       body: homeAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        skipLoadingOnRefresh: false,
+        skipLoadingOnReload: false,
+        loading: () => const HomeLoadingSkeleton(),
         error: (error, stackTrace) => CommonErrorView.fromError(
           error,
           onRetry: () => ref.invalidate(homeViewModelProvider),

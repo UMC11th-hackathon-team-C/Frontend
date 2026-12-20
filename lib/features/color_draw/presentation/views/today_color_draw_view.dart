@@ -16,6 +16,7 @@ import 'package:team_c_app/features/color_draw/domain/entities/today_mission_ent
 import 'package:team_c_app/features/color_draw/presentation/providers/today_color_draw_repository_provider.dart';
 import 'package:team_c_app/features/color_draw/presentation/view_models/today_mission_view_model.dart';
 import 'package:team_c_app/features/home/presentation/view_models/home_view_model.dart';
+import 'package:team_c_app/features/home/presentation/widgets/home_loading_skeleton.dart';
 
 const _reelSymbolCount = 12;
 const _reelSymbolHeight = 45.5625;
@@ -420,7 +421,7 @@ class _TodayColorDrawViewState extends ConsumerState<TodayColorDrawView>
     if (_isCheckingTodayDraw) {
       return const Scaffold(
         backgroundColor: AppColors.bgScreen,
-        body: Center(child: CircularProgressIndicator()),
+        body: HomeLoadingSkeleton(),
       );
     }
 
