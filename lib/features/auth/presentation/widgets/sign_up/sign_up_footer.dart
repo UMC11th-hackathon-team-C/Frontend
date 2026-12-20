@@ -15,6 +15,7 @@ class SignUpFooter extends StatelessWidget {
     required this.onSubmit,
     this.isLoading = false,
     this.errorMessage,
+    this.showNote = true,
   });
 
   final String buttonText;
@@ -25,12 +26,16 @@ class SignUpFooter extends StatelessWidget {
   /// 있으면 안내 문구 자리에 빨간색으로 보여 줌 (예: 네트워크 오류)
   final String? errorMessage;
 
+  /// false면 안내 문구를 숨김. 오류 문구는 그래도 보여 줌
+  final bool showNote;
+
   // TODO: 버튼과 안내 문구 사이 간격은 캡처에서 잰 값. 피그마 수치 확인 필요
   static const _gap = 10.0;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onSubmit != null;
+    final message = errorMessage ?? (showNote ? note : null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,18 +57,20 @@ class SignUpFooter extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: _gap),
-        Text(
-          errorMessage ?? note,
-          textAlign: TextAlign.center,
-          // 피그마 12 Regular (captionL은 Medium이라 굵기만 바꿈)
-          style: AppTextStyles.captionL.copyWith(
-            fontWeight: FontWeight.w400,
-            color: errorMessage == null
-                ? AppColors.textTertiary
-                : AppColors.textError,
+        if (message != null) ...[
+          const SizedBox(height: _gap),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            // 피그마 12 Regular (captionL은 Medium이라 굵기만 바꿈)
+            style: AppTextStyles.captionL.copyWith(
+              fontWeight: FontWeight.w400,
+              color: errorMessage == null
+                  ? AppColors.textTertiary
+                  : AppColors.textError,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

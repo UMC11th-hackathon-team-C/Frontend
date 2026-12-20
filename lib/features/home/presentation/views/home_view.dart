@@ -22,6 +22,7 @@ class HomeView extends ConsumerStatefulWidget {
 class _HomeViewState extends ConsumerState<HomeView> {
   static const _weekdays = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
   final _selectedDayPreviewKey = GlobalKey();
+  final _tomorrowColorChipKey = GlobalKey<TomorrowColorChipState>();
 
   @override
   Widget build(BuildContext context) {
@@ -147,95 +148,123 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       children: [
                         CommonAppBar.logo(
                           primary: false,
-                          actions: [TomorrowColorChip(color: home.tomorrowColor)],
+                          actions: [
+                            TomorrowColorChip(
+                              key: _tomorrowColorChipKey,
+                              color: home.tomorrowColor,
+                            ),
+                          ],
                         ),
                         Expanded(
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  dateLabel,
-                                  style: AppTextStyles.bodyM.copyWith(
-                                    fontSize: 14,
-                                    height: 1.2,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text.rich(
-                                  TextSpan(
-                                    style: AppTextStyles.titleL.copyWith(
-                                      height: 32 / 26,
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: (notification) {
+                              if (notification is ScrollUpdateNotification) {
+                                _tomorrowColorChipKey.currentState
+                                    ?.closeTooltip();
+                              }
+                              return false;
+                            },
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                14,
+                                20,
+                                32,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    dateLabel,
+                                    style: AppTextStyles.bodyM.copyWith(
+                                      fontSize: 14,
+                                      height: 1.2,
                                       color: AppColors.textPrimary,
                                     ),
-                                    children: [
-                                      TextSpan(
-                                        text: home.nickname == null
-                                            ? '내일은\n'
-                                            : '${home.nickname}님, 내일은\n',
-                                      ),
-                                      TextSpan(
-                                        text: '어떤 색',
-                                        style: TextStyle(color: todayColor),
-                                      ),
-                                      const TextSpan(text: '으로 물들여볼까요?'),
-                                    ],
                                   ),
-                                ),
-                                const SizedBox(height: 16),
-                                TodayColorCard(today: home.today),
-                                if (home.missionLoadFailed) ...[
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          '오늘의 색을 불러오지 못했어요.',
-                                          style: AppTextStyles.captionL.copyWith(
-                                            color: AppColors.textSecondary,
+                                  const SizedBox(height: 6),
+                                  Text.rich(
+                                    TextSpan(
+                                      style: AppTextStyles.titleL.copyWith(
+                                        height: 32 / 26,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                      children: [
+                                        TextSpan(
+                                          text: home.nickname == null
+                                              ? '내일은\n'
+                                              : '${home.nickname}님, 내일은\n',
+                                        ),
+                                        TextSpan(
+                                          text: '어떤 색',
+                                          style: TextStyle(color: todayColor),
+                                        ),
+                                        const TextSpan(text: '으로 물들여볼까요?'),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  TodayColorCard(today: home.today),
+                                  if (home.missionLoadFailed) ...[
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '오늘의 색을 불러오지 못했어요.',
+                                            style: AppTextStyles.captionL
+                                                .copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
                                           ),
                                         ),
-                                      ),
-                                      TextButton.icon(
-                                        onPressed: () =>
-                                            ref.invalidate(homeViewModelProvider),
-                                        icon: const Icon(Icons.refresh, size: 16),
-                                        label: const Text('다시 시도'),
-                                      ),
-                                    ],
+                                        TextButton.icon(
+                                          onPressed: () => ref.invalidate(
+                                            homeViewModelProvider,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.refresh,
+                                            size: 16,
+                                          ),
+                                          label: const Text('다시 시도'),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                  const SizedBox(height: 24),
+                                  MonthlyColorCalendar(
+                                    home: home,
+                                    selectedDate: state.selectedDate,
+                                    selectedDay: state.selectedDay,
+                                    selectedDayPreviewKey:
+                                        _selectedDayPreviewKey,
+                                    onRetry: () =>
+                                        ref.invalidate(homeViewModelProvider),
+                                    onDateSelected: (date) {
+                                      ref
+                                          .read(homeViewModelProvider.notifier)
+                                          .selectDate(date);
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                            final previewContext =
+                                                _selectedDayPreviewKey
+                                                    .currentContext;
+                                            if (previewContext == null) return;
+                                            Scrollable.ensureVisible(
+                                              previewContext,
+                                              duration: const Duration(
+                                                milliseconds: 300,
+                                              ),
+                                              curve: Curves.easeInOut,
+                                              alignment: 0.85,
+                                            );
+                                          });
+                                    },
                                   ),
                                 ],
-                                const SizedBox(height: 24),
-                                MonthlyColorCalendar(
-                                  home: home,
-                                  selectedDate: state.selectedDate,
-                                  selectedDay: state.selectedDay,
-                                  selectedDayPreviewKey: _selectedDayPreviewKey,
-                                  onRetry: () =>
-                                      ref.invalidate(homeViewModelProvider),
-                                  onDateSelected: (date) {
-                                    ref
-                                        .read(homeViewModelProvider.notifier)
-                                        .selectDate(date);
-                                    WidgetsBinding.instance.addPostFrameCallback((
-                                      _,
-                                    ) {
-                                      final previewContext =
-                                          _selectedDayPreviewKey.currentContext;
-                                      if (previewContext == null) return;
-                                      Scrollable.ensureVisible(
-                                        previewContext,
-                                        duration: const Duration(milliseconds: 300),
-                                        curve: Curves.easeInOut,
-                                        alignment: 0.85,
-                                      );
-                                    });
-                                  },
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
